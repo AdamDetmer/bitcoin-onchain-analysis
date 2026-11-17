@@ -1,0 +1,99 @@
+"""Wspólny dzienny panel: cena BTC + wszystkie pobrane miary sentymentu i uwagi.
+
+Źródła, których jeszcze nie pobrano, są pomijane z komunikatem, więc panel
+można budować na bieżąco w miarę dochodzenia danych.
+
+Uruchomienie z katalogu głównego repo:
+    python -m src.sentiment.panel
+"""
+import os
+
+import numpy as np
+import pandas as pd
+
+RAW = os.path.join("data", "raw")
+OUT_PATH = os.path.join("data", "processed", "sentiment_panel.parquet")
+
+SOURCES = {
+    "fear_greed": os.path.join(RAW, "sentiment", "fear_greed.parquet"),
+    "gdelt": os.path.join(RAW, "sentiment", "gdelt_daily.parquet"),
+    "wikipedia": os.path.join(RAW, "sentiment", "wikipedia_pageviews.parquet"),
+    "dvol": os.path.join(RAW, "market", "deribit_dvol.parquet"),
+    "funding": os.path.join(RAW, "market", "deribit_funding.parquet"),
+    "realized_vol": os.path.join(RAW, "market", "btc_realized_vol_daily.parquet"),
+}
+PRICE_PATH = os.path.join(RAW, "market", "btc_price_daily.parquet")
+REDDIT_DIR = os.path.join(RAW, "text", "reddit")
+
+
+def _load_price() -> pd.DataFrame:
+    if not os.path.exists(PRICE_PATH):
+        raise FileNotFoundError(f"Brak {PRICE_PATH} - uruchom najpierw: python -m src.market.price")
+    df = pd.read_parquet(PRICE_PATH)
+    df["log_return"] = np.log(df["price"]).diff()
+    # zakres dzienny high-low: prosta miara zmienności w ciągu dnia (Parkinson)
+    df["range_vol"] = np.log(df["high"] / df["low"])
+    return df
+
+
+def build_panel() -> pd.DataFrame:
+    panel = _load_price()
+    print(f"cena: {panel['date'].min():%Y-%m-%d} - {panel['date'].max():%Y-%m-%d}")
+
+    for name, path in SOURCES.items():
+        if not os.path.exists(path):
+            print(f"{name}: brak pliku, pomijam ({path})")
+            continue
+        df = pd.read_parquet(path)
+        if name == "fear_greed":
+            df = df.drop(columns="fng_class")
+        if name == "funding":
+            df = df.drop(columns="funding_obs")
+        if name == "realized_vol":
+            df = df.drop(columns="hours")
+        panel = panel.merge(df, on="date", how="left")
+        print(f"{name}: {df['date'].min():%Y-%m-%d} - {df['date'].max():%Y-%m-%d}")
+
+    if os.path.isdir(REDDIT_DIR) and os.listdir(REDDIT_DIR):
+        from src.text.reddit import daily_activity, load_reddit
+        activity = daily_activity(load_reddit())
+        keep = ["date"] + [c for c in activity.columns if c.endswith(("_posts", "_authors"))]
+        panel = panel.merge(activity[keep], on="date", how="left")
+        print(f"reddit: {activity['date'].min():%Y-%m-%d} - {activity['date'].max():%Y-%m-%d}")
+    else:
+        print("reddit: brak pobranych postów, pomijam")
+
+    # uwaga w skali logarytmicznej, bo odsłony mają skoki o rzędy wielkości
+    for col in [c for c in panel.columns if c.startswith("wiki_")]:
+        panel[f"{col}_log"] = np.log1p(panel[col])
+    return panel
+
+
+def coverage(panel: pd.DataFrame) -> pd.DataFrame:
+    """Dla każdej kolumny: pierwszy i ostatni dzień z danymi oraz odsetek braków w tym zakresie."""
+    rows = []
+    for col in panel.columns.drop("date"):
+        valid = panel.loc[panel[col].notna(), "date"]
+        if valid.empty:
+            continue
+        span = panel[(panel["date"] >= valid.min()) & (panel["date"] <= valid.max())]
+        rows.append({
+            "kolumna": col,
+            "od": valid.min().date(),
+            "do": valid.max().date(),
+            "braki_w_zakresie_%": round(100 * span[col].isna().mean(), 1),
+        })
+    return pd.DataFrame(rows)
+
+
+def main() -> None:
+    panel = build_panel()
+    os.makedirs(os.path.dirname(OUT_PATH), exist_ok=True)
+    panel.to_parquet(OUT_PATH, index=False)
+    print(f"\nPanel: {len(panel)} dni, {panel.shape[1] - 1} kolumn -> {OUT_PATH}\n")
+    with pd.option_context("display.width", 140, "display.max_rows", 100):
+        print(coverage(panel).to_string(index=False))
+
+
+if __name__ == "__main__":
+    main()
