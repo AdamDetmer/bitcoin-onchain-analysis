@@ -2,70 +2,80 @@
   "model_name": "SVM",
   "accuracy": 0.6129186602870813,
   "roc_auc": 0.6257909728886344,
-  "best_tau": 0.66,
-  "best_precision": 0.7560975609756098,
-  "best_trades": 41,
-  "backtest_win_rate": 0.7560975609756098,
-  "backtest_return": 0.13177340174527963,
-  "backtest_sharpe": 1.498702599079632,
+  "best_tau": 0.6,
+  "best_precision": 0.8055555555555556,
+  "best_trades": 36,
+  "backtest_win_rate": 0.8055555555555556,
+  "backtest_return": 0.27875241761649466,
+  "backtest_sharpe": 4.263620093221869,
   "threshold_sweep": [
     {
       "tau": 0.5,
-      "trades": 563,
-      "precision": 0.5648312611012434
+      "trades": 68,
+      "precision": 0.6470588235294118,
+      "win_rate": 0.6470588235294118,
+      "net_return": 0.1694397282049171,
+      "sharpe": 1.7608020305059
     },
     {
       "tau": 0.52,
-      "trades": 469,
-      "precision": 0.5842217484008528
+      "trades": 58,
+      "precision": 0.6551724137931034,
+      "win_rate": 0.6551724137931034,
+      "net_return": 0.09122773138307003,
+      "sharpe": 1.0942609467590394
     },
     {
       "tau": 0.54,
-      "trades": 375,
-      "precision": 0.6053333333333333
+      "trades": 51,
+      "precision": 0.6274509803921569,
+      "win_rate": 0.6274509803921569,
+      "net_return": 0.041983360117593474,
+      "sharpe": 0.5687546566716035
     },
     {
       "tau": 0.56,
-      "trades": 292,
-      "precision": 0.6301369863013698
+      "trades": 37,
+      "precision": 0.5945945945945946,
+      "win_rate": 0.5945945945945946,
+      "net_return": -0.03310386298571066,
+      "sharpe": -0.33883419039536017
     },
     {
       "tau": 0.58,
-      "trades": 212,
-      "precision": 0.6556603773584906
+      "trades": 38,
+      "precision": 0.6842105263157895,
+      "win_rate": 0.6842105263157895,
+      "net_return": 0.12360134485602557,
+      "sharpe": 1.8386635239159657
     },
     {
       "tau": 0.6,
-      "trades": 146,
-      "precision": 0.6917808219178082
+      "trades": 36,
+      "precision": 0.8055555555555556,
+      "win_rate": 0.8055555555555556,
+      "net_return": 0.27875241761649466,
+      "sharpe": 4.263620093221869
     },
     {
       "tau": 0.62,
-      "trades": 97,
-      "precision": 0.7216494845360825
+      "trades": 28,
+      "precision": 0.75,
+      "win_rate": 0.75,
+      "net_return": 0.14009240384113472,
+      "sharpe": 2.239466654835259
     },
     {
       "tau": 0.64,
-      "trades": 63,
-      "precision": 0.7301587301587301
-    },
-    {
-      "tau": 0.66,
-      "trades": 41,
-      "precision": 0.7560975609756098
+      "trades": 18,
+      "precision": 0.6666666666666666,
+      "win_rate": 0.6666666666666666,
+      "net_return": 0.028091175314953216,
+      "sharpe": 0.5797409538459977
     }
   ],
   "details": {
-    "best_config": {
-      "name": "RBF_Nys_g0.015_C0.3_u400",
-      "scaler": "std",
-      "n_feat": 24,
-      "type": "rbf_nys",
-      "gamma": 0.015,
-      "C": 0.3,
-      "n_comp": 400
-    },
-    "val_auc": 0.6408775647580316,
-    "architecture": "Support Vector Machine (RBF_Nys_g0.015_C0.3_u400)"
+    "num_features": 24,
+    "model_type": "LinearSVC + RBF Nystroem"
   }
 }

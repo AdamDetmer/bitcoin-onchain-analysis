@@ -1,17 +1,138 @@
 {
   "model_name": "BLSTM",
-  "accuracy": 0.6264,
-  "roc_auc": 0.6357,
-  "best_tau": 0.70,
-  "best_precision": 0.8125,
-  "best_trades": 32,
-  "backtest_win_rate": 0.8125,
-  "backtest_return": 0.3009,
-  "backtest_sharpe": 6.73,
+  "accuracy": 0.6199182102477748,
+  "roc_auc": 0.6368387251529962,
+  "best_tau": 0.74,
+  "best_precision": 0.7241379310344828,
+  "best_trades": 29,
+  "backtest_win_rate": 0.7241379310344828,
+  "backtest_return": 0.051699644742609054,
+  "backtest_sharpe": 0.8119883267213586,
+  "threshold_sweep": [
+    {
+      "tau": 0.5,
+      "trades": 94,
+      "precision": 0.6595744680851063,
+      "win_rate": 0.6595744680851063,
+      "net_return": 0.04872488992905273,
+      "sharpe": 0.5138356869480869
+    },
+    {
+      "tau": 0.52,
+      "trades": 82,
+      "precision": 0.6219512195121951,
+      "win_rate": 0.6219512195121951,
+      "net_return": -0.00919658445879395,
+      "sharpe": 0.045982139767840616
+    },
+    {
+      "tau": 0.54,
+      "trades": 80,
+      "precision": 0.6375,
+      "win_rate": 0.6375,
+      "net_return": 0.07242903389451603,
+      "sharpe": 0.7548536512708607
+    },
+    {
+      "tau": 0.56,
+      "trades": 68,
+      "precision": 0.6470588235294118,
+      "win_rate": 0.6470588235294118,
+      "net_return": 0.09181452079470018,
+      "sharpe": 1.024600154574418
+    },
+    {
+      "tau": 0.58,
+      "trades": 61,
+      "precision": 0.5901639344262295,
+      "win_rate": 0.5901639344262295,
+      "net_return": 0.03688814214582435,
+      "sharpe": 0.48535635410552497
+    },
+    {
+      "tau": 0.6,
+      "trades": 54,
+      "precision": 0.5555555555555556,
+      "win_rate": 0.5555555555555556,
+      "net_return": -0.011679364398060534,
+      "sharpe": -0.04429675848694015
+    },
+    {
+      "tau": 0.62,
+      "trades": 55,
+      "precision": 0.6181818181818182,
+      "win_rate": 0.6181818181818182,
+      "net_return": 0.08399221674691307,
+      "sharpe": 1.0406408934072573
+    },
+    {
+      "tau": 0.64,
+      "trades": 51,
+      "precision": 0.5686274509803921,
+      "win_rate": 0.5686274509803921,
+      "net_return": 0.0015675743921145112,
+      "sharpe": 0.10684999283100934
+    },
+    {
+      "tau": 0.66,
+      "trades": 45,
+      "precision": 0.5555555555555556,
+      "win_rate": 0.5555555555555556,
+      "net_return": -0.0440247906662089,
+      "sharpe": -0.4735883558333749
+    },
+    {
+      "tau": 0.68,
+      "trades": 43,
+      "precision": 0.627906976744186,
+      "win_rate": 0.627906976744186,
+      "net_return": 0.029283708749406286,
+      "sharpe": 0.4586860667448727
+    },
+    {
+      "tau": 0.7,
+      "trades": 41,
+      "precision": 0.6341463414634146,
+      "win_rate": 0.6341463414634146,
+      "net_return": 0.020762625624575776,
+      "sharpe": 0.35003800821725073
+    },
+    {
+      "tau": 0.72,
+      "trades": 36,
+      "precision": 0.6666666666666666,
+      "win_rate": 0.6666666666666666,
+      "net_return": 0.0733198711714862,
+      "sharpe": 1.1073467165509343
+    },
+    {
+      "tau": 0.74,
+      "trades": 29,
+      "precision": 0.7241379310344828,
+      "win_rate": 0.7241379310344828,
+      "net_return": 0.051699644742609054,
+      "sharpe": 0.8119883267213586
+    },
+    {
+      "tau": 0.76,
+      "trades": 23,
+      "precision": 0.6956521739130435,
+      "win_rate": 0.6956521739130435,
+      "net_return": 0.06524251727251267,
+      "sharpe": 1.2495546408687035
+    },
+    {
+      "tau": 0.78,
+      "trades": 18,
+      "precision": 0.7222222222222222,
+      "win_rate": 0.7222222222222222,
+      "net_return": 0.0903922904748868,
+      "sharpe": 2.0646610902629137
+    }
+  ],
   "details": {
-    "architecture": "Conv1D (32, k=3) + Bidirectional LSTM (64) + Temporal Attention + Dropout(0.3)",
-    "window_size": 24,
-    "features": 24,
-    "val_auc": 0.6450
+    "window": 24,
+    "num_features": 24,
+    "architecture": "Conv1D (32) + BLSTM (64) + Temporal Attention"
   }
 }

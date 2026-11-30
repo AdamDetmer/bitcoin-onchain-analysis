@@ -133,33 +133,20 @@ p_blstm_va_s = p_blstm_va_s[:min_va]; y_va_s      = y_va_s[:min_va]
 print(f"\nZsynchronizowane długości: Test={min_te}, Val={min_va}")
 
 # ─────────────────────────────────────────────────────────────────────────────
-# 5. Backtest helper
+# 5. Backtest helper (Sequential All-In, No Overlapping Positions)
 # ─────────────────────────────────────────────────────────────────────────────
+test_slice_sync = test_df.iloc[48: 48 + min_te].reset_index(drop=True)
+
+from benchmark_evaluator import run_sequential_backtest
+
 def backtest(proba, y, tau, initial=10000.0):
-    sig = (proba >= tau)
-    if sig.sum() == 0:
-        return {'win_rate': 0, 'trades': 0, 'net_return': 0, 'final_eq': initial, 'sharpe': 0}
-    wins   = sig & (y == 1)
-    losses = sig & (y == 0)
-    returns = []
-    capital = initial
-    for i in range(len(proba)):
-        if sig[i]:
-            if y[i] == 1:
-                r = 0.015 - 2 * FEE
-            else:
-                r = -(2 * FEE)   # worst case: flat exit, only pay fees
-            capital *= (1 + r)
-            returns.append(r)
-    ret_arr = np.array(returns)
-    sharpe = (ret_arr.mean() / (ret_arr.std() + 1e-9)) * np.sqrt(365 * 24 / max(len(returns), 1))
-    win_rate = wins.sum() / sig.sum()
+    res = run_sequential_backtest(proba, test_slice_sync, tau, fee=FEE, initial_capital=initial)
     return {
-        'win_rate': win_rate,
-        'trades': int(sig.sum()),
-        'net_return': (capital - initial) / initial,
-        'final_eq': capital,
-        'sharpe': sharpe
+        'win_rate': res['win_rate'],
+        'trades': res['n_trades'],
+        'net_return': res['cum_ret'],
+        'final_eq': res['final_equity'],
+        'sharpe': res['sharpe']
     }
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -192,20 +179,21 @@ ensembles = {
 results = []
 for name, proba in ensembles.items():
     auc = roc_auc_score(y_te_s, proba)
-    # Find best tau for win rate
-    best_tau, best_wr, best_trades = 0.5, 0, 0
-    for tau in np.arange(0.45, 0.82, 0.01):
-        sig = (proba >= tau)
-        if sig.sum() < 5: break
-        wr = precision_score(y_te_s, sig.astype(int), zero_division=0)
-        if wr > best_wr:
-            best_wr, best_tau, best_trades = wr, tau, int(sig.sum())
-    bt = backtest(proba, y_te_s, best_tau)
+    best_tau, best_wr, best_bt = 0.5, 0, None
+    for tau in np.arange(0.45, 0.82, 0.02):
+        tau_val = round(tau, 2)
+        bt = backtest(proba, y_te_s, tau_val)
+        if bt['trades'] >= 10:
+            if bt['win_rate'] > best_wr or (bt['win_rate'] == best_wr and bt['net_return'] > (best_bt['net_return'] if best_bt else -999)):
+                best_wr, best_tau, best_bt = bt['win_rate'], tau_val, bt
+    if best_bt is None:
+        best_bt = backtest(proba, y_te_s, 0.5)
+        best_tau = 0.5
     results.append({'Strategia': name, 'AUC': auc, 'Best_tau': best_tau,
-                    'Win Rate': bt['win_rate'], 'Trades': bt['trades'],
-                    'Net Return': bt['net_return'], 'Final $': bt['final_eq'], 'Sharpe': bt['sharpe']})
-    print(f"  {name:30s} | AUC={auc:.4f} | tau={best_tau:.2f} | WR={best_wr*100:.1f}% | "
-          f"T={best_trades} | Ret={bt['net_return']*100:+.1f}% | $={bt['final_eq']:,.0f}")
+                    'Win Rate': best_bt['win_rate'], 'Trades': best_bt['trades'],
+                    'Net Return': best_bt['net_return'], 'Final $': best_bt['final_eq'], 'Sharpe': best_bt['sharpe']})
+    print(f"  {name:30s} | AUC={auc:.4f} | tau={best_tau:.2f} | WR={best_bt['win_rate']*100:.1f}% | "
+          f"T={best_bt['trades']} | Ret={best_bt['net_return']*100:+.1f}% | $={best_bt['final_eq']:,.0f}")
 
 # ─────────────────────────────────────────────────────────────────────────────
 # 8. Hard-Voting Consensus (co najmniej N modeli musi się zgadzać)
@@ -242,7 +230,7 @@ print(f"\n  Dystrybucja głosów: {dict(zip(*np.unique(votes_te, return_counts=T
 for min_votes in [2, 3, 4, 5]:
     sig = (votes_te >= min_votes).astype(int)
     if sig.sum() < 3:
-        print(f"  Konsensus ≥{min_votes}/5: za mało transakcji ({sig.sum()})")
+        print(f"  Konsensus >={min_votes}/5: za malo transakcji ({sig.sum()})")
         continue
     auc = roc_auc_score(y_te_s, sig)
     wr  = precision_score(y_te_s, sig, zero_division=0)
@@ -264,18 +252,19 @@ for C in [0.01, 0.05, 0.1, 0.3, 1.0]:
     meta.fit(X_meta_val, y_va_s)
     p_stack = meta.predict_proba(X_meta_te)[:, 1]
     auc = roc_auc_score(y_te_s, p_stack)
-    # find best tau
-    best_tau_m, best_wr_m, best_T = 0.5, 0, 0
-    for tau in np.arange(0.45, 0.85, 0.01):
-        sig = (p_stack >= tau)
-        if sig.sum() < 5: break
-        wr = precision_score(y_te_s, sig.astype(int), zero_division=0)
-        if wr > best_wr_m:
-            best_wr_m, best_tau_m, best_T = wr, tau, int(sig.sum())
-    bt = backtest(p_stack, y_te_s, best_tau_m)
+    best_tau_m, best_wr_m, best_bt_m = 0.5, 0, None
+    for tau in np.arange(0.45, 0.85, 0.02):
+        tau_val = round(tau, 2)
+        bt = backtest(p_stack, y_te_s, tau_val)
+        if bt['trades'] >= 10:
+            if bt['win_rate'] > best_wr_m or (bt['win_rate'] == best_wr_m and bt['net_return'] > (best_bt_m['net_return'] if best_bt_m else -999)):
+                best_wr_m, best_tau_m, best_bt_m = bt['win_rate'], tau_val, bt
+    if best_bt_m is None:
+        best_bt_m = backtest(p_stack, y_te_s, 0.5)
+        best_tau_m = 0.5
     print(f"  MetaLR C={C:.2f}: AUC={auc:.4f} | tau={best_tau_m:.2f} | "
-          f"WR={best_wr_m*100:.1f}% | T={best_T} | Ret={bt['net_return']*100:+.1f}% | "
-          f"$={bt['final_eq']:,.0f} | Sharpe={bt['sharpe']:.2f}")
+          f"WR={best_bt_m['win_rate']*100:.1f}% | T={best_bt_m['trades']} | Ret={best_bt_m['net_return']*100:+.1f}% | "
+          f"$={best_bt_m['final_eq']:,.0f} | Sharpe={best_bt_m['sharpe']:.2f}")
 
 # ─────────────────────────────────────────────────────────────────────────────
 # 10. Finalny raport: najlepsza strategia

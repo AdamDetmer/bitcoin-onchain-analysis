@@ -1,87 +1,90 @@
 {
   "model_name": "LSTM",
-  "accuracy": 0.6152915557706267,
-  "roc_auc": 0.6375364434318302,
-  "best_tau": 0.72,
-  "best_precision": 0.875,
-  "best_trades": 40,
-  "backtest_win_rate": 0.9,
-  "backtest_return": 0.5526768534023436,
-  "backtest_sharpe": 11.968902262730644,
+  "accuracy": 0.6196467457052988,
+  "roc_auc": 0.6339175936554924,
+  "best_tau": 0.62,
+  "best_precision": 0.7241379310344828,
+  "best_trades": 29,
+  "backtest_win_rate": 0.7241379310344828,
+  "backtest_return": 0.0665138843947716,
+  "backtest_sharpe": 0.9795753588883089,
   "threshold_sweep": [
     {
       "tau": 0.5,
-      "trades": 773,
-      "precision": 0.55627425614489
+      "trades": 81,
+      "precision": 0.6419753086419753,
+      "win_rate": 0.6419753086419753,
+      "net_return": 0.060570648498681295,
+      "sharpe": 0.630422646076854
     },
     {
       "tau": 0.52,
-      "trades": 705,
-      "precision": 0.5631205673758866
+      "trades": 72,
+      "precision": 0.5972222222222222,
+      "win_rate": 0.5972222222222222,
+      "net_return": -0.04296110958375175,
+      "sharpe": -0.2832032607473349
     },
     {
       "tau": 0.54,
-      "trades": 633,
-      "precision": 0.5781990521327014
+      "trades": 61,
+      "precision": 0.5901639344262295,
+      "win_rate": 0.5901639344262295,
+      "net_return": 0.0186600748043993,
+      "sharpe": 0.29566699124667534
     },
     {
       "tau": 0.56,
-      "trades": 544,
-      "precision": 0.5900735294117647
+      "trades": 52,
+      "precision": 0.5769230769230769,
+      "win_rate": 0.5769230769230769,
+      "net_return": 0.004464275883986375,
+      "sharpe": 0.14592316109937659
     },
     {
       "tau": 0.58,
-      "trades": 450,
-      "precision": 0.6088888888888889
+      "trades": 41,
+      "precision": 0.6097560975609756,
+      "win_rate": 0.6097560975609756,
+      "net_return": 0.059235573089830726,
+      "sharpe": 0.8312998787185596
     },
     {
       "tau": 0.6,
-      "trades": 366,
-      "precision": 0.6612021857923497
+      "trades": 38,
+      "precision": 0.6842105263157895,
+      "win_rate": 0.6842105263157895,
+      "net_return": 0.11469287445053178,
+      "sharpe": 1.5359342995747296
     },
     {
       "tau": 0.62,
-      "trades": 286,
-      "precision": 0.7097902097902098
+      "trades": 29,
+      "precision": 0.7241379310344828,
+      "win_rate": 0.7241379310344828,
+      "net_return": 0.0665138843947716,
+      "sharpe": 0.9795753588883089
     },
     {
       "tau": 0.64,
-      "trades": 205,
-      "precision": 0.7121951219512195
+      "trades": 25,
+      "precision": 0.72,
+      "win_rate": 0.72,
+      "net_return": 0.047503418736043024,
+      "sharpe": 0.7632200083049746
     },
     {
       "tau": 0.66,
-      "trades": 155,
-      "precision": 0.7096774193548387
-    },
-    {
-      "tau": 0.68,
-      "trades": 100,
-      "precision": 0.77
-    },
-    {
-      "tau": 0.7,
-      "trades": 62,
-      "precision": 0.8387096774193549
-    },
-    {
-      "tau": 0.72,
-      "trades": 40,
-      "precision": 0.875
+      "trades": 20,
+      "precision": 0.65,
+      "win_rate": 0.65,
+      "net_return": 0.014899392371760587,
+      "sharpe": 0.3043427139948442
     }
   ],
   "details": {
-    "best_config": {
-      "window": 48,
-      "units": 48,
-      "layers": 1,
-      "dropout": 0.25,
-      "l2": 0.0002,
-      "res": true,
-      "lr": 0.0006,
-      "name": "W48_1L_u48_res"
-    },
-    "val_auc": 0.6407462973648779,
-    "architecture": "Unidirectional LSTM (W48_1L_u48_res)"
+    "window": 48,
+    "num_features": 24,
+    "architecture": "Unidirectional LSTM + Residual Skip"
   }
 }

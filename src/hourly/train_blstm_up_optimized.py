@@ -98,53 +98,38 @@ def create_sequences(X, y, window=24):
     return np.array(X_seq, dtype=np.float32), np.array(y_seq, dtype=np.float32)
 
 def evaluate_predictions(y_true, y_prob, test_slice, window):
-    acc = accuracy_score(y_true, (y_prob >= 0.50).astype(int))
-    auc = roc_auc_score(y_true, y_prob)
+    from benchmarks.benchmark_evaluator import run_sequential_backtest
+    acc = float(accuracy_score(y_true, (y_prob >= 0.50).astype(int)))
+    auc = float(roc_auc_score(y_true, y_prob))
     
-    # Sweep thresholds for precision
+    slice_eff = test_slice.iloc[window-1:].reset_index(drop=True)
+    
     best_tau = 0.50
-    best_prec = 0.0
-    best_trades = 0
-    for tau in np.arange(0.50, 0.90, 0.02):
-        mask = (y_prob >= tau)
-        n_trades = int(np.sum(mask))
-        if n_trades >= 30:
-            prec = precision_score(y_true[mask], np.ones(n_trades), zero_division=0)
-            if prec > best_prec:
-                best_prec = prec
-                best_tau = tau
-                best_trades = n_trades
-                
-    # Backtest with 0.05% taker fee
-    fee = 0.0005
-    target_max_ret = test_slice['target_max_return_fwd'].values[window-1:]
-    target_fwd_ret = test_slice['target_fwd_return_24h'].values[window-1:]
+    best_wr = 0.0
+    best_res = None
     
-    opt_mask = (y_prob >= best_tau)
-    n_opt = int(np.sum(opt_mask))
-    if n_opt > 0:
-        ret_trades = np.where(
-            target_max_ret[opt_mask] >= 0.015,
-            0.015 - 2*fee,
-            target_fwd_ret[opt_mask] - 2*fee
-        )
-        cum_ret = np.prod(1 + ret_trades) - 1.0
-        win_rate = np.mean(ret_trades > 0)
-        sharpe = (np.mean(ret_trades) / (np.std(ret_trades) + 1e-9)) * np.sqrt(365 * 24 / (len(y_true)/n_opt))
-    else:
-        cum_ret = 0.0
-        win_rate = 0.0
-        sharpe = 0.0
+    for tau in np.arange(0.50, 0.88, 0.02):
+        tau_val = float(round(tau, 2))
+        res = run_sequential_backtest(y_prob, slice_eff, tau_val)
+        if res['n_trades'] >= 15:
+            if res['win_rate'] > best_wr or (res['win_rate'] == best_wr and res['cum_ret'] > (best_res['cum_ret'] if best_res else -999)):
+                best_wr = res['win_rate']
+                best_tau = tau_val
+                best_res = res
+                
+    if best_res is None:
+        best_tau = 0.50
+        best_res = run_sequential_backtest(y_prob, slice_eff, 0.50)
         
     return {
-        "accuracy": float(acc),
-        "roc_auc": float(auc),
+        "accuracy": acc,
+        "roc_auc": auc,
         "best_tau": float(best_tau),
-        "best_precision": float(best_prec),
-        "best_trades": int(best_trades),
-        "backtest_win_rate": float(win_rate),
-        "backtest_return": float(cum_ret),
-        "backtest_sharpe": float(sharpe)
+        "best_precision": float(best_res['win_rate']),
+        "best_trades": int(best_res['n_trades']),
+        "backtest_win_rate": float(best_res['win_rate']),
+        "backtest_return": float(best_res['cum_ret']),
+        "backtest_sharpe": float(best_res['sharpe'])
     }
 
 def run_plateau_exploration():

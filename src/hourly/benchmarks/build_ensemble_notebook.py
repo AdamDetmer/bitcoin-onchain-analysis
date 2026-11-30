@@ -271,28 +271,22 @@ Kluczowy kompromis: **Win Rate vs Liczba Transakcji**.
 - **Strategia płynna** (niski próg τ): dużo transakcji, Win Rate ~57-65%, ale ogromny łączny zwrot.
 """))
 
-    cells.append(nbf.v4.new_code_cell("""def backtest_full(proba, y, tau, initial=10000.0):
-    sig = proba >= tau
-    if sig.sum() == 0:
-        return {'WR':0,'T':0,'Net %':0,'Eq':initial,'Sharpe':0}
-    capital, rets = initial, []
-    for i in range(len(proba)):
-        if sig[i]:
-            r = (0.015 - 2*FEE) if y[i]==1 else -(2*FEE)
-            capital *= (1 + r); rets.append(r)
-    ra = np.array(rets)
-    sharpe = (ra.mean()/(ra.std()+1e-9)) * np.sqrt(365*24/max(len(rets),1))
-    return {'WR': precision_score(y, sig.astype(int), zero_division=0),
-            'T': int(sig.sum()), 'Net %': (capital-initial)/initial*100,
-            'Eq': capital, 'Sharpe': sharpe}
+    cells.append(nbf.v4.new_code_cell("""from benchmark_evaluator import run_sequential_backtest
+test_slice_sync = test_df.iloc[48: 48 + min_te].reset_index(drop=True)
+
+def backtest_full(proba, y, tau, initial=10000.0):
+    res = run_sequential_backtest(proba, test_slice_sync, tau, fee=FEE, initial_capital=initial)
+    return {'WR': res['win_rate'], 'T': res['n_trades'], 'Net %': res['cum_ret']*100,
+            'Eq': res['final_equity'], 'Sharpe': res['sharpe']}
 
 def best_tau(proba, y, lo=0.45, hi=0.85):
-    bt, bwr = lo, 0
-    for t in np.arange(lo, hi, 0.01):
-        s = (proba >= t)
-        if s.sum() < 5: break
-        wr = precision_score(y, s.astype(int), zero_division=0)
-        if wr > bwr: bwr, bt = wr, t
+    bt, bwr, b_net = lo, 0, -999
+    for t in np.arange(lo, hi, 0.02):
+        tau_val = round(t, 2)
+        res = backtest_full(proba, y, tau_val)
+        if res['T'] >= 10:
+            if res['WR'] > bwr or (res['WR'] == bwr and res['Net %'] > b_net):
+                bwr, bt, b_net = res['WR'], tau_val, res['Net %']
     return round(bt, 2)
 
 ensembles = {
