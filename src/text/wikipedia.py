@@ -34,9 +34,23 @@ def fetch_article(project: str, article: str, start: str, end: str) -> pd.DataFr
     return df[["date", "views"]]
 
 
+def fetch_total(project: str, start: str, end: str) -> pd.Series:
+    """Łączne dzienne odsłony całego projektu (np. całej angielskiej Wikipedii), tylko ludzie.
+    Służy jako mianownik: udział artykułu w ruchu usuwa ogólny trend ruchu na Wikipedii."""
+    url = (f"https://wikimedia.org/api/rest_v1/metrics/pageviews/aggregate/"
+           f"{project}/all-access/user/daily/{start}00/{end}00")
+    resp = requests.get(url, headers=HEADERS, timeout=60)
+    resp.raise_for_status()
+    df = pd.DataFrame(resp.json()["items"])
+    df["date"] = pd.to_datetime(df["timestamp"], format="%Y%m%d%H")
+    lang = project.split(".")[0]
+    return df.set_index("date")["views"].rename(f"wiki_{lang}_total")
+
+
 def fetch_wikipedia(start: str = "20150701", end: str | None = None) -> pd.DataFrame:
     end = end or f"{date.today() - timedelta(days=1):%Y%m%d}"
-    frames = []
+    frames = [fetch_total("en.wikipedia", start, end)]
+    print(f"wiki_en_total: {len(frames[0])} dni")
     for project, articles in ARTICLES.items():
         lang = project.split(".")[0]
         for article in articles:

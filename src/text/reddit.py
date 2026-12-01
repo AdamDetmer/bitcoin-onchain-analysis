@@ -5,7 +5,7 @@ analizy sentymentu. Każdy miesiąc każdego subreddita to osobny plik w
 data/raw/text/reddit/, więc przerwane pobieranie wznawia się od brakujących
 miesięcy. Bieżący miesiąc jest zawsze pobierany od nowa.
 
-Uruchomienie z katalogu głównego repo (pełna historia trwa kilka godzin):
+Uruchomienie z katalogu głównego repo (pełna historia od 2012 trwa ok. doby lub dłużej):
     python -m src.text.reddit
     python -m src.text.reddit --subreddits Bitcoin --start 2024-01 --end 2024-03
 """
@@ -108,7 +108,7 @@ def daily_activity(posts: pd.DataFrame) -> pd.DataFrame:
 def main() -> None:
     parser = argparse.ArgumentParser(description="Pobieranie postów z Reddita (arctic_shift)")
     parser.add_argument("--subreddits", nargs="+", default=SUBREDDITS)
-    parser.add_argument("--start", default="2017-01", help="pierwszy miesiąc, RRRR-MM")
+    parser.add_argument("--start", default="2012-01", help="pierwszy miesiąc, RRRR-MM")
     parser.add_argument("--end", default=f"{datetime.now():%Y-%m}", help="ostatni miesiąc, RRRR-MM")
     args = parser.parse_args()
     fetch_reddit(args.subreddits, args.start, args.end)
