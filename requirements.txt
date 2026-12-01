@@ -1,0 +1,30 @@
+# Zależności części pracy magisterskiej (src/market, src/text, src/sentiment, src/dashboard, notebooki praca_*).
+# Wersje, na których kod był uruchamiany i testowany (Python 3.11).
+# Instalacja w nowym środowisku:
+#   python -m venv venv
+#   venv\Scripts\activate          (Windows)   |   source venv/bin/activate   (Linux/macOS)
+#   pip install -r requirements.txt
+
+# dane i pobieranie
+pandas==3.0.2
+numpy==2.4.4
+requests==2.33.1
+pyarrow==24.0.0
+yfinance==1.8.0
+lxml==6.1.1
+beautifulsoup4==4.15.0
+
+# ekonometria i modele
+scipy==1.17.1
+statsmodels==0.15.0
+hmmlearn==0.3.3
+scikit-learn==1.8.0
+xgboost==3.2.0
+shap==0.51.0
+
+# wykresy i notebooki
+matplotlib==3.9.0
+nbformat==5.11.1
+nbclient==0.11.0
+nbconvert==7.17.2
+ipykernel==7.2.0
