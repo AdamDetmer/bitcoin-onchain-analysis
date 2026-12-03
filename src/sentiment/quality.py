@@ -25,8 +25,9 @@ TOP_SPIKES = 5
 
 # kolumny pochodne (logarytmy, sumy skumulowane itp.) pomijamy - mają te same problemy co źródłowe
 SKIP_SUFFIXES = ("_log", "_cum_musd", "_share", "_chg7_pct", "_chg30_pct", "_ret", "_chg1_pct")
-SKIP_PREFIXES = ("release_",)            # flagi 0/1 - skoki nie mają sensu
-SKIP = {"open", "high", "low", "log_return", "range_vol", "us_session", "miner_capitulation"}
+SKIP_PREFIXES = ("release_", "event_")   # flagi 0/1 - skoki nie mają sensu
+SKIP = {"open", "high", "low", "log_return", "range_vol", "us_session", "miner_capitulation",
+        "days_since_halving", "gbtc_is_etf"}
 
 NOTES = {
     "Wikipedia": "Nowe API od 07.2015 liczy tylko ludzi; ogólny ruch na Wikipedii spada w czasie - "
@@ -68,6 +69,22 @@ NOTES = {
              "EPU i GPR liczone z artykułów prasowych danego dnia, publikowane następnego dnia.",
     "Kalendarz makro": "Daty pierwszych publikacji z ALFRED; brak prognoz konsensusu, więc 'surprise_proxy' "
                        "to odchylenie od średniej 6 poprzednich odczytów, a nie prawdziwe zaskoczenie rynku.",
+    "Kalendarz zdarzeń krypto": "2019-2025 z listy Farzulla (2026, MIT), 2012-2018 i dodatki - własna lista "
+                                "z datami do sprawdzenia w źródle przed użyciem w pracy. Część zdarzeń wypadła "
+                                "wieczorem w USA (następny dzień UTC) - w event study okno co najmniej [0, +1].",
+    "Indeksy niepewności (UCRY, ICEA, CBDC, NFT)": "Tygodniowe, do 12.2024 (autorzy aktualizują co jakiś czas); "
+                                                   "wartość tygodnia obowiązuje od następnego poniedziałku. "
+                                                   "TEU/TMU z Twittera kończą się 04.2023 (zamknięcie darmowego API X).",
+    "Premia GBTC": "BTC na akcję z raportów kwartalnych SEC, między nimi interpolacja; przed 2018 cofnięte "
+                   "z opłatą 2%. Ceny Yahoo sprzed 31.07.2024 skorygowane o wydzielenie Mini Trust "
+                   "(współczynnik ok. 0,90). Od 11.01.2024 ETF - premia ok. 0, szereg bez informacji.",
+    "BigQuery (wieloryby, SOPR)": "Transakcje wielorybów = łączna wartość wyjść >= 1000 BTC, z resztą wracającą do "
+                                  "nadawcy (także wewnętrzne przelewy giełd). SOPR przybliżony cenami dziennymi; "
+                                  "monety sprzed pierwszej ceny BTC (08.2010) pominięte. Od 2023 bardzo dużo drobnych "
+                                  "transakcji (Ordinals, Runes) - liczba transakcji nieporównywalna z wcześniejszymi latami.",
+    "CryptoVision":"Skład portali zmienia się w czasie (CryptoPanic tylko 2017-2020, Blockworks od 2021, "
+                    "CryptoNews od 2023), więc liczba newsów nie jest porównywalna - używać udziału cv_btc_share. "
+                    "Koniec zbioru: 08.2025.",
 }
 
 

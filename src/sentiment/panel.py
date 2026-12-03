@@ -35,9 +35,15 @@ SOURCES = {
     "binance_futures": os.path.join(RAW, "market", "binance_futures_daily.parquet"),
     "deribit_options": os.path.join(RAW, "market", "deribit_options_sentiment.parquet"),
     "blockchain_com": os.path.join(RAW, "market", "blockchain_com_daily.parquet"),
+    "bigquery_onchain": os.path.join(RAW, "market", "bigquery_onchain_daily.parquet"),
     # zmienne kontrolne: rynki tradycyjne, makro, niepewność, kalendarz publikacji
     "macro": os.path.join(RAW, "market", "macro_daily.parquet"),
     "macro_releases": os.path.join(RAW, "events", "macro_releases_daily.parquet"),
+    "crypto_events": os.path.join(RAW, "events", "crypto_events_daily.parquet"),
+    "uncertainty_indices": os.path.join(RAW, "sentiment", "uncertainty_indices_daily.parquet"),
+    # instytucje przed ETF-ami i prasa branżowa
+    "gbtc_premium": os.path.join(RAW, "market", "gbtc_premium_daily.parquet"),
+    "cryptovision": os.path.join(RAW, "sentiment", "cryptovision_daily.parquet"),
     # stare zrzuty Wikipedii z sufiksem _legacy: inna metoda (z botami), nie mieszamy z nowym API
     "wikipedia_legacy": os.path.join(RAW, "sentiment", "wikipedia_legacy_daily.parquet"),
 }
@@ -86,6 +92,8 @@ def build_panel() -> pd.DataFrame:
             df = df.drop(columns="option_trades")
         if name == "blockchain_com":
             df = df.drop(columns="difficulty")
+        if name == "gbtc_premium":   # składniki NAV zostają w pliku źródłowym
+            df = df.drop(columns=["gbtc_btc_per_share", "btc_usd_at_us_close", "gbtc_nav"])
         if name == "wikipedia_legacy":
             df = df.rename(columns={c: f"{c}_legacy" for c in df.columns if c != "date"})
         panel = panel.merge(df, on="date", how="left")

@@ -47,6 +47,16 @@ SOURCES = [
      "S&P 500, Nasdaq, VIX, MOVE, DXY, złoto, ropa, 10Y; EPU, GPR; Coinbase i MSTR"),
     ("Kalendarz publikacji makro", "events/macro_releases.parquet", "date",
      "pierwsze publikacje CPI, NFP, PCE, PKB z ALFRED"),
+    ("Wieloryby i wiek monet (BigQuery)", "market/bigquery_onchain_daily.parquet", "date",
+     "pełny blockchain: transakcje >= 1000 BTC, Coin Days Destroyed, wydatki LTH, SOPR"),
+    ("Kalendarz zdarzeń krypto","events/crypto_events.parquet", "date",
+     "halvingi, włamania, upadki, regulacje, adopcja (Farzulla 2026 + własna lista 2012-2025)"),
+    ("Indeksy niepewności z tekstów", "sentiment/uncertainty_indices_daily.parquet", "date",
+     "UCRY, ICEA, CBDC, NFT (Lucey i in., tygodniowe) oraz TEU/TMU z Twittera (dzienne, do 04.2023)"),
+    ("Premia GBTC", "market/gbtc_premium_daily.parquet", "date",
+     "cena GBTC vs wartość posiadanych BTC (raporty SEC) - instytucje przed ETF-ami"),
+    ("CryptoVision (newsy branżowe)", "sentiment/cryptovision_daily.parquet", "date",
+     "liczba i udział newsów o BTC w portalach krypto (Mendeley, CC BY 4.0)"),
     ("Komunikaty FOMC", "text/fomc_statements.parquet", "date", "pełne teksty decyzji Fedu (korpus do analizy tonu)"),
     ("Zmienność implikowana (rekonstrukcja)", "market/deribit_iv30_reconstructed.parquet", "date",
      "ATM 30 dni z transakcji opcjami Deribit, sprzed DVOL"),
@@ -59,6 +69,8 @@ FREQ = {
     "CFTC – instytucje na CME": ("W-TUE", "raportów"),
     "Komunikaty FOMC": (None, "komunikatów"),
     "Kalendarz publikacji makro": (None, "publikacji"),
+    "Kalendarz zdarzeń krypto": (None, "zdarzeń"),
+    "Premia GBTC": ("B", "dni sesji"),
 }
 
 # Kolumna panelu -> (tytuł wykresu, jednostka, mnożnik, skala logarytmiczna, liczba miejsc po przecinku)
@@ -96,6 +108,14 @@ SERIES = [
     ("sp500", "S&P 500", "pkt", 1, True, 0),
     ("epu_daily", "Niepewność polityki gospodarczej USA (EPU, dzienny)", "pkt", 1, True, 0),
     ("gpr_daily", "Ryzyko geopolityczne (GPR, dzienny)", "pkt", 1, True, 0),
+    ("whale_tx_1k", "Transakcje wielorybów (>= 1000 BTC) dziennie", "szt.", 1, False, 0),
+    ("asopr", "aSOPR – czy wydawane monety idą z zyskiem (> 1) czy ze stratą (< 1)", "×", 1, False, 3),
+    ("cdd", "Coin Days Destroyed – ruch starych monet", "mln dni-BTC", 1e-6, True, 2),
+    ("lth_spent_share", "Udział monet starszych niż 155 dni w wydanych BTC", "%", 100, False, 1),
+    ("gbtc_premium_pct","Premia GBTC względem wartości BTC (instytucje przed ETF)", "%", 1, False, 1),
+    ("ucry_policy", "Niepewność regulacyjna krypto (UCRY Policy, tygodniowy)", "pkt", 1, False, 1),
+    ("teu_sca", "Niepewność gospodarcza z Twittera (TEU-SCA)", "pkt", 1, True, 0),
+    ("cv_btc_share", "Udział newsów o BTC w portalach krypto (CryptoVision)", "%", 100, False, 1),
 ]
 
 
@@ -139,6 +159,8 @@ def _inventory() -> list[dict]:
 
     rows.append(_text_folder("Hacker News", "hackernews", "historie i komentarze o Bitcoinie (Algolia)", "wpisów"))
     rows.append(_text_folder("Bluesky", "bluesky", "posty ze słowem „bitcoin” (oficjalne API AT Protocol)", "postów"))
+    rows.append(_text_folder("CryptoVision – teksty", "cryptovision",
+                             "tytuły i leady newsów z 6 portali krypto, 2017–2025", "newsów"))
     return rows
 
 

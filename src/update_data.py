@@ -8,15 +8,17 @@ Długie pobierania uruchamiaj osobno, najlepiej w tle:
     python -m src.text.hackernews            # Hacker News, ok. 2 h, wznawialne
     python -m src.text.bluesky               # Bluesky (wymaga .env), kilka godzin, wznawialne
     python -m src.market.deribit_options_sentiment   # opcje: put/call, skośność; wznawialne
+    python -m src.text.cryptovision          # newsy branżowe, jednorazowo (zbiór zamknięty na 08.2025)
+    python -m src.market.bigquery_onchain    # wieloryby, SOPR z BigQuery; raz w miesiącu (limit 1 TB/mies.)
 
 Uruchomienie z katalogu głównego repo:
     python -m src.update_data
 """
-from src.events import macro_calendar
+from src.events import crypto_events, macro_calendar
 from src.market import (binance_futures, blockchain_com, cftc_cot, coinbase_premium, coinmetrics_onchain, deribit,
-                        etf_flows, fear_greed, kimchi_premium, macro, price, price_hourly, stablecoins)
+                        etf_flows, fear_greed, gbtc_premium, kimchi_premium, macro, price, price_hourly, stablecoins)
 from src.sentiment import panel, quality
-from src.text import fomc, wikipedia
+from src.text import fomc, uncertainty_indices, wikipedia
 
 STEPS = [
     ("cena BTC", price.main),
@@ -35,6 +37,9 @@ STEPS = [
     ("sieć i górnicy (blockchain.com)", blockchain_com.main),
     ("makro, VIX, EPU, GPR", macro.main),
     ("kalendarz publikacji makro (ALFRED)", macro_calendar.main),  # pobiera tylko nowe wersje
+    ("kalendarz zdarzeń krypto", crypto_events.main),
+    ("indeksy niepewności (UCRY, ICEA, TEU)", uncertainty_indices.main),
+    ("premia GBTC", gbtc_premium.main),
     ("panel dzienny", panel.main),
     ("raport jakości danych", quality.main),
 ]
