@@ -27,7 +27,12 @@ REMOVED = {"[deleted]", "[removed]"}
 
 def _get(params: dict) -> list:
     for attempt in range(1, 8):
-        resp = requests.get(API, params=params, timeout=90)
+        try:
+            resp = requests.get(API, params=params, timeout=90)
+        except (requests.ConnectionError, requests.Timeout, requests.exceptions.ChunkedEncodingError) as exc:
+            print(f"  brak połączenia ({type(exc).__name__}), ponawiam za {30 * attempt}s")
+            time.sleep(30 * attempt)
+            continue
         # 422 zdarza się chwilowo przy obciążonym serwerze; to samo zapytanie zwykle przechodzi
         if resp.status_code in (422, 429) or resp.status_code >= 500:
             wait = int(resp.headers.get("x-ratelimit-reset", 0)) + 5 * attempt
