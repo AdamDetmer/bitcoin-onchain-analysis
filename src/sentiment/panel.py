@@ -21,6 +21,25 @@ SOURCES = {
     "dvol": os.path.join(RAW, "market", "deribit_dvol.parquet"),
     "funding": os.path.join(RAW, "market", "deribit_funding.parquet"),
     "realized_vol": os.path.join(RAW, "market", "btc_realized_vol_daily.parquet"),
+    "gdelt_gkg1": os.path.join(RAW, "sentiment", "gdelt_gkg1_daily.parquet"),
+    "google_trends": os.path.join(RAW, "sentiment", "google_trends_daily.parquet"),
+    "bitfinex_margin": os.path.join(RAW, "market", "bitfinex_margin_daily.parquet"),
+    "iv_reconstructed": os.path.join(RAW, "market", "deribit_iv30_reconstructed.parquet"),
+    # wieloryby / on-chain, instytucje, kapitał (aktorzy do indeksu rozbieżności, H4)
+    "coinmetrics": os.path.join(RAW, "market", "coinmetrics_onchain.parquet"),
+    "cftc_cot": os.path.join(RAW, "market", "cftc_cot_daily.parquet"),
+    "coinbase_premium": os.path.join(RAW, "market", "coinbase_premium_daily.parquet"),
+    "stablecoins": os.path.join(RAW, "market", "stablecoins_daily.parquet"),
+    "etf_flows": os.path.join(RAW, "market", "etf_flows_daily.parquet"),
+    "kimchi_premium": os.path.join(RAW, "market", "kimchi_premium_daily.parquet"),
+    "binance_futures": os.path.join(RAW, "market", "binance_futures_daily.parquet"),
+    "deribit_options": os.path.join(RAW, "market", "deribit_options_sentiment.parquet"),
+    "blockchain_com": os.path.join(RAW, "market", "blockchain_com_daily.parquet"),
+    # zmienne kontrolne: rynki tradycyjne, makro, niepewność, kalendarz publikacji
+    "macro": os.path.join(RAW, "market", "macro_daily.parquet"),
+    "macro_releases": os.path.join(RAW, "events", "macro_releases_daily.parquet"),
+    # stare zrzuty Wikipedii z sufiksem _legacy: inna metoda (z botami), nie mieszamy z nowym API
+    "wikipedia_legacy": os.path.join(RAW, "sentiment", "wikipedia_legacy_daily.parquet"),
 }
 PRICE_PATH = os.path.join(RAW, "market", "btc_price_daily.parquet")
 REDDIT_DIR = os.path.join(RAW, "text", "reddit")
@@ -51,6 +70,24 @@ def build_panel() -> pd.DataFrame:
             df = df.drop(columns="funding_obs")
         if name == "realized_vol":
             df = df.drop(columns="hours")
+        if name == "kimchi_premium":
+            df = df.drop(columns="usd_krw")
+        if name == "coinbase_premium":
+            df = df.drop(columns="coinbase_premium_hours")
+        if name == "iv_reconstructed":
+            df = df.drop(columns=["option_trades", "atm_trades", "expiries"])
+        if name == "gdelt_gkg1":
+            df = df.drop(columns="gkg1_total_articles")
+        if name == "google_trends":
+            df = df.drop(columns="gt_windows")
+        if name == "binance_futures":
+            df = df.drop(columns="metrics_obs")
+        if name == "deribit_options":
+            df = df.drop(columns="option_trades")
+        if name == "blockchain_com":
+            df = df.drop(columns="difficulty")
+        if name == "wikipedia_legacy":
+            df = df.rename(columns={c: f"{c}_legacy" for c in df.columns if c != "date"})
         panel = panel.merge(df, on="date", how="left")
         print(f"{name}: {df['date'].min():%Y-%m-%d} - {df['date'].max():%Y-%m-%d}")
 
@@ -64,8 +101,16 @@ def build_panel() -> pd.DataFrame:
         print("reddit: brak pobranych postów, pomijam")
 
     # uwaga w skali logarytmicznej, bo odsłony mają skoki o rzędy wielkości
-    for col in [c for c in panel.columns if c.startswith("wiki_")]:
+    for col in [c for c in panel.columns if c.startswith("wiki_") and not c.endswith(("_legacy", "_total"))]:
         panel[f"{col}_log"] = np.log1p(panel[col])
+    # zmienność implikowana na cały okres: prawdziwy DVOL od 03.2021, wcześniej rekonstrukcja
+    # z transakcji opcjami (skalibrowana na okresie wspólnym, korelacja z DVOL ok. 0,96)
+    if {"dvol_close", "dvol_reconstructed"} <= set(panel.columns):
+        panel["dvol_combined"] = panel["dvol_close"].fillna(panel["dvol_reconstructed"])
+        panel.loc[panel["date"] < "2018-01-01", "dvol_combined"] = np.nan   # 2017: za mało transakcji
+    # udział artykułu "Bitcoin" w całym ruchu angielskiej Wikipedii (na milion odsłon)
+    if {"wiki_en_bitcoin", "wiki_en_total"} <= set(panel.columns):
+        panel["wiki_en_bitcoin_share"] = 1e6 * panel["wiki_en_bitcoin"] / panel["wiki_en_total"]
     return panel
 
 
