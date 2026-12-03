@@ -15,6 +15,9 @@ lxml==6.1.1
 beautifulsoup4==4.15.0
 openpyxl==3.1.5      # StockTwits (xlsx)
 xlrd==2.0.1          # indeks GPR (stary format xls)
+google-cloud-bigquery==3.47.0   # blockchain BTC w BigQuery (warstwa wielorybów)
+pydata-google-auth==1.9.1
+db-dtypes==1.9.0
 
 # ekonometria i modele
 scipy==1.17.1
