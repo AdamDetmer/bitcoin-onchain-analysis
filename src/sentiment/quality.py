@@ -82,7 +82,19 @@ NOTES = {
                                   "nadawcy (także wewnętrzne przelewy giełd). SOPR przybliżony cenami dziennymi; "
                                   "monety sprzed pierwszej ceny BTC (08.2010) pominięte. Od 2023 bardzo dużo drobnych "
                                   "transakcji (Ordinals, Runes) - liczba transakcji nieporównywalna z wcześniejszymi latami.",
-    "CryptoVision":"Skład portali zmienia się w czasie (CryptoPanic tylko 2017-2020, Blockworks od 2021, "
+    "The Guardian": "Zapytanie szerokie (bitcoin, kryptowaluty, blockchain, ethereum, stablecoiny); artykuły o BTC "
+                    "wybierane po słowie 'bitcoin' w tekście. Średnio 0,3 artykułu o BTC dziennie - szereg rzadki, "
+                    "do modeli raczej sumy tygodniowe lub miesięczne. Teksty tylko do analizy (warunek klucza).",
+    "Sentyment tekstów (NLP)": "Gotowe modele: Twitter-RoBERTa (media społecznościowe) i FinBERT (newsy), wybrane "
+                               "walidacją rynkową (korelacja z Fear & Greed); CryptoBERT odrzucony - trenowany na "
+                               "StockTwits, na innych danych najsłabszy. Maks. 3000 losowych tekstów dziennie na korpus, "
+                               "dni z < 20 tekstami = brak. snt_social łączy tweety, Reddit i Bluesky (z-score względem "
+                               "przeszłości); luka 2020-2023 do uzupełnienia zrzutami Reddita.",
+    "Tweety (Kaggle)":"Dwa zbiory CC0 o różnym sposobie zbierania: 2012-04.2019 rzadka próbka historyczna "
+                       "(kilkadziesiąt tys. miesięcznie), 05-11.2019 strumień (ok. 2 mln miesięcznie), "
+                       "02.2021-03.2023 (50-490 tys. miesięcznie); brak 12.2019-01.2021 i po 03.2023. "
+                       "Liczba tweetów nieporównywalna w czasie - do modeli tylko ton i udziały.",
+    "CryptoVision": "Skład portali zmienia się w czasie (CryptoPanic tylko 2017-2020, Blockworks od 2021, "
                     "CryptoNews od 2023), więc liczba newsów nie jest porównywalna - używać udziału cv_btc_share. "
                     "Koniec zbioru: 08.2025.",
 }

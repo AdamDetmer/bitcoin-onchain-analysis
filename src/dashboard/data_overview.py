@@ -55,6 +55,8 @@ SOURCES = [
      "UCRY, ICEA, CBDC, NFT (Lucey i in., tygodniowe) oraz TEU/TMU z Twittera (dzienne, do 04.2023)"),
     ("Premia GBTC", "market/gbtc_premium_daily.parquet", "date",
      "cena GBTC vs wartość posiadanych BTC (raporty SEC) - instytucje przed ETF-ami"),
+    ("The Guardian (prasa głównego nurtu)", "sentiment/guardian_daily.parquet", "date",
+     "liczba artykułów o BTC i krypto oraz udział na 1000 artykułów; pełne teksty od 2011"),
     ("CryptoVision (newsy branżowe)", "sentiment/cryptovision_daily.parquet", "date",
      "liczba i udział newsów o BTC w portalach krypto (Mendeley, CC BY 4.0)"),
     ("Komunikaty FOMC", "text/fomc_statements.parquet", "date", "pełne teksty decyzji Fedu (korpus do analizy tonu)"),
@@ -116,6 +118,9 @@ SERIES = [
     ("ucry_policy", "Niepewność regulacyjna krypto (UCRY Policy, tygodniowy)", "pkt", 1, False, 1),
     ("teu_sca", "Niepewność gospodarcza z Twittera (TEU-SCA)", "pkt", 1, True, 0),
     ("cv_btc_share", "Udział newsów o BTC w portalach krypto (CryptoVision)", "%", 100, False, 1),
+    ("snt_social", "Sentyment mediów społecznościowych (tweety, Reddit, Bluesky; z-score)", "pkt", 1, False, 2),
+    ("snt_cryptovision", "Sentyment newsów krypto (FinBERT, CryptoVision)", "pkt", 1, False, 2),
+    ("guardian_btc_share","Artykuły o BTC w The Guardian (na 1000 artykułów, dziennie)", "‰", 1, False, 2),
 ]
 
 
@@ -159,15 +164,19 @@ def _inventory() -> list[dict]:
 
     rows.append(_text_folder("Hacker News", "hackernews", "historie i komentarze o Bitcoinie (Algolia)", "wpisów"))
     rows.append(_text_folder("Bluesky", "bluesky", "posty ze słowem „bitcoin” (oficjalne API AT Protocol)", "postów"))
+    rows.append(_text_folder("Tweety o Bitcoinie (Kaggle, CC0)", "tweets",
+                             "zamiennik danych z X: 2012–2019 (gęsto 05–11.2019) i 02.2021–03.2023", "tweetów"))
+    rows.append(_text_folder("The Guardian – teksty", "guardian",
+                             "pełne teksty artykułów o krypto, 2011–dziś", "artykułów", only="articles.parquet"))
     rows.append(_text_folder("CryptoVision – teksty", "cryptovision",
                              "tytuły i leady newsów z 6 portali krypto, 2017–2025", "newsów"))
     return rows
 
 
-def _text_folder(name: str, folder: str, desc: str, unit: str) -> dict:
-    """Korpus tekstów zapisany jako pliki miesięczne w data/raw/text/<folder>/."""
+def _text_folder(name: str, folder: str, desc: str, unit: str, only: str | None = None) -> dict:
+    """Korpus tekstów zapisany jako pliki parquet (z kolumną created) w data/raw/text/<folder>/."""
     d = os.path.join(RAW, "text", folder)
-    files = sorted(f for f in os.listdir(d) if f.endswith(".parquet")) if os.path.isdir(d) else []
+    files = sorted(f for f in os.listdir(d) if f.endswith(".parquet") and (only is None or f == only))         if os.path.isdir(d) else []
     if not files:
         return {"name": name, "desc": desc, "status": "brak", "file": f"text/{folder}/"}
     created = pd.concat(pd.read_parquet(os.path.join(d, f), columns=["created"])["created"] for f in files)

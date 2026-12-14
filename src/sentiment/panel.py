@@ -44,6 +44,9 @@ SOURCES = {
     # instytucje przed ETF-ami i prasa branżowa
     "gbtc_premium": os.path.join(RAW, "market", "gbtc_premium_daily.parquet"),
     "cryptovision": os.path.join(RAW, "sentiment", "cryptovision_daily.parquet"),
+    "guardian": os.path.join(RAW, "sentiment", "guardian_daily.parquet"),
+    # sentyment tekstów: Twitter-RoBERTa (media społecznościowe), FinBERT (newsy) - src/sentiment/nlp.py
+    "nlp": os.path.join(RAW, "sentiment", "nlp_daily.parquet"),
     # stare zrzuty Wikipedii z sufiksem _legacy: inna metoda (z botami), nie mieszamy z nowym API
     "wikipedia_legacy": os.path.join(RAW, "sentiment", "wikipedia_legacy_daily.parquet"),
 }
@@ -92,6 +95,8 @@ def build_panel() -> pd.DataFrame:
             df = df.drop(columns="option_trades")
         if name == "blockchain_com":
             df = df.drop(columns="difficulty")
+        if name == "bigquery_onchain":   # CoinMetrics też ma fees_btc - rozróżniamy źródło
+            df = df.rename(columns={"fees_btc": "fees_btc_bq"})
         if name == "gbtc_premium":   # składniki NAV zostają w pliku źródłowym
             df = df.drop(columns=["gbtc_btc_per_share", "btc_usd_at_us_close", "gbtc_nav"])
         if name == "wikipedia_legacy":
