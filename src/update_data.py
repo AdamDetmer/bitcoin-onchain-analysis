@@ -18,7 +18,7 @@ from src.events import crypto_events, macro_calendar
 from src.market import (binance_futures, blockchain_com, cftc_cot, coinbase_premium, coinmetrics_onchain, deribit,
                         etf_flows, fear_greed, gbtc_premium, kimchi_premium, macro, price, price_hourly, stablecoins)
 from src.sentiment import panel, quality
-from src.text import fomc, uncertainty_indices, wikipedia
+from src.text import fomc, guardian, uncertainty_indices, wikipedia
 
 STEPS = [
     ("cena BTC", price.main),
@@ -40,6 +40,7 @@ STEPS = [
     ("kalendarz zdarzeń krypto", crypto_events.main),
     ("indeksy niepewności (UCRY, ICEA, TEU)", uncertainty_indices.main),
     ("premia GBTC", gbtc_premium.main),
+    ("The Guardian", guardian.main),             # dociąga tylko nowe artykuły (wymaga GUARDIAN_API_KEY)
     ("panel dzienny", panel.main),
     ("raport jakości danych", quality.main),
 ]
