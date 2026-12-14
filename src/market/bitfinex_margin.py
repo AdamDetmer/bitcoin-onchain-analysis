@@ -46,6 +46,8 @@ def fetch_side_month(side: str, month: pd.Period) -> pd.Series:
     """Minutowe dane jednego miesiąca -> ostatnia wartość każdego dnia (BTC)."""
     start = int(month.start_time.timestamp() * 1000)
     end = int((month + 1).start_time.timestamp() * 1000) - 1
+    # API odrzuca koniec zakresu w przyszłości ("time_interval: invalid") - dla bieżącego miesiąca do teraz
+    end = min(end, int(pd.Timestamp.now(tz="UTC").timestamp() * 1000) - 60_000)
     points = []
     while start <= end:
         batch = _get({"start": start, "end": end, "limit": 10000, "sort": 1}, side)

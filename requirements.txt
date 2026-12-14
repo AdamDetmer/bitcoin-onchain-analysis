@@ -18,6 +18,9 @@ xlrd==2.0.1          # indeks GPR (stary format xls)
 google-cloud-bigquery==3.47.0   # blockchain BTC w BigQuery (warstwa wielorybów)
 pydata-google-auth==1.9.1
 db-dtypes==1.9.0
+kaggle==2.2.5        # tweety o Bitcoinie (zbiory CC0)
+libtorrent==2.1.3    # zrzuty Reddita z Academic Torrents (tylko wybrane pliki)
+zstandard==0.25.0    # odczyt zrzutów Reddita (.zst)
 
 # ekonometria i modele
 scipy==1.17.1
