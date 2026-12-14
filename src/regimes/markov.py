@@ -49,13 +49,15 @@ def _logpdf(e2: float, h: float, nu: float) -> float:
 
 @njit(cache=True)
 def _filter(y, mu, omega, alpha, gamma, beta, nu, P, p0, h0):
-    """Filtr Hamiltona. P: (T, K, K), P[t, i, j] = P(S_t = j | S_{t-1} = i); h0: (K,)."""
+    """Filtr Hamiltona. P: (T, K, K), P[t, i, j] = P(S_t = j | S_{t-1} = i); h0: (K,).
+    Zwraca też lls[t] = log f(y_t | informacja do t-1) - predykcyjny log score dla każdego okresu."""
     T = y.shape[0]
     K = omega.shape[0]
     h = np.empty((T, K))
     pred = np.empty((T, K))
     filt = np.empty((T, K))
     joint = np.empty(K)
+    lls = np.empty(T)
     ll = 0.0
     for t in range(T):
         if t == 0:
@@ -82,10 +84,11 @@ def _filter(y, mu, omega, alpha, gamma, beta, nu, P, p0, h0):
         for k in range(K):
             joint[k] = math.exp(joint[k] - m)
             tot += joint[k]
-        ll += m + math.log(tot)
+        lls[t] = m + math.log(tot)
+        ll += lls[t]
         for k in range(K):
             filt[t, k] = joint[k] / tot
-    return ll, h, pred, filt
+    return ll, h, pred, filt, lls
 
 
 @njit(cache=True)
@@ -137,6 +140,11 @@ class MSResult:
     x: np.ndarray = field(repr=False)          # parametry w przestrzeni estymacji (przed uporządkowaniem)
     y: pd.Series = field(repr=False)
     z_cols: list = field(default_factory=list)
+    order: np.ndarray = field(default=None, repr=False)     # kolejność reżimów: wyjście[k] = surowy[order[k]]
+    h0: float = 0.0                                         # wariancja startowa (GARCH) z próby uczącej
+    z_mean: np.ndarray | None = field(default=None, repr=False)   # standaryzacja z z próby uczącej
+    z_std: np.ndarray | None = field(default=None, repr=False)
+    loglik_t: pd.Series | None = field(default=None, repr=False)
 
     @property
     def aic(self) -> float:
@@ -157,27 +165,33 @@ class MSResult:
 
     def var_forecast(self, level: float = 0.01) -> pd.Series:
         """Jednookresowy VaR (kwantyl y) z mieszaniny reżimów - tylko informacja do t-1."""
-        h, w = self.variance.to_numpy(), self.predicted.to_numpy()
         mu = self.params["mu"].to_numpy() if "mu" in self.params else np.zeros(self.k)
         nu = self.params["nu"].to_numpy() if "nu" in self.params else np.zeros(self.k)
+        q = mixture_quantile(self.predicted.to_numpy(), self.variance.to_numpy(), mu, nu, level)
+        return pd.Series(q, index=self.y.index, name=f"VaR{level:g}")
 
-        def cdf(q):
-            out = np.zeros(len(q))
-            for k in range(self.k):
-                if nu[k] > 0:
-                    sc = np.sqrt(h[:, k] * (nu[k] - 2) / nu[k])
-                    out += w[:, k] * stats.t.cdf((q - mu[k]) / sc, nu[k])
-                else:
-                    out += w[:, k] * stats.norm.cdf((q - mu[k]) / np.sqrt(h[:, k]))
-            return out
 
-        lo = mu.min() - 25 * np.sqrt(h.max(axis=1))
-        hi = np.full(len(lo), mu.max())
-        for _ in range(60):
-            mid = 0.5 * (lo + hi)
-            below = cdf(mid) < level
-            lo, hi = np.where(below, mid, lo), np.where(below, hi, mid)
-        return pd.Series(0.5 * (lo + hi), index=self.y.index, name=f"VaR{level:g}")
+def mixture_quantile(w: np.ndarray, h: np.ndarray, mu: np.ndarray, nu: np.ndarray, level: float) -> np.ndarray:
+    """Kwantyl mieszaniny reżimów (wagi w, wariancje h: (T, K); nu <= 0 = rozkład normalny) - bisekcja."""
+    K = h.shape[1]
+
+    def cdf(q):
+        out = np.zeros(len(q))
+        for k in range(K):
+            if nu[k] > 0:
+                sc = np.sqrt(h[:, k] * (nu[k] - 2) / nu[k])
+                out += w[:, k] * stats.t.cdf((q - mu[k]) / sc, nu[k])
+            else:
+                out += w[:, k] * stats.norm.cdf((q - mu[k]) / np.sqrt(h[:, k]))
+        return out
+
+    lo = mu.min() - 25 * np.sqrt(h.max(axis=1))
+    hi = np.full(len(lo), mu.max())
+    for _ in range(60):
+        mid = 0.5 * (lo + hi)
+        below = cdf(mid) < level
+        lo, hi = np.where(below, mid, lo), np.where(below, hi, mid)
+    return 0.5 * (lo + hi)
 
 
 class MarkovSwitching:
@@ -303,7 +317,10 @@ class MarkovSwitching:
             if z.isna().any().any() or z.shape[1] != self.n_z:
                 raise ValueError("z: braki w próbie albo zła liczba kolumn")
             z_cols = list(z.columns)
+            self._z_stats = (z.mean().to_numpy(), z.std().to_numpy())
             zarr = ((z - z.mean()) / z.std()).to_numpy()
+        else:
+            self._z_stats = (None, None)
         yv = y.to_numpy()
         self._h0 = float(yv[:30].var())
         rng = np.random.default_rng(seed)
@@ -339,7 +356,7 @@ class MarkovSwitching:
     def _result(self, x, y, zarr, z_cols, hessian) -> MSResult:
         yv = y.to_numpy()
         mu, om, al, ga, be, nu, P, p0, h0 = self._unpack(x, zarr, len(yv))
-        ll, h, pred, filt = _filter(yv, mu, om, al, ga, be, nu, P, p0, h0)
+        ll, h, pred, filt, lls = _filter(yv, mu, om, al, ga, be, nu, P, p0, h0)
         sm = _smooth(filt, pred, P)
         typical = (sm * h).sum(axis=0) / sm.sum(axis=0)
         order = np.argsort(mu if self.order_by == "mean" else typical)
@@ -377,7 +394,38 @@ class MarkovSwitching:
             tv["p"] = 2 * stats.norm.sf(tv["t"].abs())
         return MSResult(name=self.name, k=K, loglik=float(ll), n_params=len(x), nobs=len(yv), params=params,
                         transition=P, tvtp_coef=tv, variance=frame(h), predicted=frame(pred),
-                        filtered=frame(filt), smoothed=frame(sm), x=x, y=y, z_cols=z_cols)
+                        filtered=frame(filt), smoothed=frame(sm), x=x, y=y, z_cols=z_cols, order=order,
+                        h0=self._h0, z_mean=self._z_stats[0], z_std=self._z_stats[1],
+                        loglik_t=pd.Series(lls, index=y.index))
+
+
+# --- prognozy ze stałymi parametrami (ocena poza próbą) ------------------------------------------
+
+def forecast(spec: "MarkovSwitching", res: MSResult, y: pd.Series, z: pd.DataFrame | pd.Series | None = None,
+             levels: tuple = (0.01, 0.05)) -> pd.DataFrame:
+    """Filtr z parametrami oszacowanymi na próbie uczącej, puszczony po dłuższym szeregu y (od tego samego
+    początku). Dla każdego t: prognoza z informacji do t-1 - P(reżim), wariancja mieszaniny, VaR, log score.
+    Zmienne z są standaryzowane statystykami z próby uczącej (bez zaglądania w przyszłość)."""
+    y = y.astype(float)
+    zarr = None
+    if spec.n_z:
+        z = z.to_frame() if isinstance(z, pd.Series) else z
+        z = z.reindex(y.index).astype(float)
+        if z.isna().any().any():
+            raise ValueError("z: braki w okresie prognozy")
+        zarr = ((z.to_numpy() - res.z_mean) / res.z_std)
+    spec._h0 = res.h0
+    mu, om, al, ga, be, nu, P, p0, h0 = spec._unpack(res.x, zarr, len(y))
+    _, h, pred, _, lls = _filter(y.to_numpy(), mu, om, al, ga, be, nu, P, p0, h0)
+    o = res.order
+    h, pred, mu, nu = h[:, o], pred[:, o], mu[o], nu[o]
+    out = pd.DataFrame(pred, index=y.index, columns=[f"p_r{k}" for k in range(res.k)])
+    out["mean"] = pred @ mu
+    out["var"] = (pred * (h + mu ** 2)).sum(axis=1) - out["mean"] ** 2
+    out["logscore"] = lls
+    for lv in levels:
+        out[f"VaR{lv:g}"] = mixture_quantile(pred, h, mu, nu, lv)
+    return out
 
 
 # --- testy przejść zależnych od zmiennych ---------------------------------------------------------

@@ -30,7 +30,8 @@ Notebook:
    - **tygodniowe reżimy zmienności** — model Markowa na logarytmie zmienności tygodniowej (trwałe okresy spokoju i burzy),
    - **HMM** na parze (zwrot, zmienność) — opisowo,
 2. pokazuje, jak nastroje trzech grup i ich rozrzut (indeks z notebooka 02) zachowują się wokół zmian reżimu,
-3. testuje H5 w modelach z **prawdopodobieństwami przejść zależnymi od zmiennych** (TVTP; Diebold, Lee i Weinbach, 1994; Filardo, 1994).
+3. testuje H5 w modelach z **prawdopodobieństwami przejść zależnymi od zmiennych** (TVTP; Diebold, Lee i Weinbach, 1994; Filardo, 1994),
+4. sprawdza, czy modele z rozrzutem lepiej prognozują poza próbą (gęstość, wariancja, VaR).
 
 Kod: `src/regimes/markov.py` (własny silnik: MS ze stałą wariancją, MS-GARCH w wersji Haasa, Mittnika i Paolelli (2004), TVTP), estymacja: `src/regimes/run.py`."""),
     CODE("""import json
@@ -216,11 +217,11 @@ single.pivot(index="zmienna", columns="model", values=["LR", "p"]).round(4)"""),
 
 print("Rozrzut trzech grup — współczynniki przejść:")
 coef_table("div_rozrzut")"""),
-    MD("""**Kontrole.** Rozrzut indeksów może rosnąć po prostu dlatego, że rynek jest już niespokojny (wszystkie z-score'y się wtedy oddalają od zera). Dlatego sprawdzamy, czy rozrzut zmienia przejścia **ponad** bieżącą zmiennością (dziennie: średnia z 7 dni; tygodniowo: zmienność poprzedniego tygodnia), zwrotem oraz ponad poziomami trzech indeksów."""),
+    MD("""**Kontrole.** Rozrzut indeksów może rosnąć po prostu dlatego, że rynek jest już niespokojny (wszystkie z-score'y się wtedy oddalają od zera). Dlatego sprawdzamy, czy rozrzut zmienia przejścia **ponad** bieżącą zmiennością (dziennie: zmienność dziennych zwrotów z ostatnich 7 dni; tygodniowo: zmienność poprzedniego tygodnia), zwrotem oraz ponad poziomami trzech indeksów."""),
     CODE("""ctrl = tests[(tests["zmienna"] == "div_rozrzut")].copy()
 ctrl["kontrole"] = ctrl["kontrole"].replace({"tlum + wieloryby + instytucje": "poziomy trzech indeksów"})
 ctrl.pivot(index="kontrole", columns="model", values=["LR", "p"]).round(4)"""),
-    CODE("""for prefix in ["rv_w + ret_past30", "lvol_lag + ret_lag"]:
+    CODE("""for prefix in ["vol7 + ret_past30", "lvol_lag + ret_lag"]:
     t = coef_table("div_rozrzut", prefix)
     if len(t): display(t)"""),
     MD("""**Co to znaczy w prawdopodobieństwach.** Z oszacowań modelu bez kontroli liczymy szansę wyjścia ze spokoju i oczekiwaną długość reżimów przy różnych poziomach rozrzutu (w odchyleniach standardowych od średniej). Kolumnę dla reżimu liczymy tylko wtedy, gdy współczynnik rozrzutu w tym reżimie jest choćby na granicy istotności (|t| ≥ 1,65) — inaczej ekstrapolacja nieprecyzyjnego współczynnika daje liczby bez znaczenia (np. „burza na 20 lat”)."""),
@@ -257,7 +258,83 @@ for ax, name, col in [(axes[0], "daily", "r1"), (axes[1], "weekly", "r1")]:
     ax.set_ylim(0, 1); shade(ax, START_H5); ax.legend(loc="upper right", ncol=2)
     ax.set_title(("Dziennie MS(2)-GARCH-t (średnia 7 dni)" if name == "daily" else "Tygodniowo MS(2) zmienności") + ": P(reżim burzliwy)")
 years(axes[-1]); fig.tight_layout(); plt.show()"""),
-    MD("""## 5. Wnioski
+    MD("""## 5. Ocena poza próbą
+
+Test LR mówi, czy rozrzut poprawia dopasowanie **w próbie**. Mocniejszy sprawdzian: czy model z rozrzutem **lepiej prognozuje** dane, których nie widział.
+
+**Schemat (prognozy kroczące, okno rozszerzające).** Od 01.2021 modele są szacowane ponownie co kwartał (dziennie) albo co 4 tygodnie (tygodniowo), zawsze na danych od 02.2018 do dnia poprzedzającego. Między estymacjami parametry są stałe, a prognoza na dzień *t* korzysta tylko z informacji do *t−1*. Zmienne sterujące przejściami są standaryzowane statystykami z próby uczącej. Kod: `src/regimes/oos.py`, testy: `src/regimes/evaluation.py`.
+
+**Modele:** GARCH-t (jeden reżim), MS(2) ze stałymi przejściami oraz trzy wersje TVTP — z rozrzutem, z samą bieżącą zmiennością (kontrola: czy rozrzut nie jest tylko jej zamiennikiem) i z oboma.
+
+**Miary:**
+- **log score** — logarytm gęstości prognozy w zrealizowanym zwrocie (wyżej = lepiej); porównanie testem Diebolda-Mariano (DM < 0 → model lepszy od modelu odniesienia),
+- **QLIKE** — strata prognozy wariancji względem zmienności zrealizowanej z danych śróddziennych (niżej = lepiej),
+- **VaR 1% i 5%** — odsetek przekroczeń i testy: Kupca (czy odsetek = poziom), Christoffersena (czy przekroczenia nie przychodzą seriami), DQ Engle'a i Manganellego (czy są nieprzewidywalne); strata kwantylowa porównana testem DM."""),
+    CODE("""from src.regimes.evaluation import diebold_mariano, qlike, tick_loss, var_table
+
+od = pd.read_parquet(f"{OUT}/oos_daily.parquet").set_index("date")
+ow = pd.read_parquet(f"{OUT}/oos_weekly.parquet").set_index("date")
+REF = "MS(2) stałe"
+ORDER = ["GARCH-t", "MS(2) stałe", "TVTP: rozrzut", "TVTP: zmienność", "TVTP: zmienność + rozrzut"]
+ETF = pd.Timestamp("2024-01-11")
+print(f"Prognozy dzienne: {od.index.min():%Y-%m-%d} – {od.index.max():%Y-%m-%d}, {od.index.nunique()} dni, "
+      f"{od['refit'].nunique()} estymacji; tygodniowe: {ow.index.nunique()} tygodni, {ow['refit'].nunique()} estymacji")
+
+def by_model(df, col):
+    return df.pivot_table(index=df.index, columns="model", values=col)
+
+def daily_table(df):
+    ls, var, lrv = by_model(df, "logscore"), by_model(df, "var"), df.groupby(level=0)["lrv"].first()
+    rv2 = np.exp(2 * lrv)
+    ql = var.apply(lambda h: qlike(rv2, h))
+    rows = []
+    for m in [m for m in ORDER if m in ls]:
+        row = {"model": m, "log score (średni)": ls[m].mean()}
+        if m != REF:
+            dm = diebold_mariano(-ls[m], -ls[REF]); row.update({"DM log score": dm["DM"], "p": dm["p"]})
+        row["QLIKE"] = ql[m].mean()
+        if m != REF:
+            dm = diebold_mariano(ql[m], ql[REF]); row.update({"DM QLIKE": dm["DM"], "p QLIKE": dm["p"]})
+        rows.append(row)
+    return pd.DataFrame(rows).set_index("model")
+
+for name, df in {"cały okres 2021–2026": od, "przed ETF (2021 – 10.01.2024)": od[od.index < ETF],
+                 "po ETF (od 11.01.2024)": od[od.index >= ETF]}.items():
+    print(f"{name}; model odniesienia w testach DM: {REF}"); display(daily_table(df))"""),
+    CODE("""rows = []
+for lv in (0.01, 0.05):
+    var_m = by_model(od, f"VaR{lv:g}"); ret = od.groupby(level=0)["r"].first()
+    tl = var_m.apply(lambda v: tick_loss(ret, v, lv))
+    for m in [m for m in ORDER if m in var_m]:
+        row = {"poziom": f"{lv:.0%}", "model": m, **var_table(ret, var_m[m], lv)}
+        if m != REF:
+            dm = diebold_mariano(tl[m], tl[REF]); row.update({"DM strata kwantylowa": dm["DM"], "p DM": dm["p"]})
+        rows.append(row)
+print("VaR poza próbą (zwroty dzienne w %, cały okres 2021–2026):")
+pd.DataFrame(rows).drop(columns="n").set_index(["poziom", "model"])"""),
+    CODE("""fig, axes = plt.subplots(2, 1, figsize=(11, 5.5))
+for ax, df, title in [(axes[0], od, "Dziennie: skumulowana różnica log score względem MS(2) ze stałymi przejściami"),
+                      (axes[1], ow, "Tygodniowo: skumulowana różnica log score względem MS(2) ze stałymi przejściami")]:
+    ls = by_model(df, "logscore")
+    for m, c in [("TVTP: rozrzut", RED), ("TVTP: zmienność", BLUE), ("TVTP: zmienność + rozrzut", AQUA)]:
+        if m in ls: ax.plot(ls.index, (ls[m] - ls[REF]).cumsum(), color=c, label=m)
+    if "GARCH-t" in ls: ax.plot(ls.index, (ls["GARCH-t"] - ls[REF]).cumsum(), color=INK2, lw=0.8, ls="--", label="GARCH-t")
+    ax.axhline(0, color="#c3c2b7", lw=0.8); ax.axvline(ETF, color=INK2, lw=0.8, ls=":")
+    ax.set_title(title); ax.legend(loc="lower left", ncol=4, fontsize=8); shade(ax, "2021-01-01"); years(ax)
+fig.tight_layout(); plt.show()"""),
+    MD("""**Tygodniowo.** Oprócz log score sprawdzamy, jak dobrze prognozowane z tygodniowym wyprzedzeniem prawdopodobieństwo reżimu burzliwego trafia w reżim wyznaczony ex post (wygładzone prawdopodobieństwo z modelu na całej próbie > 0,5). To przybliżenie „prawdy” — reżim jest nieobserwowalny — więc traktujemy je pomocniczo (AUC: 0,5 = losowo, 1 = idealnie; Brier: niżej = lepiej)."""),
+    CODE("""from sklearn.metrics import roc_auc_score
+truth = (weekly["k2_r1"] > 0.5).astype(int)
+ls = by_model(ow, "logscore"); pt = by_model(ow, "p_r1").join(truth.rename("truth"), how="inner")
+rows = []
+for m in [m for m in ORDER if m in ls]:
+    row = {"model": m, "log score (średni)": ls[m].mean()}
+    if m != REF:
+        dm = diebold_mariano(-ls[m], -ls[REF]); row.update({"DM log score": dm["DM"], "p": dm["p"]})
+    row.update({"AUC reżimu burzliwego": roc_auc_score(pt["truth"], pt[m]), "Brier": ((pt[m] - pt["truth"]) ** 2).mean()})
+    rows.append(row)
+pd.DataFrame(rows).set_index("model")"""),
+    MD("""## 6. Wnioski
 
 _WNIOSKI_"""),
 ]
@@ -269,7 +346,7 @@ def build(conclusions: str | None = None) -> None:
     nb = nbf.v4.new_notebook()
     cells = [c.copy() for c in CELLS]
     if conclusions:
-        cells[-1] = MD("## 5. Wnioski\n\n" + conclusions)
+        cells[-1] = MD("## 6. Wnioski\n\n" + conclusions)
     nb["cells"] = cells
     nb["metadata"]["kernelspec"] = {"display_name": "Python 3", "language": "python", "name": "python3"}
     NotebookClient(nb, timeout=600, kernel_name="python3", resources={"metadata": {"path": "."}}).execute()

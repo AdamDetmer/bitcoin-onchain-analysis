@@ -28,6 +28,7 @@ scipy==1.17.1
 statsmodels==0.15.0
 hmmlearn==0.3.3
 numba==0.68.1        # filtr Hamiltona w modelach reżimów (src/regimes)
+joblib==1.5.3        # równoległe prognozy kroczące (src/regimes/oos.py)
 scikit-learn==1.8.0
 xgboost==3.2.0
 shap==0.51.0

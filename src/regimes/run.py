@@ -42,6 +42,9 @@ def load():
     idx = build_index(panel).set_index("date")
     ft = future_targets(panel).set_index("date")
     r = 100 * panel.set_index("date")["log_return"]
+    # kontrola zmienności do TVTP: z dziennych zwrotów z ostatnich 7 dni (zawsze dostępna; zmienność
+    # zrealizowana z danych śróddziennych ma luki, m.in. 49 dni w 2025-2026)
+    ft["vol7"] = np.log(np.sqrt((r ** 2).rolling(7).mean()))
     return panel, idx, ft, r
 
 
@@ -131,13 +134,13 @@ def run_hmm(W: pd.DataFrame) -> None:
 
 
 def run_tvtp(r: pd.Series, idx: pd.DataFrame, ft: pd.DataFrame, W: pd.DataFrame) -> None:
-    d = pd.concat([r.rename("r"), idx[LAYERS + DIVS], ft[["rv_w", "ret_past30"]]], axis=1) \
+    d = pd.concat([r.rename("r"), idx[LAYERS + DIVS], ft[["vol7", "ret_past30"]]], axis=1) \
         .loc[START_H5:].dropna()
     e = d["r"] - d["r"].mean()
     w = W.loc[START_H5:].dropna()
     setups = {
         "dzienne MS(2)-GARCH-t": dict(y=e, data=d, kw=dict(model="garch", dist="t", mean=False),
-                                   vol_ctrl=["rv_w"], full_ctrl=["rv_w", "ret_past30"]),
+                                   vol_ctrl=["vol7"], full_ctrl=["vol7", "ret_past30"]),
         "tygodniowe MS(2) zmienności": dict(y=w["lvol"], data=w, kw=dict(model="const", order_by="mean"),
                                            vol_ctrl=["lvol_lag"], full_ctrl=["lvol_lag", "ret_lag"]),
     }
