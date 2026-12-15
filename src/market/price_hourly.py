@@ -3,8 +3,9 @@
 To samo źródło co w src/hourly (dane drugiego zespołu), ale zapisywane osobno
 w data/raw/market/, żeby nie ruszać ich plików i mieć dane aktualne do dziś.
 
-Z godzinowych zwrotów liczymy dzienną zmienność zrealizowaną (realized
-volatility) potrzebną w modelu HAR-RV.
+Uwaga: zmienność zrealizowana liczona jest teraz w src/market/binance_klines.py ze świec 5-minutowych
+(to źródło od 2025 r. ma luki - zwykle 22 z 24 godzin). Funkcja realized_volatility zostaje do
+porównań; main() zapisuje tylko ceny godzinowe (używane przez premię Coinbase i GBTC).
 
 Uruchomienie z katalogu głównego repo:
     python -m src.market.price_hourly
@@ -61,10 +62,6 @@ def main() -> None:
     print(f"Zapisano {len(hourly)} godzin ({hourly['ts'].min()} - {hourly['ts'].max()}) -> {OUT_HOURLY}")
     print(f"Brakujące godziny: {len(missing)} ({100 * len(missing) / len(expected):.2f}%)")
 
-    rv = realized_volatility(hourly)
-    rv.to_parquet(OUT_RV, index=False)
-    print(f"Zmienność zrealizowana: {rv['rv'].notna().sum()} dni z RV, "
-          f"{rv['rv'].isna().sum()} dni pominiętych (mniej niż {MIN_HOURS_PER_DAY} h danych) -> {OUT_RV}")
 
 
 if __name__ == "__main__":

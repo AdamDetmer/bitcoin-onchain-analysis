@@ -118,10 +118,48 @@ def fetch_bluesky(start: str, end: str) -> None:
         for day in pd.date_range(month.start_time, min(month.end_time, pd.Timestamp.today()).normalize(), freq="D"):
             rows.extend(fetch_day(s, day))
         df = pd.DataFrame(rows, columns=["uri", "created", "author", "text", "langs", "likes", "reposts", "replies"])
-        df["created"] = pd.to_datetime(df["created"], errors="coerce", utc=True).dt.tz_localize(None)
+        df["created"] = parse_created(df["created"], df["uri"])
         df = df.drop_duplicates("uri")
         df.to_parquet(path, index=False)
         print(f"Bluesky {month}: {len(df)} postów")
+
+
+_TID_ALPHABET = "234567abcdefghijklmnopqrstuvwxyz"
+
+
+def tid_time(uri: str) -> pd.Timestamp:
+    """Czas utworzenia rekordu z identyfikatora TID w adresie posta (at://.../app.bsky.feed.post/<TID>):
+    13 znaków base32, pierwsze 53 bity = mikrosekundy od 1970-01-01 UTC."""
+    try:
+        rkey = str(uri).rsplit("/", 1)[-1]
+        v = 0
+        for ch in rkey:
+            v = v * 32 + _TID_ALPHABET.index(ch)
+        return pd.Timestamp(v >> 10, unit="us")
+    except (ValueError, OverflowError):
+        return pd.NaT
+
+
+def parse_created(created: pd.Series, uri: pd.Series) -> pd.Series:
+    """createdAt w różnych wariantach ISO 8601 (Z / +00:00, różna liczba cyfr ułamka). Bez format="ISO8601"
+    pandas ustalał format z pierwszego wpisu i ok. 28% dat zamieniał na NaT; braki uzupełniamy z TID."""
+    t = pd.to_datetime(created, errors="coerce", utc=True, format="ISO8601").dt.tz_localize(None)
+    miss = t.isna()
+    if miss.any():
+        t[miss] = uri[miss].map(tid_time)
+    return t
+
+
+def repair_dates() -> None:
+    """Jednorazowa naprawa zapisanych plików: brakujące daty z TID w adresie posta."""
+    import glob
+    for f in sorted(glob.glob(os.path.join(OUT_DIR, "*.parquet"))):
+        df = pd.read_parquet(f)
+        miss = df["created"].isna()
+        if miss.any():
+            df.loc[miss, "created"] = df.loc[miss, "uri"].map(tid_time)
+            df.to_parquet(f, index=False)
+            print(f"{os.path.basename(f)}: uzupełniono {miss.sum()} dat, nadal brak {df['created'].isna().sum()}")
 
 
 def main() -> None:

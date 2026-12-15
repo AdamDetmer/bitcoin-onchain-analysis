@@ -45,8 +45,9 @@ SOURCES = {
     "gbtc_premium": os.path.join(RAW, "market", "gbtc_premium_daily.parquet"),
     "cryptovision": os.path.join(RAW, "sentiment", "cryptovision_daily.parquet"),
     "guardian": os.path.join(RAW, "sentiment", "guardian_daily.parquet"),
-    # sentyment tekstów: Twitter-RoBERTa (media społecznościowe), FinBERT (newsy) - src/sentiment/nlp.py
-    "nlp": os.path.join(RAW, "sentiment", "nlp_daily.parquet"),
+    # sentyment tekstów: Twitter-RoBERTa (media społecznościowe), FinBERT (newsy) - src/sentiment/nlp.py;
+    # posty bez botów (src/text/bots.py, notebook 06); wersja z botami: nlp_daily.parquet (test odporności)
+    "nlp": os.path.join(RAW, "sentiment", "nlp_daily_nobots.parquet"),
     # stare zrzuty Wikipedii z sufiksem _legacy: inna metoda (z botami), nie mieszamy z nowym API
     "wikipedia_legacy": os.path.join(RAW, "sentiment", "wikipedia_legacy_daily.parquet"),
 }
@@ -78,7 +79,7 @@ def build_panel() -> pd.DataFrame:
         if name == "funding":
             df = df.drop(columns="funding_obs")
         if name == "realized_vol":
-            df = df.drop(columns="hours")
+            df = df.drop(columns="n_obs")       # rv i rv_bv (odporna na skoki) z 5-min świec Binance
         if name == "kimchi_premium":
             df = df.drop(columns="usd_krw")
         if name == "coinbase_premium":

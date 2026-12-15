@@ -22,7 +22,7 @@ REDDIT_DIR = os.path.join(RAW, "text", "reddit")
 SOURCES = [
     ("Cena BTC dzienna", "market/btc_price_daily.parquet", "date", "Yahoo Finance, OHLC + wolumen"),
     ("Cena BTC godzinowa", "market/btc_price_hourly.parquet", "ts", "Binance BTC/USDT przez CryptoDataDownload"),
-    ("Zmienność zrealizowana", "market/btc_realized_vol_daily.parquet", "date", "liczona z danych godzinowych"),
+    ("Zmienność zrealizowana", "market/btc_realized_vol_daily.parquet", "date", "z 5-min świec Binance (data.binance.vision)"),
     ("Odsłony Wikipedii", "sentiment/wikipedia_pageviews.parquet", "date", "Wikimedia, 4 artykuły EN + 1 PL"),
     ("Fear & Greed", "sentiment/fear_greed.parquet", "date", "alternative.me, indeks 0-100"),
     ("Funding rate", "market/deribit_funding.parquet", "date", "Deribit BTC-PERPETUAL"),

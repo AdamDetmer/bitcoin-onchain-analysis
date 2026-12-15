@@ -15,14 +15,15 @@ Uruchomienie z katalogu głównego repo:
     python -m src.update_data
 """
 from src.events import crypto_events, macro_calendar
-from src.market import (binance_futures, blockchain_com, cftc_cot, coinbase_premium, coinmetrics_onchain, deribit,
+from src.market import (binance_futures, binance_klines, blockchain_com, cftc_cot, coinbase_premium, coinmetrics_onchain, deribit,
                         etf_flows, fear_greed, gbtc_premium, kimchi_premium, macro, price, price_hourly, stablecoins)
 from src.sentiment import panel, quality
 from src.text import fomc, guardian, uncertainty_indices, wikipedia
 
 STEPS = [
     ("cena BTC", price.main),
-    ("cena godzinowa i zmienność zrealizowana", price_hourly.main),
+    ("cena godzinowa (CryptoDataDownload)", price_hourly.main),
+    ("świece 5-min Binance i zmienność zrealizowana", binance_klines.main),
     ("Fear & Greed", fear_greed.main),
     ("Wikipedia", wikipedia.main),
     ("Deribit (DVOL, funding)", deribit.main),
