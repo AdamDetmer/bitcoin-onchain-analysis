@@ -39,7 +39,8 @@ import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
 import matplotlib.dates as mdates
-import statsmodels.api as sm
+from statsmodels.regression.linear_model import OLS   # nie statsmodels.api: Windows blokuje jeden z jego modułów (_ets_smooth)
+from statsmodels.tools.tools import add_constant
 import warnings
 warnings.filterwarnings("ignore")
 
@@ -193,8 +194,8 @@ def predictive(df, target, col, lags=30):
     d = df[[target, col] + CONTROLS].dropna()
     x = d[[col] + CONTROLS].copy()
     x[col] = (x[col] - x[col].mean()) / x[col].std()
-    full = sm.OLS(d[target], sm.add_constant(x)).fit(cov_type="HAC", cov_kwds={"maxlags": lags})
-    base = sm.OLS(d[target], sm.add_constant(x[CONTROLS])).fit()
+    full = OLS(d[target], add_constant(x)).fit(cov_type="HAC", cov_kwds={"maxlags": lags})
+    base = OLS(d[target], add_constant(x[CONTROLS])).fit()
     return {"beta": full.params[col], "t": full.tvalues[col], "p": full.pvalues[col],
             "ΔR²": full.rsquared - base.rsquared, "n": int(full.nobs)}
 
@@ -236,7 +237,7 @@ Sam indeks tłumu również przewiduje zmienność (tab. w 4.2). Różnica „t�
     for c in xs:
         if c not in CONTROLS:
             x[c] = (x[c] - x[c].mean()) / x[c].std()
-    r = sm.OLS(d["rv_fwd30"], sm.add_constant(x)).fit(cov_type="HAC", cov_kwds={"maxlags": 30})
+    r = OLS(d["rv_fwd30"], add_constant(x)).fit(cov_type="HAC", cov_kwds={"maxlags": 30})
     names = {**NAMES, **DIVS}
     return pd.DataFrame({"beta": r.params, "t": r.tvalues}).loc[[c for c in xs if c not in CONTROLS]] \\
              .rename(index=names).assign(R2=r.rsquared)

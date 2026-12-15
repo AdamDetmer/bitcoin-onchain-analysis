@@ -9,7 +9,8 @@
 """
 import numpy as np
 import pandas as pd
-import statsmodels.api as sm
+from statsmodels.regression.linear_model import OLS   # nie statsmodels.api: Windows blokuje jeden z jego modułów (_ets_smooth)
+from statsmodels.tools.tools import add_constant
 from scipy import stats
 
 
@@ -17,7 +18,7 @@ def diebold_mariano(loss_a: pd.Series, loss_b: pd.Series, lags: int | None = Non
     """Średnia d = strata_a - strata_b; d < 0 -> model a lepszy. Statystyka z błędem HAC."""
     d = (loss_a - loss_b).dropna()
     lags = lags if lags is not None else int(np.floor(4 * (len(d) / 100) ** (2 / 9)))
-    r = sm.OLS(d.to_numpy(), np.ones(len(d))).fit(cov_type="HAC", cov_kwds={"maxlags": lags})
+    r = OLS(d.to_numpy(), np.ones(len(d))).fit(cov_type="HAC", cov_kwds={"maxlags": lags})
     return {"mean_diff": float(r.params[0]), "DM": float(r.tvalues[0]), "p": float(r.pvalues[0]), "n": len(d)}
 
 
@@ -74,3 +75,82 @@ def var_table(ret: pd.Series, var: pd.Series, level: float) -> dict:
     p_ind, p_cc = christoffersen(hits, level)
     return {"przekroczenia (%)": 100 * hits.mean(), "p Kupiec": kupiec(hits, level), "p niezależność": p_ind,
             "p Christoffersen (CC)": p_cc, "p DQ": dq_test(r, v, level), "n": len(r)}
+
+
+def model_confidence_set(losses: pd.DataFrame, alpha: float = 0.10, B: int = 2000, block: int = 10,
+                         seed: int = 0) -> pd.DataFrame:
+    """Model Confidence Set (Hansen, Lunde i Nason, 2011), statystyka T_max, bootstrap blokowy (kołowy).
+
+    losses: wiersze = okresy, kolumny = modele (te same dni). Zwraca p-wartość MCS każdego modelu
+    i przynależność do zbioru (p >= alpha) - zbioru modeli, których nie da się statystycznie odróżnić
+    od najlepszego. Blok bootstrapu ~ długość autokorelacji strat (przy nakładających się prognozach
+    co najmniej horyzont)."""
+    L = losses.dropna().to_numpy()
+    T, M = L.shape
+    rng = np.random.default_rng(seed)
+    n_blocks = int(np.ceil(T / block))
+    idx = np.empty((B, n_blocks * block), dtype=int)
+    for b in range(B):
+        starts = rng.integers(0, T, n_blocks)
+        idx[b] = ((starts[:, None] + np.arange(block)[None, :]) % T).ravel()
+    idx = idx[:, :T]
+    mean_L = L.mean(axis=0)
+    boot_means = np.stack([L[i].mean(axis=0) for i in idx])          # (B, M)
+    alive = list(range(M))
+    pvals = np.zeros(M)
+    p_run = 0.0
+    while len(alive) > 1:
+        a = np.array(alive)
+        d = mean_L[a] - mean_L[a].mean()                              # strata względem średniej zbioru
+        db = boot_means[:, a] - boot_means[:, a].mean(axis=1, keepdims=True)
+        se = np.sqrt(((db - d) ** 2).mean(axis=0))
+        t = d / se
+        t_star = ((db - d) / se).max(axis=1)
+        p = float((t_star >= t.max()).mean())
+        p_run = max(p_run, p)
+        worst = a[np.argmax(t)]
+        pvals[worst] = p_run
+        alive.remove(worst)
+    pvals[alive[0]] = 1.0
+    return pd.DataFrame({"p_MCS": pvals, "w_zbiorze": pvals >= alpha}, index=losses.columns)
+
+
+def clark_west(y: pd.Series, f_small: pd.Series, f_big: pd.Series, lags: int | None = None) -> dict:
+    """Test Clarka i Westa (2007) dla prognoz z modeli zagnieżdżonych (model duży = mały + zmienne).
+
+    H0: dodatkowe zmienne nie poprawiają prognozy (równy błąd kwadratowy w populacji). Statystyka:
+    f_t = e_small^2 - [e_big^2 - (f_small - f_big)^2], test jednostronny średniej f_t > 0 z błędem HAC.
+    Poprawka (f_small - f_big)^2 usuwa szum z estymacji dodatkowych parametrów, który pod H0 zawyża
+    błąd dużego modelu - dlatego test Diebolda-Marianoa jest tu zbyt ostrożny."""
+    d = pd.concat([y, f_small, f_big], axis=1).dropna()
+    yy, fs, fb = (d.iloc[:, i].to_numpy() for i in range(3))
+    f = (yy - fs) ** 2 - ((yy - fb) ** 2 - (fs - fb) ** 2)
+    lags = lags if lags is not None else int(np.floor(4 * (len(f) / 100) ** (2 / 9)))
+    r = OLS(f, np.ones(len(f))).fit(cov_type="HAC", cov_kwds={"maxlags": lags})
+    t = float(r.tvalues[0])
+    return {"CW": t, "p": float(stats.norm.sf(t)), "mspe_small": float(((yy - fs) ** 2).mean()),
+            "mspe_big": float(((yy - fb) ** 2).mean()), "n": len(f)}
+
+
+def fz0_loss(ret: pd.Series, var: pd.Series, es: pd.Series, level: float) -> pd.Series:
+    """Łączna strata VaR i ES (FZ0; Fissler i Ziegel, 2016; Patton, Ziegel i Chen, 2019).
+
+    Ściśle spójna funkcja straty dla pary (VaR, ES) - jedyny sposób, by uczciwie porównywać prognozy
+    ES (sam ES nie jest elicytowalny). Wymaga ES < 0 (lewy ogon zwrotów). Niżej = lepiej."""
+    hit = (ret <= var).astype(float)
+    return -hit * (var - ret) / (level * es) + var / es + np.log(-es) - 1
+
+
+def es_backtest(ret: pd.Series, var: pd.Series, es: pd.Series, sigma: pd.Series, B: int = 5000, seed: int = 0) -> dict:
+    """Test ES McNeila i Freya (2000): w dniach przekroczenia VaR standaryzowana nadwyżka straty
+    (zwrot - ES) / sigma powinna mieć średnią 0. Średnia < 0 = ES zaniża ryzyko. Test jednostronny,
+    p z bootstrapu (wycentrowane reszty), bo przekroczeń jest mało."""
+    d = pd.concat([ret, var, es, sigma], axis=1).dropna()
+    r, v, e, s = (d.iloc[:, i].to_numpy() for i in range(4))
+    x = ((r - e) / s)[r <= v]
+    if len(x) < 3:
+        return {"n_hits": len(x), "mean": np.nan, "p": np.nan}
+    rng = np.random.default_rng(seed)
+    xc = x - x.mean()
+    boot = rng.choice(xc, size=(B, len(x)), replace=True).mean(axis=1)
+    return {"n_hits": len(x), "mean": float(x.mean()), "p": float((boot <= x.mean()).mean())}
