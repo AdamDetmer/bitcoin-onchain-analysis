@@ -135,9 +135,11 @@ def _english(df: pd.DataFrame, text: pd.Series, how: str | None) -> pd.Series:
     return pd.Series(True, index=df.index)
 
 
-def score_corpus(scorer: Scorer, model_key: str, corpus: str) -> None:
+def score_corpus(scorer: Scorer, model_key: str, corpus: str, bot_filter: bool = False) -> None:
+    """bot_filter=True: przed losowaniem usuwa posty kont-botów i kampanii (src.text.bots) i zapisuje
+    wyniki do <model>_nobots - wersja bez filtra zostaje do porównania."""
     pattern, make_text, lang = CORPORA[corpus]
-    out_dir = os.path.join(OUT_DIR, model_key)
+    out_dir = os.path.join(OUT_DIR, model_key + ("_nobots" if bot_filter else ""))
     os.makedirs(out_dir, exist_ok=True)
     files = sorted(glob.glob(pattern))
     frames = (pd.read_parquet(f) for f in files)
@@ -155,9 +157,19 @@ def score_corpus(scorer: Scorer, model_key: str, corpus: str) -> None:
         if os.path.exists(path) and pd.Period(month) < current:
             continue
         d = pd.concat(by_month[month], ignore_index=True)
+        n_all = d["created"].dt.normalize().value_counts()
+        if bot_filter:
+            from src.text.bots import bot_mask
+            d = d[~bot_mask(d, corpus).to_numpy()]
+        if d.empty:
+            continue
         d["text_clean"] = clean(make_text(d))
         d = d[d["text_clean"].str.len() >= 3]
+        if d.empty:
+            continue
         d = d[_english(d, d["text_clean"], lang).to_numpy()]
+        if d.empty or "created" not in d:
+            continue
         day = d["created"].dt.normalize()
         # losowo maks. DAILY_CAP tekstów na dzień (stałe ziarno -> powtarzalne)
         keep = d.groupby(day, group_keys=False).apply(
@@ -167,13 +179,15 @@ def score_corpus(scorer: Scorer, model_key: str, corpus: str) -> None:
         p = scorer(keep["text_clean"].tolist())
         out = pd.DataFrame({"created": keep["created"].to_numpy(), "corpus": corpus,
                             "p_neg": p[:, 0], "p_neu": p[:, 1], "p_pos": p[:, 2],
-                            "n_day_total": day.loc[keep.index].map(day.value_counts()).to_numpy()})
+                            "n_day_total": day.loc[keep.index].map(day.value_counts()).to_numpy(),
+                            "n_day_all": day.loc[keep.index].map(n_all).to_numpy()})
         out.to_parquet(path, index=False)
         print(f"{model_key} {corpus} {month}: {len(out):,} z {len(d):,} tekstów", flush=True)
 
 
 # ---------- 3. indeks dzienny ----------
 def daily(model_key: str) -> pd.DataFrame:
+    """model_key: katalog z ocenami, np. "twitter" albo "twitter_nobots" (z filtrem botów)."""
     files = glob.glob(os.path.join(OUT_DIR, model_key, "*.parquet"))
     d = pd.concat(pd.read_parquet(f) for f in files)
     # Bluesky działa od 02.2023; wcześniejsze daty to posty z ręcznie ustawioną datą (np. import starych tweetów)
@@ -202,16 +216,18 @@ SOCIAL = ["tweets", "reddit", "bluesky"]
 MIN_TEXTS = 20          # dni z mniejszą liczbą tekstów -> brak (zbyt zaszumione)
 
 
-def combined() -> pd.DataFrame:
+def combined(suffix: str = "") -> pd.DataFrame:
     """Jeden plik do panelu: snt_<korpus> z wybranego modelu + snt_social (media społecznościowe razem).
 
     snt_social = średnia dostępnych korpusów społecznościowych, każdy standaryzowany względem własnej
     PRZESZŁOŚCI (rosnące okno, min. 60 dni) - korpusy mają różne poziomy bazowe i różne okresy
     (tweety 2012-2023 z luką, Reddit, Bluesky od 2023), więc bez standaryzacji byłyby skoki na styku.
+    suffix="_nobots": korpusy społecznościowe z ocen po filtrze botów (wynik nlp_daily_nobots.parquet).
     """
     frames = {}
     for corpus, model in CHOICE.items():
-        d = pd.read_parquet(os.path.join("data", "raw", "sentiment", f"nlp_{model}_daily.parquet")).set_index("date")
+        src = model + (suffix if corpus in SOCIAL else "")
+        d = pd.read_parquet(os.path.join("data", "raw", "sentiment", f"nlp_{src}_daily.parquet")).set_index("date")
         if f"snt_{corpus}" not in d:
             continue
         n = d[f"snt_n_{corpus}"]
@@ -229,7 +245,7 @@ def combined() -> pd.DataFrame:
     out["snt_social"] = zs.mean(axis=1)
     out["snt_social_n_sources"] = zs.notna().sum(axis=1)
     out = out.reset_index().rename(columns={"index": "date"})
-    path = os.path.join("data", "raw", "sentiment", "nlp_daily.parquet")
+    path = os.path.join("data", "raw", "sentiment", f"nlp_daily{suffix}.parquet")
     out.to_parquet(path, index=False)
     print(f"Indeks połączony: {len(out)} dni -> {path}")
     return out
@@ -241,18 +257,20 @@ def main() -> None:
     parser.add_argument("--model", choices=list(MODELS), default="twitter")
     parser.add_argument("--corpora", nargs="+", choices=list(CORPORA), default=list(CORPORA))
     parser.add_argument("--models", nargs="+", choices=list(MODELS), help="validate: tylko te modele")
+    parser.add_argument("--bot-filter", action="store_true", help="score/daily/combined: wersja bez botów (src.text.bots)")
     args = parser.parse_args()
+    key = args.model + ("_nobots" if args.bot_filter else "")
     if args.step == "validate":
         print(validate(args.models).round(3).to_string(index=False))
     elif args.step == "score":
         scorer = Scorer(args.model)
         for c in args.corpora:
-            score_corpus(scorer, args.model, c)
-        daily(args.model)
+            score_corpus(scorer, args.model, c, bot_filter=args.bot_filter)
+        daily(key)
     elif args.step == "daily":
-        daily(args.model)
+        daily(key)
     else:
-        combined()
+        combined("_nobots" if args.bot_filter else "")
 
 
 if __name__ == "__main__":
