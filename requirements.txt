@@ -31,6 +31,9 @@ numba==0.68.1        # filtr Hamiltona w modelach reżimów (src/regimes)
 joblib==1.5.3        # równoległe prognozy kroczące (src/regimes/oos.py)
 scikit-learn==1.8.0
 xgboost==3.2.0
+torch==2.5.1         # GPU: wersja +cu121 z https://download.pytorch.org/whl/cu121 (NLP, LSTM)
+transformers==5.9.0  # modele sentymentu (FinBERT, Twitter-RoBERTa)
+chronos-forecasting==2.3.2   # Chronos-2 - model typu foundation do szeregów czasowych
 shap==0.51.0
 
 # wykresy i notebooki
