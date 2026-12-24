@@ -67,7 +67,8 @@ def _batches(lengths: np.ndarray, size: int, rng) -> list[np.ndarray]:
     return [out[i] for i in rng.permutation(len(out))]
 
 
-def train(epochs: int) -> None:
+def train(epochs: int, encoder: str | None = None, out: str = MODEL_DIR) -> None:
+    """encoder - katalog z enkoderem po dalszym pretrenowaniu (src.sentiment.dapt); głowica zostaje z Twitter-RoBERTa."""
     import torch
     from transformers import AutoModelForSequenceClassification, AutoTokenizer, get_linear_schedule_with_warmup
     torch.manual_seed(SEED)
@@ -77,6 +78,9 @@ def train(epochs: int) -> None:
     tok = AutoTokenizer.from_pretrained(MODELS["twitter"])
     model = AutoModelForSequenceClassification.from_pretrained(
         MODELS["twitter"], revision=REVISIONS["twitter"], use_safetensors=True, dtype=torch.float32).cuda()
+    if encoder:
+        from transformers import AutoModel
+        model.roberta.load_state_dict(AutoModel.from_pretrained(encoder, add_pooling_layer=False, dtype=torch.float32).state_dict())
     assert [model.config.id2label[i].lower() for i in range(3)] == ["negative", "neutral", "positive"]
 
     def enc(t):
@@ -125,10 +129,10 @@ def train(epochs: int) -> None:
         print(f"epoka {ep}: nauka {hist[-1]['nauka']:.4f}, walidacja {v:.4f}", flush=True)
         if v < best:
             best = v
-            model.save_pretrained(MODEL_DIR); tok.save_pretrained(MODEL_DIR)
+            model.save_pretrained(out); tok.save_pretrained(out)
             print("  zapisano (najlepsza walidacja)", flush=True)
     json.dump({"historia": hist, "n": {k: len(v) for k, v in D.items()}, "min": (time.time() - t0) / 60},
-              open(os.path.join(MODEL_DIR, "historia.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+              open(os.path.join(out, "historia.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
 
 
 def score(path: str, texts: list[str], revision: str | None = None) -> np.ndarray:

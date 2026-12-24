@@ -104,7 +104,27 @@ fig, ax = plt.subplots(figsize=(10.5, 4.6)); y = np.arange(len(k))
 ax.barh(y + 0.19, k["przed_t"], 0.34, color=BLUE, label="temat → zmienność w kolejnych 7 dniach (ponad HAR + rynek)"); ax.barh(y - 0.19, k["po_t"], 0.34, color=ORANGE, label="zmienność rośnie → udział tematu w tym samym tygodniu")
 ax.axvline(0, color=INK2, lw=0.8); [ax.axvline(v, color=INK2, ls="--", lw=0.8) for v in (-1.96, 1.96)]; ax.set_yticks(y, [", ".join(w.split(", ")[:4]) for w in k["temat"]]); ax.grid(axis="y", visible=False)
 ax.set_title("Tematy o najsilniejszych związkach ze zmiennością (statystyka t)"); ax.legend(loc="lower center", bbox_to_anchor=(0.4, -0.3), ncol=1); fig.tight_layout(); plt.show()"""),
-    MD("""## 6. Wnioski
+    MD("""## 6. Tłum, który ryzykuje własne pieniądze (Polymarket)
+
+Posty nic nie kosztują, a zakłady tak. Na Polymarkecie od 09.2025 codziennie działa ok. 11 kontraktów „BTC powyżej X w południe czasu nowojorskiego”; cena kontraktu to prawdopodobieństwo według graczy. Porównujemy ją z 00:00 UTC (16–17 godzin przed rozliczeniem) z prawdopodobieństwem z modelu zmienności HAR + rynek, który zna dane do tej samej chwili. **Test główny, zapisany przed uruchomieniem:** wynik Briera (średni kwadrat błędu prawdopodobieństwa) graczy przeciw modelowi. Kod: `src/market/polymarket.py`, `src/risk/polymarket_test.py`."""),
+    CODE("""PM = json.load(open("data/processed/risk/polymarket.json", encoding="utf-8"))
+print(f"{PM['od']} – {PM['do']}: {PM['dni']} dni, {PM['kontrakty']} kontraktów")
+t = pd.DataFrame(PM["tests"]); t["wynik"] = [f"{z:+.1f}% (p {p:.3f})" for z, p in zip(t["zmiana_pct"], t["p"])]
+t["porównanie"] = (t["a"] + " vs " + t["b"]).str.replace("polymarket", "gracze")
+print("Zmiana straty (ujemna = pierwszy lepszy; p dwustronne):")
+display(t.pivot_table(index="porównanie", columns="miara", values="wynik", aggfunc="first", sort=False))
+K, G = pd.read_parquet("data/processed/risk/polymarket.parquet"), pd.DataFrame(PM["ogony"])
+fig, ax = plt.subplots(1, 2, figsize=(11, 4)); b = np.linspace(0, 1, 11)
+for c, col, l in [("polymarket", ORANGE, "gracze"), ("model", BLUE, "model HAR + rynek")]:
+    g = K.groupby(pd.cut(K[c], b, include_lowest=True), observed=True).agg(x=(c, "mean"), y=("wynik", "mean")); ax[0].plot(100 * g["x"], 100 * g["y"], "o-", color=col, lw=2, ms=6, label=l)
+ax[0].plot([0, 100], [0, 100], color=INK2, lw=0.8, ls="--"); ax[0].set_xlabel("podane prawdopodobieństwo (%)"); ax[0].set_ylabel("jak często się sprawdziło (%)"); ax[0].set_title("Kalibracja (linia przerywana = ideał)"); ax[0].legend()
+x = np.arange(len(G))
+for i, (c, col, l) in enumerate([("polymarket_pct", ORANGE, "gracze"), ("model_pct", BLUE, "model"), ("zdarzylo_sie_pct", MUTED, "zdarzyło się")]):
+    ax[1].bar(x + 0.27 * (i - 1), G[c], 0.25, color=col, label=l)
+    for a, v in zip(x, G[c]): ax[1].annotate(f"{v:.1f}".replace(".", ","), (a + 0.27 * (i - 1), v), xytext=(0, 3), textcoords="offset points", ha="center", color=INK)
+ax[1].set_xticks(x, G["ogon"]); ax[1].grid(axis="x", visible=False); ax[1].set_ylim(0, 7.6); ax[1].set_ylabel("%"); ax[1].set_title("Mało prawdopodobne ruchy (w modelu 0,5–10%)"); ax[1].legend(ncol=3, loc="upper center")
+fig.tight_layout(); plt.show()"""),
+    MD("""## 7. Wnioski
 
 _WNIOSKI_"""),
 ]
@@ -116,7 +136,7 @@ def build(conclusions: str | None = None) -> None:
     nb = nbf.v4.new_notebook()
     cells = [c.copy() for c in CELLS]
     if conclusions:
-        cells[-1] = MD("## 6. Wnioski\n\n" + conclusions)
+        cells[-1] = MD("## 7. Wnioski\n\n" + conclusions)
     nb["cells"] = cells
     nb["metadata"]["kernelspec"] = {"display_name": "Python 3", "language": "python", "name": "python3"}
     NotebookClient(nb, timeout=600, kernel_name="python3", resources={"metadata": {"path": "."}}).execute()

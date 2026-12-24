@@ -34,6 +34,7 @@ xgboost==3.2.0
 torch==2.5.1         # GPU: wersja +cu121 z https://download.pytorch.org/whl/cu121 (NLP, LSTM)
 transformers==5.9.0  # modele sentymentu (FinBERT, Twitter-RoBERTa)
 chronos-forecasting==2.3.2   # Chronos-2 - model typu foundation do szeregów czasowych
+timesfm==3.0.2               # TimesFM 3.0 (instalacja: pip install --no-deps timesfm==3.0.2); licencja wag niekomercyjna, bez dalszego rozpowszechniania
 peft==0.22.0   # LoRA - dostrajanie Chronos-2 (src/forecast/finetune.py)
 shap==0.51.0
 

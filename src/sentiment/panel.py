@@ -53,6 +53,7 @@ SOURCES = {
 }
 PRICE_PATH = os.path.join(RAW, "market", "btc_price_daily.parquet")
 REDDIT_DIR = os.path.join(RAW, "text", "reddit")
+CDD_LIVE = os.path.join(RAW, "market", "bgeometrics_cdd_daily.parquet")
 
 
 def _load_price() -> pd.DataFrame:
@@ -98,12 +99,17 @@ def build_panel() -> pd.DataFrame:
             df = df.drop(columns="difficulty")
         if name == "bigquery_onchain":   # CoinMetrics też ma fees_btc - rozróżniamy źródło
             df = df.rename(columns={"fees_btc": "fees_btc_bq"})
+            if os.path.exists(CDD_LIVE):             # dni po ostatnim odświeżeniu BigQuery (src.market.bgeometrics)
+                from src.market.bgeometrics import clean
+                live = clean(pd.read_parquet(CDD_LIVE).set_index("date")["cdd_bg"])
+                live = live[live.index > df.loc[df["cdd"].notna(), "date"].max()].rename("cdd").reset_index()
+                df = pd.concat([df, live], ignore_index=True)
         if name == "gbtc_premium":   # składniki NAV zostają w pliku źródłowym
             df = df.drop(columns=["gbtc_btc_per_share", "btc_usd_at_us_close", "gbtc_nav"])
         if name == "wikipedia_legacy":
             df = df.rename(columns={c: f"{c}_legacy" for c in df.columns if c != "date"})
         panel = panel.merge(df, on="date", how="left")
-        print(f"{name}: {df['date'].min():%Y-%m-%d} - {df['date'].max():%Y-%m-%d}")
+        print(f"{name}: {df['date'].min():%Y-%m-%d} - {df['date'].max():%Y-%m-%d}" if len(df) else f"{name}: brak danych")
 
     if os.path.isdir(REDDIT_DIR) and os.listdir(REDDIT_DIR):
         from src.text.reddit import daily_activity, load_reddit
