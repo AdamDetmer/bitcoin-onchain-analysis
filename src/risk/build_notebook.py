@@ -72,6 +72,7 @@ PERIODS = {"cały okres 2021–2026": lambda d: d,
            "test 2025–2026": lambda d: d[d["date"] >= TEST]}
 ORDER = ["Symulacja historyczna (500 dni)", "GARCH-t", "MS(2)-GARCH-t", "MS(2)-GARCH-t + rozrzut (TVTP)",
          "HAR", "HAR + rynek", "HAR + rynek + warstwy", "HAR + rynek + warstwy, ogon zależny od niezgody",
+         "HAR + rynek + warstwy + Baa", "HAR + rynek + warstwy + Baa, ogon zależny od niezgody",
          "Elastic Net: wszystko", "XGBoost: wszystko"]
 ORDER = [m for m in ORDER if m in set(D["model"])]
 LEVELS = (0.01, 0.025, 0.05)
@@ -139,6 +140,8 @@ for lv in LEVELS:
 
 Ten sam model z informacją o nastrojach / reżimie i bez niej; test Diebolda-Mariano na stracie FZ0 (zmiana < 0 = z informacją lepiej)."""),
     CODE("""PAIRS = [("HAR + rynek + warstwy", "HAR + rynek", "warstwy ponad rynkiem (skala ryzyka)"),
+         ("HAR + rynek + warstwy + Baa", "HAR + rynek + warstwy", "spread Baa ponad warstwami (skala ryzyka)"),
+         ("HAR + rynek + warstwy + Baa, ogon zależny od niezgody", "HAR + rynek", "warstwy + Baa: skala + ogon, ponad rynkiem"),
          ("HAR + rynek + warstwy, ogon zależny od niezgody", "HAR + rynek + warstwy", "niezgoda w kształcie ogona"),
          ("HAR + rynek + warstwy, ogon zależny od niezgody", "HAR + rynek", "warstwy: skala + ogon, ponad rynkiem"),
          ("MS(2)-GARCH-t + rozrzut (TVTP)", "MS(2)-GARCH-t", "niezgoda w przejściach reżimów"),
@@ -168,6 +171,12 @@ for ax, (a, b, title) in zip(axes, [("HAR + rynek + warstwy, ogon zależny od ni
     ax.xaxis.set_major_locator(mdates.YearLocator()); ax.xaxis.set_major_formatter(mdates.DateFormatter("%Y"))
 fig.tight_layout(); plt.show()
 print("Spadek krzywej = model z informacją o nastrojach / reżimie ma niższą stratę.")"""),
+    MD("""### 4a. Odporność: bez pozycji największych traderów
+
+W H4 i H5 efekt niezgody niesie głównie jedna miara — stosunek long/short największych traderów Binance w indeksie wielorybów (dostępny od 01.2021; notebook 09, sekcja 6). Tu ten sam schemat prognoz dla modelu ogona zależnego od niezgody z indeksami pełnymi i z indeksami bez tej miary (`src/risk/robust_layers.py`)."""),
+    CODE("""rb = pd.read_csv("data/processed/risk/robust_top_traders.csv")
+rb = rb[rb["model"].str.contains("ogon")]
+rb.pivot_table(index=["poziom", "okres"], columns="indeksy", values=["zmiana FZ0 vs HAR + rynek (%)", "p DM"]).round(3)"""),
     MD("""## 5. Ryzyko w horyzoncie 7 i 30 dni
 
 W turnieju modeli (notebook 04) nastroje grup poprawiały prognozę zmienności dopiero w horyzoncie tygodni. Sprawdzamy więc też ryzyko **skumulowanego zwrotu w kolejnych 7 i 30 dniach** (w praktyce regulacyjnej standardem jest ryzyko wielodniowe, np. 10-dniowy VaR w Bazylei). Skala ryzyka: prognoza średniej wariancji dziennej z modeli turnieju × liczba dni; kwantyle standaryzowanych zwrotów wielodniowych z próby uczącej.
@@ -267,7 +276,7 @@ def build(conclusions: str | None = None) -> None:
     nb = nbf.v4.new_notebook()
     cells = [c.copy() for c in CELLS]
     if conclusions:
-        cells[-1] = MD("## 5. Wnioski\n\n" + conclusions)
+        cells[-1] = MD("## 8. Wnioski\n\n" + conclusions)
     nb["cells"] = cells
     nb["metadata"]["kernelspec"] = {"display_name": "Python 3", "language": "python", "name": "python3"}
     NotebookClient(nb, timeout=900, kernel_name="python3", resources={"metadata": {"path": "."}}).execute()

@@ -51,11 +51,16 @@ XGB_FIXED = dict(max_depth=3, learning_rate=0.03, min_child_weight=20, n_estimat
 ES_GRID = 20
 
 
+TAIL_MODELS = {"HAR + rynek + warstwy": "HAR + rynek + warstwy, ogon zależny od niezgody",
+               "HAR + rynek + warstwy + Baa": "HAR + rynek + warstwy + Baa, ogon zależny od niezgody"}
+
+
 def _vol_specs(groups):
     har, rynek = groups["har"], groups["rynek"]
     everything = sum(groups.values(), [])
     return {"HAR": lambda: OLS(har), "HAR + rynek": lambda: OLS(har + rynek),
             "HAR + rynek + warstwy": lambda: OLS(har + rynek + CORE),
+            "HAR + rynek + warstwy + Baa": lambda: OLS(har + rynek + CORE + groups["makro"]),
             "Elastic Net: wszystko": lambda: ENet(everything),
             "XGBoost: wszystko": lambda: XGB(everything, params=XGB_FIXED)}
 
@@ -67,9 +72,25 @@ def _rows(dates, model, r, sigma, var, es):
     return d
 
 
+def _tail_quantiles(Ftr, ztr, Fse, ratio) -> tuple[dict, dict]:
+    """Kwantyle standaryzowanego zwrotu zależne od niezgody: osobna regresja kwantylowa dla każdego poziomu,
+    stabilizacja do 0,5x - 2x kwantyla bezwarunkowego, potem uporządkowanie (rearrangement; Chernozhukov,
+    Fernandez-Val i Galichon, 2010): osobne regresje mogą się przeciąć (VaR 1% łagodniejszy niż 5%),
+    więc w każdym dniu sortujemy prognozy kwantyli rosnąco po poziomach. ES = kwantyl x stosunek ES/VaR
+    z próby uczącej, również uporządkowane."""
+    from sklearn.linear_model import QuantileRegressor
+    Q = []
+    for lv in LEVELS:
+        qr = QuantileRegressor(quantile=lv, alpha=0.0, solver="highs").fit(Ftr, ztr)
+        q0 = np.quantile(ztr, lv)                                  # kwantyl bezwarunkowy (< 0)
+        Q.append(np.clip(qr.predict(Fse), 2 * q0, 0.5 * q0))
+    Q = np.sort(np.column_stack(Q), axis=1)                        # LEVELS rosnąco -> kwantyle rosnąco
+    E = np.sort(Q * np.array([ratio[lv] for lv in LEVELS]), axis=1)
+    return ({lv: Q[:, i] for i, lv in enumerate(LEVELS)}, {lv: E[:, i] for i, lv in enumerate(LEVELS)})
+
+
 def _vol_step(X, groups, y1, rn, R, Rn):
     """Modele zmienności na jeden miesiąc: uczenie na dniach t <= R-2 (cel t+1 <= R-1), prognozy na t+1 w [R, Rn)."""
-    from sklearn.linear_model import QuantileRegressor
     idx = X.index
     train = idx <= R - pd.Timedelta(days=2)
     seg = (idx >= R - pd.Timedelta(days=1)) & (idx <= Rn - pd.Timedelta(days=2))
@@ -88,20 +109,17 @@ def _vol_step(X, groups, y1, rn, R, Rn):
             e = z[z <= q].mean()
             var[lv], es[lv], ratio[lv] = sig * q, sig * e, e / q
         out.append(_rows(fdates, name, rn[seg].to_numpy(), sig, var, es))
-        if name == "HAR + rynek + warstwy":                     # ogon zależny od niezgody
+        if name in TAIL_MODELS:                                  # ogon zależny od niezgody
             F = X[CORE]
             mu, sd = F[train].mean(), F[train].std()
             Ftr = ((F[train] - mu) / sd).fillna(0).to_numpy()
             Fse = ((F[seg] - mu) / sd).fillna(0).to_numpy()
             keep = np.isfinite((rn[train] / s_tr).to_numpy())
             ztr = (rn[train] / s_tr).to_numpy()[keep]
-            var2, es2 = {}, {}
-            for lv in LEVELS:
-                qr = QuantileRegressor(quantile=lv, alpha=0.0, solver="highs").fit(Ftr[keep], ztr)
-                q0 = np.quantile(ztr, lv)                     # kwantyl bezwarunkowy (< 0)
-                qhat = np.clip(qr.predict(Fse), 2 * q0, 0.5 * q0)   # stabilizacja: 0,5x - 2x kwantyla bezwarunkowego
-                var2[lv], es2[lv] = sig * qhat, sig * qhat * ratio[lv]
-            out.append(_rows(fdates, "HAR + rynek + warstwy, ogon zależny od niezgody", rn[seg].to_numpy(), sig, var2, es2))
+            Q, E = _tail_quantiles(Ftr[keep], ztr, Fse, ratio)
+            var2 = {lv: sig * Q[lv] for lv in LEVELS}
+            es2 = {lv: sig * E[lv] for lv in LEVELS}
+            out.append(_rows(fdates, TAIL_MODELS[name], rn[seg].to_numpy(), sig, var2, es2))
     return out
 
 
@@ -191,7 +209,6 @@ def _multi_step(X, groups, T, r, R, Rn):
     """Zwrot skumulowany R_t(h) = r_{t+1} + ... + r_{t+h}; sigma_h = pierwiastek z h x prognozy średniej
     wariancji dziennej w tym oknie (modele z turnieju dla celu y_h). Kwantyle standaryzowanego zwrotu
     z próby uczącej (okna nakładające się). Uczenie: okno celu kończy się przed R (purging)."""
-    from sklearn.linear_model import QuantileRegressor
     idx = X.index
     out = []
     for h in MULTI_H:
@@ -215,18 +232,15 @@ def _multi_step(X, groups, T, r, R, Rn):
             d = _rows(idx[seg], name, Rh[seg].to_numpy(), sig, var, es)
             d["h"] = h
             out.append(d)
-            if name == "HAR + rynek + warstwy":
+            if name in TAIL_MODELS:
                 F = X[CORE]
                 mu, sd = F[train].mean(), F[train].std()
                 Ftr = ((F[train] - mu) / sd).fillna(0).to_numpy()[keep]
                 Fse = ((F[seg] - mu) / sd).fillna(0).to_numpy()
-                var2, es2 = {}, {}
-                for lv in LEVELS:
-                    qr = QuantileRegressor(quantile=lv, alpha=0.0, solver="highs").fit(Ftr, zv)
-                    q0 = np.quantile(zv, lv)
-                    qhat = np.clip(qr.predict(Fse), 2 * q0, 0.5 * q0)
-                    var2[lv], es2[lv] = sig * qhat, sig * qhat * ratio[lv]
-                d = _rows(idx[seg], "HAR + rynek + warstwy, ogon zależny od niezgody", Rh[seg].to_numpy(), sig, var2, es2)
+                Q, E = _tail_quantiles(Ftr, zv, Fse, ratio)
+                var2 = {lv: sig * Q[lv] for lv in LEVELS}
+                es2 = {lv: sig * E[lv] for lv in LEVELS}
+                d = _rows(idx[seg], TAIL_MODELS[name], Rh[seg].to_numpy(), sig, var2, es2)
                 d["h"] = h
                 out.append(d)
         # symulacja historyczna: kwantyle h-dniowych zwrotów z ostatnich 500 dni (tylko okna już zakończone)
