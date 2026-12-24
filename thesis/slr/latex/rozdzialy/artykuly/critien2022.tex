@@ -1,0 +1,81 @@
+\subsection{Critien, Gatt i Ellul (2022): kierunek i wielkość zmian ceny z sentymentu na Twitterze}\label{art:critien2022}
+
+\metryczka{\citet{critien2022}, \emph{Financial Innovation} 8, art.~45 (open access, CC BY 4.0).
+Kod i dane: \url{https://github.com/jacquesvcritien/fyp}.}{N1, N6}{H1, H2 (pośrednio H8)}{2/6}
+
+\subsubsection*{Adresowany problem}
+Wcześniejsze prace pokazały, że sentyment wpisów na Twitterze pomaga przewidzieć kierunek zmiany ceny
+Bitcoina, ale oceniano je na bardzo krótkich próbach (30--180 dni) i ograniczały się do kierunku.
+Autorzy pytają, czy z sentymentu i liczby wpisów da się przewidzieć także \emph{wielkość} dziennej
+zmiany ceny i jakie opóźnienie między wpisami a ceną daje najlepsze prognozy.
+
+\subsubsection*{Rozwiązanie}
+Wpisy oczyszczono (filtr języka i duplikatów tego samego użytkownika, usunięcie adresów URL
+i interpunkcji, odrzucenie wpisów krótszych niż cztery słowa) i oceniono słownikowo-regułowym modelem
+sentymentu VADER \citep{hutto2014}. Wyniki uśredniono w obrębie dnia i dodano liczbę wpisów jako miarę
+uwagi. Wejściem modelu jest okno 3 lub 7 dni z cechami: kierunek zmiany i cena zamknięcia, średni
+sentyment pozytywny i negatywny, liczba wpisów; badano opóźnienia 1, 3 i 7 dni. Porównano trzy
+architektury: LSTM, dwukierunkowy BiLSTM i sieć splotową CNN, w dwóch zadaniach -- klasyfikacji
+kierunku zmiany ceny następnego dnia oraz klasyfikacji jej wielkości do dziesięciu przedziałów
+o szerokości 330~USD. Najlepsze modele obu zadań połączono w klasyfikator głosujący, który zachowuje
+prognozę kierunku, gdy zgadza się ona ze znakiem przewidzianej klasy wielkości. Dane podzielono
+w proporcji 85:15 \emph{po losowym przetasowaniu dni}, a każdą konfigurację uruchamiano kilka razy.
+
+\subsubsection*{Dane}
+Wpisy pochodzą z publicznego zbioru Kaggle (ponad 20~mln wpisów z hasłami \emph{bitcoin} lub
+\emph{btc}), a minutowe ceny BTC -- z innego zbioru Kaggle. Po połączeniu próba obejmuje okres
+30.08.2018--23.11.2019 (ok.~450 dni), w którym cena spadła o 49\%, a potem wzrosła o 248\%.
+
+\subsubsection*{Wyniki oceny eksperymentalnej}
+Najlepszy model kierunku to BiLSTM z opóźnieniem jednodniowym: ma najwyższą średnią trafność
+i najmniejszy rozrzut między uruchomieniami (tab.~\ref{tab:critien}). Opóźnienie siedmiodniowe jest
+zwykle najgorsze. W zadaniu wielkości najlepsza jest CNN, a klasyfikator głosujący podnosi średnią
+trafność kierunku do 68,4\%. Autorzy zauważają, że wyższe trafności z literatury (72--89\%) uzyskano na
+krótkich próbach z okresów niskiej zmienności.
+
+\begin{table}[h]
+\centering\small
+\caption{Wyniki \citet{critien2022}: trafność (\%) w kilku uruchomieniach na różnie przetasowanych danych}\label{tab:critien}
+\begin{tabular}{@{}llcc@{}}
+\toprule
+Zadanie & Model (opóźnienie) & średnia & maksimum \\
+\midrule
+\multirow{3}{*}{kierunek (2 klasy)} & LSTM (1 dzień) & 59,1 & 67,2 \\
+ & CNN (1 dzień) & 58,5 & 64,2 \\
+ & BiLSTM (1 dzień) & \textbf{60,9} & 64,2 \\
+\midrule
+wielkość (10 klas) & CNN (3 dni) & 51,5 & 57,4 \\
+\midrule
+kierunek, model łączony & klasyfikator głosujący & \textbf{68,4} & \textbf{77,2} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsubsection*{Zalety i wady}
+\textbf{Zalety.} Odtwarzalny potok przetwarzania tekstu z udostępnionym kodem i danymi, porównanie
+kilku architektur i opóźnień oraz raportowanie rozrzutu wyników, a nie tylko najlepszego przebiegu.
+
+\textbf{Wady.} Najpoważniejsze zastrzeżenia dotyczą protokołu ewaluacji, a nie modeli:
+\begin{itemize}
+  \item \emph{losowy podział szeregu czasowego} -- model uczy się na dniach późniejszych niż testowe,
+  a okna sąsiednich dni pokrywają się, co zawyża trafność \citep[rozdz.~7]{lopezdeprado2018};
+  granice klas wielkości wyznaczono z całej próby, łącznie ze zbiorem testowym;
+  \item \emph{brak modelu odniesienia i ablacji} -- nie podano trafności modelu naiwnego (np.~,,zawsze
+  wzrost'' przy wzroście ceny o 248\%) ani modelu bez sentymentu, więc nie wiadomo, ile wnosi sam
+  sentyment, choć to pytanie tytułowe pracy;
+  \item \emph{mały zbiór testowy} -- ok.~67 dni, więc jeden dzień to ok.~1,5 punktu procentowego
+  trafności (nasze przeliczenie), bez testów istotności różnic między modelami; trafność 77,2\%
+  liczono prawdopodobnie tylko dla dni, w których oba modele się zgadzają;
+  \item \emph{niespójności opisu} (zbiór wpisów kończy się w marcu 2019 roku, a próba w listopadzie)
+  oraz filtr botów ograniczony do duplikatów.
+\end{itemize}
+
+\subsubsection*{Czego brakuje i znaczenie dla naszej pracy}
+Brakuje chronologicznej oceny poza próbą, czy sentyment z Twittera dodaje coś ponad informację
+zawartą w samych cenach -- to pytanie hipotezy H1. Wstępne wyniki naszej pracy, uzyskane bez tasowania
+obserwacji, wskazują, że wpisy nie przewidują zwrotów BTC; wysokie trafności w tym nurcie mogą więc
+częściowo wynikać z protokołu ewaluacji. Z pracy przejmujemy VADER jako model odniesienia dla
+własnego modelu sentymentu oraz liczbę wpisów jako miarę uwagi (H2). Prognoza wielkości zmiany jest
+w istocie prognozą zmienności -- w naszej pracy rozwiązujemy ją wprost jako prognozę zmienności
+zrealizowanej, VaR i ES (H8), w oknie kroczącym, z modelem naiwnym jako punktem odniesienia i ablacją
+warstw danych.

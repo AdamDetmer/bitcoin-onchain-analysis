@@ -1,0 +1,89 @@
+\section{Wprowadzenie}\label{sec:wprowadzenie}
+
+\subsection{Tło}
+Bitcoin jest aktywem o wyjątkowo wysokiej zmienności. W latach 2011--2018 roczna zmienność jego
+dziennych zwrotów wynosiła około 100\%, a największy dzienny spadek sięgnął 66\% \citep{ardia2019}.
+Jednocześnie zmieniał się skład rynku. Do inwestorów detalicznych, aktywnych w mediach
+społecznościowych, dołączyli duzi posiadacze, których transakcje widać bezpośrednio w danych łańcucha
+bloków. Od grudnia 2017 roku (kontrakty terminowe na giełdzie CME) i od stycznia 2024 roku (spotowe
+fundusze ETF w USA) na rynek wchodzą też instytucje \citep{babalos2025}. Każda z tych grup zostawia
+w danych inny ślad: wpisy i wyszukiwania, przepływy w sieci (on-chain), przepływy do funduszy
+i pozycje na rynku terminowym.
+
+Pytanie, czy te ślady pomagają przewidywać dynamikę i ryzyko Bitcoina, badają dwie społeczności
+naukowe, które rzadko się do siebie odwołują. Ekonomia finansowa stosuje modele ekonometryczne --
+GARCH, HAR, modele przełączania reżimów, analizę zdarzeń. Kładzie nacisk na wnioskowanie statystyczne,
+ale sentyment mierzy zwykle prostymi wskaźnikami. Informatyka stosuje sieci neuronowe (LSTM, CNN,
+transformery) i modele językowe. Kładzie nacisk na trafność prognoz, ale często na krótkich próbach
+i bez porównania z modelami ekonometrycznymi. Nasza praca korzysta z narzędzi obu nurtów: z modeli
+ryzyka (wartość zagrożona VaR i oczekiwany niedobór ES) i modeli reżimów, a także z dostrajanych modeli
+językowych i modeli fundamentalnych szeregów czasowych (ang.~\emph{foundation models}). Przegląd
+obejmuje więc oba nurty i ocenia je według tych samych kryteriów.
+
+\subsection{Istniejące przeglądy}
+Literatura o kryptowalutach doczekała się już kilku przeglądów (tab.~\ref{tab:przeglady}). Ich zakres
+opisujemy na podstawie deklaracji autorów; pełne teksty zostaną omówione w syntezie.
+
+\begin{table}[h]
+\centering\small
+\caption{Wcześniejsze przeglądy literatury o rynku kryptowalut}\label{tab:przeglady}
+\begin{tabularx}{\textwidth}{@{}l L L@{}}
+\toprule
+Przegląd & Zakres & Rodzaj \\
+\midrule
+\citet{dealmeida2023} & zachowania inwestorów na rynku kryptowalut & systematyczny i bibliometryczny, 166 prac \\
+\citet{peng2023} & czynniki kształtujące ceny kryptowalut & systematyczny, 88 prac (Scopus, WoS, EBSCOhost) \\
+\citet{ahmed2024} & zmienność kryptowalut & przegląd, synteza i agenda badań \\
+\citet{kyriazis2021} & modele GARCH zmienności kryptowalut & przegląd 67 prac empirycznych \\
+\citet{khedr2021} & prognozy cen metodami statystycznymi i uczenia maszynowego & przegląd metod \\
+\citet{fang2022} & handel kryptowalutami: strategie i prognozy & przegląd metod \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Przeglądy te są zorganizowane albo wokół zjawiska ekonomicznego (zachowania inwestorów, czynniki
+cenotwórcze, zmienność), albo wokół rodziny metod (GARCH, uczenie maszynowe, strategie handlowe).
+Nasz przegląd różni się od nich trzema cechami:
+\begin{enumerate}
+  \item jest zorganizowany według \emph{grup uczestników rynku i warstw danych} -- tłum, duzi
+  posiadacze, instytucje, zdarzenia -- a nie według jednej metody;
+  \item zmienną objaśnianą jest przede wszystkim \emph{ryzyko i reżim rynku} (zmienność, VaR, ES,
+  stany rynku), a nie cena czy kierunek jej zmiany;
+  \item każdą pracę oceniamy pod kątem \emph{protokołu ewaluacji}: czy prognozy są rzeczywiście poza
+  próbą, czy jest model odniesienia, czy zmierzono wkład zmiennych behawioralnych oraz czy -- w przypadku
+  modeli językowych -- wykluczono wyciek wiedzy o przyszłości.
+\end{enumerate}
+Trzecia cecha ma szczególne znaczenie dla prac z nurtu uczenia maszynowego. Losowy podział szeregu
+czasowego na zbiór uczący i testowy przenosi do uczenia informację z przyszłości i zawyża wyniki
+\citep[rozdz.~7]{lopezdeprado2018}. Pierwsza praca z przeglądu szczegółowego
+(sekcja~\ref{art:critien2022}) pokazuje, jak bardzo zmienia to interpretację raportowanych trafności.
+
+\subsection{Cel, pytania i wkład}
+Celem przeglądu jest ustalenie, jakie dane i metody stosuje się w badaniach nad wpływem sentymentu
+i zachowań różnych grup uczestników rynku na dynamikę, reżimy i ryzyko Bitcoina, jakie uzyskano wyniki
+i jakie luki pozostają otwarte. Przegląd jest podzielony na siedem nurtów -- od sentymentu tłumu, przez dane on-chain i instytucje,
+po reżimy, ryzyko, modele językowe i zdarzenia -- z których każdy ma własne pytanie;
+przez wszystkie nurty przechodzą cztery pytania przekrojowe:
+\begin{description}[font=\normalfont\bfseries, leftmargin=1.2cm, style=nextline]
+  \item[P1] \emph{Dane.} Jakie źródła danych o tłumie, dużych posiadaczach i instytucjach się
+  stosuje i które z nich są otwarte?
+  \item[P2] \emph{Metody.} Jakie klasy modeli -- ekonometryczne, klasyczne uczenie maszynowe, sieci
+  głębokie, modele językowe -- stosuje się do jakich zadań: zwrotów i kierunku zmian, zmienności,
+  VaR i ES, reżimów?
+  \item[P3] \emph{Ewaluacja.} Czy wyniki pochodzą z rzetelnej oceny poza próbą: z chronologicznym
+  podziałem danych, modelem odniesienia, oceną wkładu zmiennych behawioralnych i testem istotności
+  różnic w trafności?
+  \item[P4] \emph{Luki.} Czego w literaturze brakuje i które z tych luk adresują hipotezy pracy
+  H1--H8?
+\end{description}
+
+Wkład przeglądu jest trojaki. Po pierwsze, łączy literaturę ekonomiczną i informatyczną w jednym
+schemacie oceny. Po drugie, dostarcza listy źródeł danych i zmiennych, które uzupełniają panel danych
+pracy. Po trzecie, uzasadnia hipotezy pracy i wybór jej protokołu ewaluacji, w szczególności oceny
+poza próbą w hipotezie głównej H8.
+
+\subsection{Układ dokumentu}
+Dokument jest wersją roboczą dwóch części przeglądu: wprowadzenia (sekcja~\ref{sec:wprowadzenie})
+i pierwszej pracy z przeglądu szczegółowego (sekcja~\ref{sec:przeglad}). Metodę przeglądu -- nurty,
+źródła, zapytania, kryteria selekcji i lejek PRISMA -- opisuje protokół przeglądu i dokument
+główny SLR.

@@ -1,0 +1,78 @@
+\subsection{Auer i Claessens (2018): regulacje kryptowalut a reakcje rynku}\label{art:auer2018}
+
+\metryczka{\citet{auer2018}, \emph{BIS Quarterly Review}, wrzesień 2018, 51--65 (publikacja instytucjonalna).}
+{N7}{H3}{2/6}
+
+\subsubsection*{Adresowany problem}
+Kryptowaluty uchodzą za działające poza zasięgiem państw: są zdecentralizowane, nie mają instytucji
+emitującej i z natury nie znają granic. Jeżeli tak jest, krajowe regulacje nie powinny mieć na nie
+wpływu. Autorzy, ekonomiści Banku Rozrachunków Międzynarodowych, sprawdzają to empirycznie: czy ceny,
+wolumen i liczba użytkowników kryptowalut reagują na wiadomości o działaniach regulacyjnych, a jeśli
+tak -- na które rodzaje regulacji najmocniej. Pytanie ma znaczenie dla polityki gospodarczej,
+ale też dla badaczy rynku, bo dotyczy tego, które zdarzenia warto modelować jako szoki.
+
+\subsubsection*{Rozwiązanie}
+Autorzy zbudowali bazę wiadomości o działaniach i wypowiedziach regulatorów, banków centralnych
+i organizacji międzynarodowych dotyczących kryptowalut. Każde zdarzenie sklasyfikowano według
+kategorii regulacji:
+\begin{itemize}
+  \item \textbf{status prawny} -- zakazy, uznanie lub nieuznanie za walutę, traktowanie jako papier
+  wartościowy, dedykowane ramy prawne dla kryptowalut i ICO;
+  \item \textbf{AML/CFT} -- przeciwdziałanie praniu pieniędzy i finansowaniu terroryzmu oraz zasady
+  dla dostawców infrastruktury (giełd, portfeli);
+  \item \textbf{interoperacyjność} z regulowanym systemem finansowym -- dostęp do banków, podatki,
+  decyzje o ICO, wnioski o ETF-y i derywaty;
+\end{itemize}
+oraz dwóch kategorii pomocniczych: ogólnych ostrzeżeń dla inwestorów i wypowiedzi o walutach cyfrowych
+banków centralnych (CBDC). Każdemu zdarzeniu nadano kierunek: $+1$ dla regulacji łagodniejszej lub
+bardziej przyjaznej rynkowi, $-1$ dla ostrzejszej. Reakcje badano metodą analizy zdarzeń
+(w oknach od 5 minut do 10 dni) oraz regresjami zmian ceny w oknie od 2 dni przed do 8 dni po
+zdarzeniu, z uwzględnieniem dni bez wiadomości jako tła. Na tej podstawie zbudowano indeks wiadomości
+regulacyjnych (CRNI), ważony reakcją ceny BTC, i zbadano nim reakcje innych kryptowalut oraz danych
+on-chain.
+
+\subsubsection*{Dane}
+151 wiadomości regulacyjnych opublikowanych przez agencję Reuters od początku 2015 do końca czerwca 2018
+roku, najwięcej z Chin, Indii, Japonii, Wielkiej Brytanii i USA. Ceny siedmiu kryptowalut (BTC, ETH,
+Bitcoin Cash, Litecoin, Monero, Zcash, XRP) w ujęciu śróddziennym i dziennym oraz dane on-chain: liczba
+i wartość transakcji, liczba aktywnych adresów i zyskowność wydobycia (dla aktywów, dla których są
+dostępne).
+
+\subsubsection*{Wyniki oceny eksperymentalnej}
+\begin{itemize}
+  \item \textbf{Reakcje są duże i szybkie.} Po odrzuceniu przez SEC wniosku o ETF na Bitcoina
+  w marcu 2017 roku cena BTC spadła o 16\% w ciągu pięciu minut. Przeciętnie wiadomości przyjazne
+  rynkowi wiążą się ze zwrotem $+0{,}33\%$ w ciągu 120 minut i $+1{,}52\%$ w ciągu doby, a nieprzyjazne
+  -- z $-0{,}32\%$ i $-3{,}12\%$.
+  \item \textbf{Najsilniej działa status prawny.} Zakazy, nieuznanie za walutę i zapowiedzi traktowania
+  jako papierów wartościowych obniżają ceny, a dedykowane, łagodniejsze ramy prawne je podnoszą --
+  rynek preferuje jasny status prawny przy lekkiej regulacji.
+  \item \textbf{AML/CFT i interoperacyjność} także obniżają ceny: mediana efektu wiadomości AML w oknie
+  10 dni to ok. $-4$ punkty procentowe, a wiadomości o ograniczeniu interoperacyjności -- przeciętnie
+  ok. $-6{,}4$ punktu procentowego.
+  \item \textbf{Ogólne ostrzeżenia i wypowiedzi o CBDC nie mają istotnego wpływu.}
+  \item \textbf{Informacja wycieka wcześniej:} ceny zaczynają reagować kilka godzin przed publikacją.
+  \item \textbf{Szerszy rynek:} Ethereum, Bitcoin Cash i Litecoin reagują tak samo silnie jak BTC,
+  Monero silniej, a Zcash i XRP słabiej. Zaostrzenie regulacji zmniejsza też liczbę i wartość transakcji,
+  liczbę aktywnych adresów i zyskowność wydobycia.
+  \item Utrzymujące się różnice cen między jurysdykcjami świadczą o segmentacji rynku, co -- razem
+  z zależnością od regulowanych instytucji -- czyni kryptowaluty podatnymi na regulację krajową.
+\end{itemize}
+
+\subsubsection*{Zalety i wady}
+\textbf{Zalety.} Przejrzysta, powtarzalna klasyfikacja zdarzeń według kategorii i kierunku, którą można
+przenieść do innych badań. Reakcje zmierzono w wielu horyzontach -- od minut do dni -- i na wielu
+zmiennych, w tym na danych on-chain, a indeks CRNI w zwarty sposób łączy wiele zdarzeń.
+
+\textbf{Wady.} Jedno źródło wiadomości (Reuters) i ręczna klasyfikacja jednego zespołu, bez oceny
+zgodności klasyfikacji. Próba kończy się w połowie 2018 roku, przed ETF-ami i wielkimi upadkami
+z lat 2022--2023. Publikacja ma charakter instytucjonalny i nie przeszła klasycznej recenzji, a dane
+rynkowe nie zostały udostępnione. Dryf przed zdarzeniem utrudnia precyzyjne datowanie szoków.
+
+\subsubsection*{Czego brakuje i znaczenie dla naszej pracy}
+Brakuje zdarzeń z lat 2019--2026 (spotowe ETF-y, upadki LUNA i FTX, wielkie włamania, nowa polityka USA)
+oraz porównania zdarzeń regulacyjnych z innymi typami szoków. Nasz kalendarz zdarzeń obejmuje lata
+2012--2025 i kategorie: regulacje, włamania, upadki, adopcję, halvingi i szoki makro. Z pracy przejmujemy
+trzy rozwiązania dla hipotezy H3: (1) nadanie każdemu zdarzeniu kierunku $+1/-1$ i podkategorii
+regulacji, (2) okno analizy zaczynające się przed zdarzeniem (np. $[-2, +8]$ dni), uwzględniające
+wyciek informacji, (3) pomiar reakcji nie tylko cen, ale też danych on-chain (aktywne adresy, wolumen).

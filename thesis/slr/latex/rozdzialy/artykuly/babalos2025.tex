@@ -1,0 +1,82 @@
+\subsection{Babalos, Bouri i Gupta (2025): spotowe ETF-y na Bitcoina a zwroty i zmienność}\label{art:babalos2025}
+
+\metryczka{\citet{babalos2025}, \emph{The Quarterly Review of Economics and Finance} 102, 102006
+(open access, CC BY-NC-ND).}{N3}{H3, H6}{2/6}
+
+\subsubsection*{Adresowany problem}
+10 stycznia 2024 roku amerykańska Komisja Papierów Wartościowych (SEC) dopuściła do obrotu
+jedenaście spotowych funduszy ETF na Bitcoina. Był to kolejny po futures z grudnia 2017 roku krok
+w ,,finansjalizacji'' Bitcoina -- inwestorzy mogą odtąd kupować ekspozycję na BTC przez zwykły
+rachunek maklerski, bez giełd kryptowalut. Autorzy pytają, czy to zdarzenie zmieniło zwroty
+i zmienność Bitcoina oraz innych dużych kryptowalut na rynku kasowym i terminowym, oraz czy nasiliło
+przenoszenie zmienności z funduszu na rynek bazowy. Formułują cztery hipotezy: ETF-y ustabilizowały
+rynek kasowy BTC (H1) i innych kryptowalut (H2), nie wpłynęły na rynek futures (H3) oraz nasiliły
+przenoszenie zmienności z ETF na rynki krypto (H4).
+
+\subsubsection*{Rozwiązanie}
+Podstawą jest analiza zdarzenia (event study) osadzona w modelu GARCH. W równaniu średniej zwrotów
+uwzględniono zmienną zero-jedynkową zdarzenia, przyjmującą w oknie zdarzenia wartość
+$1/\text{długość okna}$, dzięki czemu jej współczynnik mierzy skumulowaną nadzwyczajną stopę zwrotu
+(CAR) w oknach $\pm1$, $\pm5$, $\pm10$, $\pm20$ i $\pm30$ dni. Wariancję warunkową opisuje model
+GJR-GARCH (z rozkładem normalnym, t-Studenta lub GED; dla Ripple EGARCH) rozszerzony o zmienną
+zero-jedynkową dnia zdarzenia oraz o zmienność historyczną funduszu Grayscale Bitcoin Trust (GBTC),
+liczoną w oknie 200 dni -- jako przybliżenie zmienności wszystkich ETF-ów, ponieważ tylko GBTC miał
+notowania przed zdarzeniem. Przenoszenie zmienności między GBTC a rynkami krypto zbadano metodą spójności
+falkowej (wavelet coherence), która pokazuje współruch w różnych horyzontach -- od 2--8 dni do 64--256
+dni -- odpowiadających inwestorom o różnych horyzontach inwestycyjnych. Dodatkowo, na prośbę recenzenta,
+przeprowadzono test załamania strukturalnego w dniu zdarzenia.
+
+\subsubsection*{Dane}
+Dzienne ceny zamknięcia Bitcoina, Ethereum, Ripple i Litecoina na giełdzie Bitstamp (w USD),
+ceny GBTC oraz ciągły szereg kontraktów futures na BTC z CME, wszystkie z bazy Datastream.
+Próba obejmuje okres od 18.12.2017 (początek notowań futures) do 15.03.2024, czyli 1630 obserwacji;
+po zdarzeniu -- około dwóch miesięcy.
+
+\subsubsection*{Wyniki oceny eksperymentalnej}
+\begin{table}[h]
+\centering\small
+\caption{Wybrane wyniki \citet{babalos2025}: CAR i wpływ zdarzenia na wariancję}\label{tab:babalos}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+ & CAR($-1$,$+1$) & CAR($-30$,$+30$) & zdarzenie w wariancji & zmienność GBTC \\
+\midrule
+Bitcoin (spot) & $-0{,}044^{***}$ & $0{,}048^{**}$ & ujemny$^{***}$ & ujemny$^{***}$ \\
+Ethereum & $0{,}086^{**}$ & nieistotny & nieistotny & nieistotny \\
+Litecoin & $0{,}032^{***}$ & nieistotny & nieistotny & nieistotny \\
+Ripple & nieistotny & $-0{,}152^{**}$ & ujemny$^{***}$ & ujemny$^{***}$ \\
+Futures CME (BTC) & nieistotny & nieistotny & nieistotny & nieistotny \\
+GBTC & $-0{,}100^{**}$ & $-1{,}572^{***}$ & -- & -- \\
+\bottomrule
+\multicolumn{5}{@{}l}{\footnotesize $^{***}$, $^{**}$: istotność na poziomie 1\% i 5\%.}
+\end{tabular}
+\end{table}
+
+Zmienność kasowego rynku BTC i Ripple spadła po wprowadzeniu ETF-ów, co autorzy interpretują jako
+potwierdzenie hipotezy stabilizacji: ETF-y przyciągnęły lepiej poinformowanych inwestorów
+i zmieniły skład uczestników rynku. Reakcja zwrotów BTC była mieszana -- w oknie $\pm1$ dzień ujemna
+(efekt ,,sprzedaj na wiadomości''), w oknie $\pm30$ dni dodatnia. Ethereum i Litecoin zyskały
+krótkotrwale, co autorzy łączą z oczekiwaniem na ETF-y na Ethereum. GBTC zanotował trwałe spadki,
+wyjaśniane realizacją zysków przez inwestorów, którzy kupili jednostki funduszu z dużym dyskontem do
+wartości aktywów. Test strukturalny wskazał załamanie w wariancji warunkowej wszystkich czterech
+kryptowalut w dniu zdarzenia, ale nie w zwrotach. Analiza falkowa pokazała silny współruch zmienności
+GBTC i futures CME w różnych horyzontach oraz słabszy -- z rynkiem kasowym BTC.
+
+\subsubsection*{Zalety i wady}
+\textbf{Zalety.} Pierwsza praca o skutkach spotowych ETF-ów, wykorzystująca naturalny eksperyment.
+Łączy klasyczne event study z modelem zmienności i analizą w dziedzinie częstotliwości, a wyniki
+sprawdza na kilku rynkach i w wielu oknach. Przegląd literatury dobrze dokumentuje sprzeczne wyniki
+dla futures z 2017 roku (stabilizacja według jednych prac, destabilizacja według innych).
+
+\textbf{Wady.} Po zdarzeniu obserwowano tylko około dwóch miesięcy, co nie pozwala odróżnić trwałej
+zmiany od krótkotrwałej reakcji. GBTC jest niedoskonałym przybliżeniem wszystkich ETF-ów -- przed
+konwersją był funduszem zamkniętym notowanym z premią lub dyskontem. Analiza dotyczy jednego zdarzenia,
+bez zmiennych kontrolnych (np. makroekonomicznych), a szczegółowe wyniki modeli GARCH nie zostały
+opublikowane (,,dostępne na życzenie'').
+
+\subsubsection*{Czego brakuje i znaczenie dla naszej pracy}
+Brakuje oceny, czy stabilizacja była trwała i czy wejście ETF-ów zmieniło strukturę reżimów rynku
+oraz rolę poszczególnych grup uczestników -- to treść hipotezy H6. Nasz panel obejmuje prawie trzy
+lata po zdarzeniu i znacznie bogatsze miary instytucji: dzienne przepływy do ETF-ów, premię GBTC od
+2015 roku (z raportów SEC), pozycje na CME (raporty CFTC) i premię Coinbase. Z pracy przejmujemy
+konstrukcję event study w modelu GARCH oraz wniosek, że ETF-y i futures są ze sobą silnie powiązane --
+warto badać je łącznie jako jedną warstwę ,,instytucji''.

@@ -1,0 +1,92 @@
+\section{Metoda przeglądu}\label{sec:metoda}
+
+\subsection{Cel i pytania przeglądu}
+Celem przeglądu jest ustalenie, jakie dane i metody stosuje się w badaniach nad wpływem sentymentu
+i zachowań różnych grup uczestników rynku -- inwestorów detalicznych (,,tłumu''), dużych posiadaczy
+(,,wielorybów'') i instytucji -- na dynamikę, reżimy i ryzyko Bitcoina, jakie wyniki uzyskano
+i jakie luki badawcze pozostają otwarte. Ramą teoretyczną pracy jest hipoteza rynków adaptacyjnych
+\citep{lo2004}, która opisuje efektywność rynku jako zmienną w czasie, zależną od składu
+i zachowań jego uczestników.
+
+Przegląd podzielono na siedem nurtów, z których każdy odpowiada jednej warstwie analizy w pracy
+i ma własne pytanie przeglądu (tab.~\ref{tab:nurty}).
+
+\begin{table}[h]
+\centering\small
+\caption{Nurty przeglądu, pytania i powiązane hipotezy pracy}\label{tab:nurty}
+\begin{tabularx}{\textwidth}{@{}l L l@{}}
+\toprule
+Nurt & Pytanie przeglądu & Hipotezy \\
+\midrule
+N1 Sentyment i uwaga tłumu & Czy sentyment i uwaga z mediów społecznościowych i wyszukiwarek przewidują zwroty, wolumen i zmienność BTC? Jak się je mierzy? & H1, H2 \\
+N2 Wieloryby i on-chain & Jak zachowania dużych posiadaczy i wskaźniki on-chain wiążą się z ceną i ryzykiem? & H4 \\
+N3 Instytucje i ETF & Jak wejście instytucji (futures, GBTC, spotowe ETF-y) zmieniło dynamikę rynku? & H4, H6 \\
+N4 Reżimy & Jakimi modelami identyfikuje się reżimy BTC i co steruje przejściami? & H5, H6 \\
+N5 Zmienność i ryzyko & Czy zmienne behawioralne poprawiają prognozy zmienności, VaR i ES? & H8 \\
+N6 NLP i LLM & Jak mierzy się sentyment finansowy metodami NLP i LLM i jak się je waliduje? & H1 \\
+N7 Zdarzenia i regulacje & Jak rynek BTC reaguje na regulacje, włamania, upadki i publikacje makro? & H3, H7 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Źródła i zapytania}
+Główne bazy to Scopus i Web of Science Core Collection. Uzupełniająco stosowano snowballing
+w otwartej bazie OpenAlex -- pobieranie bibliografii prac startowych (wstecz) i prac, które je
+cytują (w przód) -- oraz literaturę szarą (SSRN, arXiv, NBER). Każde zapytanie łączy wspólny blok
+dotyczący kryptowalut z blokiem tematycznym nurtu, np. dla nurtu N1:
+{\small
+\begin{verbatim}
+TITLE-ABS-KEY(("bitcoin" OR "cryptocurrenc*" OR "crypto-asset*"
+  OR "digital asset*") AND ("sentiment" OR "investor attention"
+  OR "google trends" OR "twitter" OR "reddit" OR "social media"))
+\end{verbatim}}
+Filtry: lata 2013--2026, język angielski, artykuły, przeglądy i artykuły konferencyjne.
+Pełna lista zapytań znajduje się w protokole przeglądu.
+
+\subsection{Kryteria włączenia i wyłączenia}
+Włączano badania empiryczne lub metodologiczne dotyczące rynku BTC (lub kryptowalut z BTC
+w próbie), odpowiadające na pytanie co najmniej jednego nurtu, opublikowane w recenzowanym
+czasopiśmie lub na konferencji. Literaturę szarą dopuszczano, jeśli pochodzi z lat 2024--2026 albo
+ma co najmniej 50 cytowań. Wyłączano prace bez wymiaru rynkowego (np. czysto techniczne prace
+o blockchainie), bez treści empirycznej, w języku innym niż angielski, bez dostępu do pełnego tekstu,
+wcześniejsze wersje tej samej pracy oraz prace poświęcone wyłącznie prognozie ceny lub sygnałom
+transakcyjnym bez zmiennych sentymentu, zachowań uczestników, reżimów lub ryzyka.
+
+\subsection{Lejek selekcji}
+Selekcja przebiega etapami, zgodnie z PRISMA 2020 \citep{page2021} (rys.~\ref{fig:lejek}).
+Rekordy z baz i snowballingu są deduplikowane i filtrowane formalnie, następnie oceniane po
+tytułach i abstraktach, a prace zakwalifikowane -- po pełnym tekście. Około 15 prac
+(2--3 z każdego nurtu) trafia do przeglądu szczegółowego (sekcja~\ref{sec:przeglad}), pozostałe
+prace włączone -- do tabel przeglądowych i syntezy.
+
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}[
+  box/.style={draw, rounded corners=2pt, align=center, font=\small, minimum height=0.9cm},
+  note/.style={font=\footnotesize, align=left, text width=6.2cm},
+  arr/.style={-{Stealth[length=2.5mm]}, thick}]
+\node[box, minimum width=7.5cm] (a) {\textbf{ok. 1000+} rekordów\\ Scopus, WoS, snowballing OpenAlex};
+\node[box, minimum width=5.8cm, below=0.7cm of a] (b) {\textbf{ok. 300} po filtrach formalnych};
+\node[box, minimum width=4.2cm, below=0.7cm of b] (c) {\textbf{ok. 50} po tytułach\\ i abstraktach};
+\node[box, minimum width=2.8cm, below=0.7cm of c, fill=black!8] (d) {\textbf{ok. 15}\\ przegląd\\ szczegółowy};
+\draw[arr] (a) -- (b); \draw[arr] (b) -- (c); \draw[arr] (c) -- (d);
+\node[note, right=0.6cm of a.east, anchor=west] {stan obecny: 1609 kandydatów ze snowballingu\\ od 7 prac startowych; bazy -- w toku};
+\node[note, right=0.6cm of b.east, anchor=west] {duplikaty, lata, język, typ publikacji};
+\node[note, right=0.6cm of c.east, anchor=west] {kryteria włączenia i wyłączenia};
+\node[note, right=0.6cm of d.east, anchor=west] {pełny tekst, ocena jakości;\\ karty prac w sekcji~\ref{sec:przeglad}};
+\end{tikzpicture}
+\caption{Lejek selekcji literatury (liczby docelowe)}\label{fig:lejek}
+\end{figure}
+
+\subsection{Ocena jakości}\label{sec:jakosc}
+Każdą pracę z przeglądu szczegółowego oceniono według sześciu kryteriów, po 0 lub 1 punkt:
+(1)~jasny opis danych i okresu próby, (2)~ocena poza próbą lub walidacja, (3)~testy odporności,
+(4)~zmienne kontrolne, (5)~unikanie zaglądania w przyszłość (look-ahead), (6)~udostępnienie danych
+lub kodu. Kryteria nieadekwatne dla danej pracy (np. walidacja w pracy opisowej) oznaczano jako
+,,n/d''. Ocena nie wyklucza prac, lecz służy ważeniu wniosków w syntezie.
+
+\subsection{Stan przeglądu}
+Bieżąca wersja zawiera przegląd szczegółowy siedmiu prac startowych -- po jednej z każdego nurtu --
+który posłużył też jako pilotaż formularza ekstrakcji. W nurcie N1 zamiast pracy
+\citet{kraaijeveld2020} omówiono \citet{liu2021}, ponieważ pełny tekst tej pierwszej nie był dostępny
+do automatycznego pobrania; praca pozostaje w puli kandydatów.

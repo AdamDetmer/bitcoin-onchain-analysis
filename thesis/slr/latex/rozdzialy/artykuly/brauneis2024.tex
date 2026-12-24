@@ -1,0 +1,66 @@
+\subsection{Brauneis i Sahiner (2024): HAR, sentyment i uczenie maszynowe w prognozie zmienności}\label{art:brauneis2024}
+
+\metryczka{\citet{brauneis2024}, \emph{Asia-Pacific Financial Markets} (open access).}{N5, N1}{H1, H8}{4/6}
+
+\subsubsection*{Adresowany problem}
+Literatura o prognozowaniu zmienności kryptowalut rozwijała się w trzech odrębnych kierunkach:
+modele ekonometryczne (GARCH, HAR), metody uczenia maszynowego i głębokiego oraz badania nad wpływem
+sentymentu. Autorzy, zestawiając w przeglądzie dziewiętnaście wcześniejszych prac, wskazują, że żadna
+nie porównała wszystkich trzech elementów jednocześnie. Stawiają więc pytanie, czy sentyment
+z wiadomości i mediów społecznościowych oraz modele uczenia maszynowego poprawiają prognozy zmienności
+zrealizowanej w stosunku do modelu HAR -- standardowego punktu odniesienia w tej dziedzinie.
+
+\subsubsection*{Rozwiązanie}
+Prognozowaną zmienną jest zmienność zrealizowana w przedziałach 6-godzinnych, liczona z 72 zwrotów
+5-minutowych. Punktem odniesienia jest model HAR Corsiego (2009), w którym zmienność zależy od wartości z poprzedniego okresu oraz średnich z 2 i 7 dni, w wersji bez
+sentymentu i z sentymentem. Konkurencję stanowi pięć metod uczenia maszynowego: LightGBM, XGBoost,
+LSTM, perceptron wielowarstwowy (MLP) i hybryda CNN-BiLSTM. Sentyment opisano trzema zmiennymi dla
+każdego z sześciu kanałów tematycznych (wiadomości ogólne, wydobycie, regulacje, influencerzy, COVID-19,
+wiadomości o danej monecie): liczbą wiadomości, średnim tonem i ,,gęstością'' (udziałem wiadomości
+z określonym tonem). Prognozy jednookresowe oceniono funkcjami straty MAE, RMSE i QLIKE, a istotność
+różnic -- procedurą Model Confidence Set (MCS) i testem Diebolda-Mariano.
+
+\subsubsection*{Dane}
+Ceny ośmiu kryptowalut (BTC, ETH, DOT, SHIB, SOL, ADA, DOGE, LTC) z giełdy Coinbase w rozdzielczości
+5-minutowej, od 21.12.2021 do 22.12.2022 -- 1461 obserwacji 6-godzinnych; w próbie monety te
+stanowiły ok. 70\% kapitalizacji rynku. Sentyment pochodzi z komercyjnej platformy headlinehunter.ai,
+która zbiera treści z serwisów finansowych (m.in. Bloomberg, Forbes), portali krypto (Cointelegraph,
+Decrypt) oraz z X i Reddita, tłumaczy je na angielski i przypisuje każdej ton od $-1$ do $+1$
+generatywnym modelem językowym.
+
+\subsubsection*{Wyniki oceny eksperymentalnej}
+W regresji w próbie dodanie sentymentu zwiększa $R^2$ dla BTC z 0,42 do 0,50. Istotne są przede
+wszystkim zmienne ilościowe: liczba wiadomości ogólnych i liczba wpisów influencerów podnoszą zmienność
+niemal dla wszystkich monet, a bardziej pozytywny średni ton wiadomości ogólnych obniża ją dla większości monet
+(dla BTC współczynnik jest nieistotny).
+W prognozach poza próbą:
+\begin{itemize}
+  \item uczenie maszynowe zwykle wygrywa z HAR, ale \textbf{nie dla Bitcoina} -- dla BTC bez sentymentu
+  HAR ma najniższy błąd MAE (0,0047), a według QLIKE istotnie przewyższa wszystkie modele ML;
+  \item sentyment \textbf{nie poprawia} HAR (wyjątkiem jest właśnie BTC), natomiast poprawia LightGBM,
+  XGBoost i LSTM -- łącznie poprawa wystąpiła w 54\% przypadków; autorzy interpretują to jako
+  nieliniowy wpływ sentymentu, którego model liniowy nie wychwytuje;
+  \item dla CNN-BiLSTM i MLP dodanie sentymentu pogarsza prognozy;
+  \item MCS najczęściej wskazuje LightGBM i XGBoost jako modele najlepsze, natomiast większość różnic
+  w teście Diebolda-Mariano jest nieistotna.
+\end{itemize}
+
+\subsubsection*{Zalety i wady}
+\textbf{Zalety.} Uczciwe porównanie z silnym punktem odniesienia, kilkoma funkcjami straty
+i formalnymi testami (MCS, DM), na wielu monetach. Rozbicie sentymentu na kanały tematyczne i na
+ilość, ton i gęstość wiadomości pokazuje, że ważniejsze bywa \emph{ile} się mówi niż \emph{jak}.
+Tabela przeglądowa dziewiętnastu prac jest cennym źródłem do dalszego przeglądu.
+
+\textbf{Wady.} Próba obejmuje jeden rok, w dodatku w całości bessę 2022 roku, co ogranicza ogólność
+wniosków. Sentyment pochodzi z komercyjnej ,,czarnej skrzynki'' -- nie wiadomo, jakim modelem i jak
+trafnie go oceniono, a wyników nie da się odtworzyć. Brak zmiennych kontrolnych (rynki tradycyjne,
+derywaty, on-chain), a przewagi modeli ML w większości nie są statystycznie istotne.
+
+\subsubsection*{Czego brakuje i znaczenie dla naszej pracy}
+Brakuje otwartego, zwalidowanego miernika sentymentu, dłuższej próby obejmującej różne fazy rynku
+oraz zmiennych opisujących innych uczestników rynku. Dla naszej pracy wynika z tego kilka konkretnych
+wskazówek. Po pierwsze, prognozy zmienności BTC trzeba porównywać z silnym modelem HAR i oceniać
+procedurą MCS z funkcją QLIKE (H8). Po drugie, wpływ sentymentu warto badać zarówno liniowo (HAR-X),
+jak i nieliniowo (XGBoost z analizą SHAP). Po trzecie, sentyment warto dzielić na kanały tematyczne
+i osobno mierzyć liczbę wiadomości i ich ton. Otwarty i zwalidowany na danych z etykietami indeks
+sentymentu (H1) jest naszą przewagą metodologiczną nad tą pracą.

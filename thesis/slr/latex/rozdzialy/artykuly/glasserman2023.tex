@@ -1,0 +1,69 @@
+\subsection{Glasserman i Lin (2023): look-ahead w sentymencie z modelu GPT}\label{art:glasserman2023}
+
+\metryczka{\citet{glasserman2023}, preprint arXiv:2309.17322 (literatura szara, 2023).}{N6}{H1}{4/6}
+
+\subsubsection*{Adresowany problem}
+Duże modele językowe (LLM), takie jak ChatGPT, potrafią wydobyć z wiadomości sygnały przydatne do
+przewidywania zwrotów, choć nie trenowano ich do tego zadania. Ich ocena napotyka jednak zasadniczą
+trudność: LLM uczy się na tekstach z wielu lat, więc oceniając wiadomość z okresu swojego treningu,
+może ,,wiedzieć'', co wydarzyło się później. Autorzy wyróżniają dwa źródła obciążenia. \emph{Look-ahead}
+to sytuacja, w której model zna konkretne zdarzenia następujące po wiadomości (np. słabe wyniki
+kwartalne spółki). \emph{Efekt rozproszenia} (distraction effect) to wpływ ogólnej wiedzy modelu
+o spółce na ocenę treści tekstu -- np. model uznaje neutralny nagłówek za dobrą wiadomość, bo ,,wie'',
+że spółce w danym roku dobrze się wiodło. Look-ahead zawyża wyniki testów historycznych, kierunek
+efektu rozproszenia jest nieznany. Ponowne trenowanie LLM w oknie kroczącym jest obliczeniowo
+niewykonalne, więc potrzebna jest inna metoda pomiaru i ograniczenia tych obciążeń.
+
+\subsubsection*{Rozwiązanie}
+Autorzy proponują \textbf{anonimizację}: w nagłówku nazwę i identyfikatory spółki zastępuje się
+losowym ciągiem znaków, nie zmieniając reszty treści. Model musi wtedy ocenić wyłącznie język
+nagłówka. Sentyment ocenia GPT-3.5-Turbo z temperaturą 0, z poleceniem zaczerpniętym z pracy
+Lopez-Liry i Tanga (2023): model odpowiada ,,YES'' (dobra wiadomość), ,,NO'' (zła) lub ,,UNKNOWN'',
+co przekłada się na ocenę $+1$, $-1$ lub 0. Oceny łączy się z rynkiem z zachowaniem kolejności
+w czasie: wiadomość opublikowana po zamknięciu sesji (16:00--6:00 czasu nowojorskiego) jest
+,,kupowana'' na otwarciu następnej sesji, a wiadomość z sesji -- na zamknięciu. Na tej podstawie
+budowane są strategie: długa (kupno spółek z dobrą wiadomością), krótka i długo-krótka, z równymi
+wagami i jednodniowym horyzontem. Porównanie wyników dla nagłówków oryginalnych i zanonimizowanych
+mierzy łączne obciążenie, a podział na okres treningu modelu (do września 2021 roku) i okres po nim
+pozwala oddzielić look-ahead od efektu rozproszenia.
+
+\subsubsection*{Dane}
+Dwa zbiory nagłówków: 129\,431 nagłówków o 6723 spółkach, zebranych w internecie według zapisów
+RavenPack (dostawcy wiadomości Dow Jones, który nie pozwala przesyłać swoich tekstów do zewnętrznych
+modeli), oraz 181\,908 nagłówków Thomson Reuters o 678 spółkach z indeksu S\&P~500. Mediana
+kapitalizacji spółek to odpowiednio 2,6 mld USD i 56,7 mld USD. Zwroty dzienne pochodzą z bazy CRSP.
+Okres w oknie treningu modelu: styczeń 2015 -- wrzesień 2021; poza nim: październik 2021 -- grudzień 2022.
+
+\subsubsection*{Wyniki oceny eksperymentalnej}
+\begin{itemize}
+  \item W okresie treningu modelu strategie oparte na \textbf{zanonimizowanych} nagłówkach dają
+  \textbf{wyższe} zwroty niż na oryginalnych. Ponieważ look-ahead może wyniki tylko zawyżać, efekt
+  rozproszenia musi być ujemny i silniejszy: ogólna wiedza GPT-3.5 o spółkach bardziej szkodzi, niż pomaga.
+  Wynik jest spójny dla obu zbiorów wiadomości.
+  \item Efekt jest najsilniejszy dla dużych spółek, o których model ma najwięcej ogólnej wiedzy.
+  \item Analiza błędów wskazuje na swoistą ,,nadmierną pewność'' modelu: straty, gdy wiedza o spółce
+  prowadzi go do błędnej oceny, są większe niż korzyści, gdy ta wiedza pomaga.
+  \item Poza okresem treningu różnica między nagłówkami oryginalnymi a zanonimizowanymi w większości
+  traci istotność -- większość efektu w próbie pochodzi więc z wiedzy o przyszłości. Dla dużych spółek
+  pozostaje jednak graniczna przewaga nagłówków zanonimizowanych, co sugeruje, że anonimizacja może
+  poprawiać także prognozy bieżące.
+\end{itemize}
+
+\subsubsection*{Zalety i wady}
+\textbf{Zalety.} Praca podejmuje problem, który dotyczy każdej oceny LLM na danych historycznych,
+i proponuje prostą, przenośną procedurę jego pomiaru i ograniczenia. Wnioski sprawdzono na dwóch
+niezależnych zbiorach wiadomości i w podziale na wielkość spółek, z wyraźnym rozdzieleniem okresu
+treningu modelu i okresu późniejszego. Opis polecenia i parametrów modelu umożliwia powtórzenie
+procedury.
+
+\textbf{Wady.} Badanie dotyczy rynku akcji, nie kryptowalut. Wykorzystano jeden, już przestarzały model
+(GPT-3.5) i wyłącznie nagłówki, bez pełnych tekstów. Dane o wiadomościach i zwrotach są komercyjne.
+Praca jest preprintem i nie przeszła recenzji czasopisma.
+
+\subsubsection*{Czego brakuje i znaczenie dla naszej pracy}
+Brakuje zastosowania tej procedury do kryptowalut, gdzie jest ona trudniejsza: tekst o ,,bitcoinie''
+zawsze identyfikuje aktywo, więc pełna anonimizacja jest niemożliwa. Dla hipotezy H1 przyjmujemy z pracy
+dwie zasady oceny LLM: (1) wyniki raportujemy osobno dla okresu przed i po dacie odcięcia wiedzy modelu,
+(2) w tekstach anonimizujemy nazwy giełd, projektów i osób, a skutek anonimizacji mierzymy, porównując
+oceny przed nią i po niej. Problem niemożliwej anonimizacji samego aktywa opisujemy jako ograniczenie
+i element własnego wkładu metodologicznego.

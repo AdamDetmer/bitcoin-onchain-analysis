@@ -1,0 +1,77 @@
+\section{Synteza}\label{sec:synteza}
+
+\subsection{Zestawienie prac}
+\begin{table}[h]
+\centering\footnotesize
+\caption{Zestawienie prac z przeglądu szczegółowego}\label{tab:zestawienie}
+\begin{tabularx}{\textwidth}{@{}l c L L L@{}}
+\toprule
+Praca & Nurt & Dane i okres & Metoda & Główny wynik \\
+\midrule
+\citet{liu2021} & N1 & Google Trends, Twitter, czynniki rynkowe; 2011--2018 & regresje predykcyjne, portfele kwintylowe & zwroty napędza momentum i uwaga, nie czynniki rynków tradycyjnych \\
+\citet{makarov2021} & N2 & blockchain + etykiety podmiotów; 2009--2020 & algorytmy grafowe & 90\% wolumenu pozorne; własność silnie skoncentrowana \\
+\citet{babalos2025} & N3 & spot, CME, GBTC; 2017--03.2024 & event study w GJR-GARCH, falki & ETF-y obniżyły zmienność BTC \\
+\citet{ardia2019} & N4, N5 & ceny BTC; 2011--2018 & MSGARCH, backtest VaR & dwa trwałe reżimy; lepsze prognozy VaR \\
+\citet{brauneis2024} & N5, N1 & RV 5-min, sentyment AI; 2021--2022 & HAR vs ML, MCS & sentyment pomaga tylko ML; dla BTC HAR najtrudniejszy do pobicia \\
+\citet{glasserman2023} & N6 & nagłówki o akcjach USA; 2015--2022 & GPT-3.5, anonimizacja & wiedza ogólna LLM szkodzi bardziej niż look-ahead \\
+\citet{auer2018} & N7 & 151 wiadomości Reuters; 2015--2018 & event study, regresje & najsilniej działa status prawny \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Ocena jakości}
+\begin{table}[h]
+\centering\small
+\caption{Ocena jakości prac (1 -- spełnia, 0 -- nie spełnia, n/d -- nie dotyczy)}\label{tab:jakosc}
+\begin{tabular}{@{}lccccccc@{}}
+\toprule
+Kryterium & Liu & Makarov & Babalos & Ardia & Brauneis & Glasserman & Auer \\
+\midrule
+1. Dane i okres opisane & 1 & 1 & 1 & 1 & 1 & 1 & 1 \\
+2. Ocena poza próbą & 0 & n/d & 0 & 1 & 1 & 1 & 0 \\
+3. Testy odporności & 1 & 0 & 1 & 1 & 1 & 1 & 1 \\
+4. Zmienne kontrolne & 1 & 0 & 0 & 0 & 0 & 0 & 0 \\
+5. Unikanie look-ahead & 1 & n/d & 0 & 1 & 1 & 1 & 0 \\
+6. Dane lub kod dostępne & 0 & 0 & 0 & 1 & 0 & 0 & 0 \\
+\midrule
+\textbf{Suma} & \textbf{4/6} & \textbf{1/4} & \textbf{2/6} & \textbf{5/6} & \textbf{4/6} & \textbf{4/6} & \textbf{2/6} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Ocena ma charakter wstępny; pracę \citet{liu2021} oceniono na podstawie wersji roboczej z 2018 roku.
+Tylko jedna praca udostępnia kod, a trzy z siedmiu opierają się na danych komercyjnych
+(Crystal Blockchain, Datastream, headlinehunter.ai), co utrudnia replikację wyników.
+
+\subsection{Wnioski}
+\paragraph{Dane.} Literatura sięga po te same rodziny danych, które łączy nasza praca -- uwagę
+z wyszukiwarek i mediów społecznościowych, dane on-chain, produkty instytucjonalne, sentyment
+z wiadomości -- ale każda praca zwykle wykorzystuje jedną z nich. Brakuje badań, w których kilka
+warstw danych występuje jednocześnie i jest porównywanych ze sobą.
+
+\paragraph{Metody.} Dominuje ekonometria szeregów czasowych: modele GARCH i MSGARCH, HAR, analiza
+zdarzeń. Uczenie maszynowe pojawia się w prognozowaniu zmienności, a modele językowe -- w pomiarze
+sentymentu. Żadna z omówionych prac nie łączy modelu reżimów ze zmiennymi objaśniającymi przejścia.
+
+\paragraph{Wyniki zgodne.} Rynek BTC przełącza się między trwałymi reżimami zmienności
+\citep{ardia2019}; uwaga i wiadomości poruszają ceny \citep{liu2021,auer2018}; wejście instytucji
+obniżyło zmienność rynku kasowego \citep{babalos2025}.
+
+\paragraph{Wyniki sprzeczne lub niejednoznaczne.} Sentyment poprawia prognozy zmienności tylko
+w modelach nieliniowych \citep{brauneis2024}; wpływ derywatów i funduszy na stabilność rynku jest
+w literaturze sporny \citep[przegląd w][]{babalos2025}; wiedza ogólna LLM częściej szkodzi, niż pomaga
+w ocenie sentymentu \citep{glasserman2023}.
+
+\paragraph{Luki badawcze.} Na podstawie przeglądu identyfikujemy pięć luk, które adresuje praca:
+\begin{enumerate}
+  \item brak badań łączących jednocześnie trzy grupy uczestników rynku -- tłum, dużych posiadaczy
+  i instytucje (H4);
+  \item modele reżimów BTC mają stałe prawdopodobieństwa przejść; brakuje przejść sterowanych
+  sentymentem i zachowaniami uczestników (H5);
+  \item okres po wejściu spotowych ETF-ów jest niemal niezbadany -- około dwóch miesięcy
+  w \citet{babalos2025}, wobec prawie trzech lat dostępnych w naszych danych (H6);
+  \item wyniki dotyczące uwagi inwestorów pochodzą głównie sprzed 2018 roku; nie wiadomo, czy
+  przetrwały instytucjonalizację rynku (H2);
+  \item sentyment w pracach o zmienności kryptowalut jest komercyjny i niezwalidowany, a oceny LLM na
+  danych krypto nie kontrolują wycieku wiedzy (H1).
+\end{enumerate}

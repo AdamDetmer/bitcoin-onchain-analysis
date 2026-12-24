@@ -1,0 +1,81 @@
+\subsection{Liu i Tsyvinski (2021): ryzyko i zwroty kryptowalut}\label{art:liu2021}
+
+\metryczka{\citet{liu2021}, \emph{The Review of Financial Studies} 34(6). Omówienie na podstawie
+wersji roboczej NBER WP 24877 (2018); liczby w wersji opublikowanej mogą się różnić.}{N1}{H1, H2}{4/6}
+
+\subsubsection*{Adresowany problem}
+Kryptowaluty opisuje się w debacie publicznej na kilka sposobów: jako nową walutę, jako ,,cyfrowe
+złoto'', jako udział w przełomie technologicznym albo jako zwykłe aktywo ryzykowne, podobne do akcji.
+Każda z tych narracji ma testowalną konsekwencję -- jeśli kryptowaluta jest bliska danej klasie
+aktywów, jej zwroty powinny być wyceniane przez te same czynniki ryzyka. Autorzy stawiają więc
+pytanie, czy zwroty z Bitcoina, Ripple i Ethereum da się wyjaśnić czynnikami znanymi z rynku akcji,
+walut, metali szlachetnych i z makroekonomii, czy też rządzą nimi czynniki specyficzne dla samego
+rynku kryptowalut. Dla naszej pracy kluczowe jest drugie pytanie: czy uwaga inwestorów -- miara
+zainteresowania ,,tłumu'' -- przewiduje przyszłe zwroty.
+
+\subsubsection*{Rozwiązanie}
+Praca stosuje standardowe narzędzia empirycznej wyceny aktywów. W pierwszej części autorzy
+szacują ekspozycje zwrotów z kryptowalut na czynniki rynku akcji (CAPM, modele trzy-, cztero-, pięcio-
+i sześcioczynnikowe Famy-Frencha oraz 155 anomalii z literatury), na kursy głównych walut (dolar
+australijski i kanadyjski, euro, dolar singapurski, funt), na ceny metali (złoto, platyna, srebro)
+i na czynniki makroekonomiczne (wzrost konsumpcji dóbr trwałych i nietrwałych, produkcji
+przemysłowej, dochodów osobistych). W drugiej części konstruują kandydatów na czynniki specyficzne dla
+krypto, na wzór czynników znanych z innych rynków:
+\begin{itemize}
+  \item \textbf{momentum} szeregu czasowego -- czy wysoki zwrot dziś zapowiada wysoki zwrot jutro;
+  \item \textbf{uwagę inwestorów} mierzoną liczbą wyszukiwań hasła ,,Bitcoin'' w Google oraz liczbą
+  postów na Twitterze zawierających to słowo;
+  \item \textbf{uwagę negatywną} -- stosunek wyszukiwań ,,Bitcoin hack'' do wyszukiwań ,,Bitcoin'';
+  \item przybliżenie wskaźnika ,,cena do dywidendy'' oraz zmienność zrealizowaną i miary podaży.
+\end{itemize}
+Moc predykcyjną badają regresjami zwrotów na opóźnione wartości tych zmiennych oraz portfelami
+kwintylowymi, porównując przeciętne zwroty i wskaźniki Sharpe'a w najwyższym i najniższym kwintylu.
+Na koniec budują indeks ekspozycji na kryptowaluty dla 354 branż w USA i 137 w Chinach.
+
+\subsubsection*{Dane}
+Ceny pochodzą z serwisu CoinDesk: Bitcoin od 1.01.2011 (wcześniej płynność była zbyt mała),
+Ripple od 4.08.2013, Ethereum od sierpnia 2015, wszystkie do 31.05.2018. Analizy prowadzono
+w częstotliwości dziennej, tygodniowej i miesięcznej. Dane o uwadze pochodzą z Google Trends;
+liczbę postów na Twitterze autorzy otrzymali od innego badacza, więc ta część danych nie jest
+publicznie dostępna. Czynniki rynku akcji pochodzą z serwisu Kennetha Frencha i baz anomalii.
+
+\subsubsection*{Wyniki oceny eksperymentalnej}
+Zwroty z kryptowalut są o rząd wielkości wyższe i bardziej zmienne niż z aktywów tradycyjnych:
+przeciętny tygodniowy zwrot z BTC wynosi 3,79\% przy odchyleniu standardowym 16,64\%. Dzienny spadek
+o 20\% zdarza się z prawdopodobieństwem 0,5\%, a wzrost o tyle samo -- prawie 1\%.
+Najważniejsze wyniki:
+\begin{itemize}
+  \item \textbf{Brak ekspozycji na czynniki tradycyjne.} Bety CAPM są wyraźne, ale alfy pozostają duże
+  i istotne; ekspozycje na czynniki Famy-Frencha, 155 anomalii, waluty, metale (poza związkiem ETH
+  ze złotem) i makroekonomię są małe i nieistotne.
+  \item \textbf{Momentum.} Wzrost dziennego zwrotu z BTC o jedno odchylenie standardowe zapowiada
+  o 0,33\% wyższy zwrot następnego dnia. Najwyższy kwintyl tygodniowych zwrotów daje przeciętnie
+  11,22\% w kolejnym tygodniu (Sharpe 0,45), najniższy -- 2,60\% (Sharpe 0,19).
+  \item \textbf{Uwaga.} Wzrost wyszukiwań ,,Bitcoin'' o jedno odchylenie standardowe zapowiada
+  o 2,3\% wyższy zwrot w horyzoncie dwóch tygodni; liczba postów na Twitterze -- o 2,5\% w ciągu
+  tygodnia. Portfel z najwyższego kwintyla uwagi przynosi 11,20\% tygodniowo (Sharpe 0,48), z
+  najniższego -- 1,07\% (Sharpe 0,08).
+  \item \textbf{Uwaga negatywna.} Wzrost udziału wyszukiwań ,,Bitcoin hack'' o jedno odchylenie
+  standardowe zapowiada spadek zwrotu o 2,75\% w kolejnym tygodniu.
+  \item Wskaźnik ,,cena do dywidendy'' nie ma mocy predykcyjnej, a zmienność zrealizowana przewiduje
+  zwroty tylko dla Ripple.
+\end{itemize}
+
+\subsubsection*{Zalety i wady}
+\textbf{Zalety.} Praca systematycznie testuje popularne narracje o kryptowalutach na bardzo szerokim
+zestawie czynników i opiera się na klasycznej, dobrze ugruntowanej metodologii, co uczyniło ją jedną
+z najczęściej cytowanych prac o wycenie kryptowalut. Wprowadza prostą i przenośną miarę uwagi
+negatywnej oraz pokazuje, że uwaga działa w horyzoncie tygodni, a nie tylko dni.
+
+\textbf{Wady.} Próba kończy się w maju 2018 roku, a więc obejmuje rynek zdominowany przez inwestorów
+detalicznych, przed pojawieniem się futures o dużej płynności, funduszy i spotowych ETF-ów.
+Mierzona jest tylko \emph{ilość} uwagi, a nie jej \emph{ton} -- nie wiadomo, czy uwaga wynika
+z entuzjazmu, czy ze strachu. Wyniki pochodzą z regresji w próbie, bez oceny prognoz poza nią,
+a część danych (Twitter) nie jest publicznie dostępna.
+
+\subsubsection*{Czego brakuje i znaczenie dla naszej pracy}
+Brakuje odpowiedzi na pytanie, czy efekt uwagi przetrwał instytucjonalizację rynku. Nasz panel
+obejmuje lata 2018--2026, w których pojawiły się futures CME, GBTC, a później spotowe ETF-y; to naturalny
+test poza próbą dla hipotezy H2 (uwaga zapowiada zmienność, ton -- kierunek reżimu). Z pracy
+przejmujemy też konkretne rozwiązanie: hasło ,,bitcoin hack'' jako miarę uwagi negatywnej
+uzupełniającą Google Trends i odsłony Wikipedii.

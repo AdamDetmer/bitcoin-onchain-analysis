@@ -1,0 +1,83 @@
+\subsection{Ardia, Bluteau i Rüede (2019): zmiany reżimów w zmienności Bitcoina}\label{art:ardia2019}
+
+\metryczka{\citet{ardia2019}, \emph{Finance Research Letters} 29, 266--271 (open access, CC BY-NC-ND).}
+{N4, N5}{H5, H8}{5/6}
+
+\subsubsection*{Adresowany problem}
+Wcześniejsze prace modelowały zmienność Bitcoina klasycznymi modelami GARCH i stwierdzały bardzo
+wysoką trwałość zmienności, bliską procesowi z pierwiastkiem jednostkowym. Z literatury o rynkach
+tradycyjnych wiadomo jednak, że taka ,,pozorna'' trwałość często wynika z pominięcia zmian
+strukturalnych: jeżeli proces zmienności przełącza się między stanami, model jednoreżimowy daje
+obciążone oszacowania i złe prognozy ryzyka. Autorzy pytają, czy w zmienności BTC występują zmiany
+reżimów i czy modele, które je uwzględniają, lepiej prognozują wartość zagrożoną (VaR).
+
+\subsubsection*{Rozwiązanie}
+Autorzy stosują modele Markov-switching GARCH (MSGARCH) w specyfikacji Haasa i współautorów, w której
+w każdym reżimie wariancja warunkowa ewoluuje według osobnego procesu GARCH, a reżim zmienia się
+zgodnie z jednorodnym łańcuchem Markowa o stałych prawdopodobieństwach przejść. Porównują 18 modeli:
+\begin{itemize}
+  \item dwie postacie wariancji -- symetryczny GARCH(1,1) i asymetryczny GJR(1,1), uwzględniający
+  efekt dźwigni;
+  \item trzy rozkłady innowacji -- normalny, t-Studenta i skośny t-Studenta;
+  \item jeden, dwa lub trzy reżimy.
+\end{itemize}
+Parametry szacowano metodą bayesowską (MCMC, adaptacyjny algorytm Metropolisa), co pozwala formułować
+probabilistyczne wnioski o parametrach, np. o prawdopodobieństwie odwróconego efektu dźwigni.
+Dopasowanie w próbie porównano kryterium DIC, a jakość prognoz -- jednodniowym VaR na poziomach 5\%
+i 1\%, ocenianym testem warunkowego pokrycia Christoffersena (CC) i testem dynamicznych kwantyli
+Engle'a i Manganellego (DQ).
+
+\subsubsection*{Dane}
+Dzienne ceny BTC w USD z bazy Datastream od 18.08.2011 do 3.03.2018 -- 2355 obserwacji zwrotów
+logarytmicznych, oczyszczonych z autokorelacji filtrem AR(1). Prognozy poza próbą obejmują 1355 dni
+(od 13.06.2014 do 2.03.2018) w oknie kroczącym 1000 obserwacji, z aktualizacją parametrów co 10 dni.
+Zwroty mają roczną zmienność ok. 102\%, skośność $-1{,}36$ i kurtozę 26; największy dzienny spadek
+wyniósł $-66\%$, a wzrost $+45\%$.
+
+\subsubsection*{Wyniki oceny eksperymentalnej}
+W próbie dla wszystkich postaci i rozkładów modele dwureżimowe są lepsze od jednoreżimowych, a trzeci
+reżim pomaga tylko przy rozkładzie normalnym (wychwytuje grube ogony). Najlepszy jest dwureżimowy
+GJR ze skośnym rozkładem t-Studenta (tab.~\ref{tab:ardia}).
+
+\begin{table}[h]
+\centering\small
+\caption{Najlepszy model \citet{ardia2019}: dwureżimowy GJR ze skośnym t-Studenta (mediany a posteriori)}\label{tab:ardia}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+ & model jednoreżimowy & reżim 1 (spokojny) & reżim 2 (burzliwy) \\
+\midrule
+Zmienność bezwarunkowa (rocznie) & 73\% & 26\% & 202\% \\
+Prawdopodobieństwo pozostania w reżimie & -- & 0,94 & 0,93 \\
+Efekt dźwigni $\gamma$ & $-0{,}07$ & $-0{,}06$ & $-0{,}03$ \\
+P(odwrócony efekt dźwigni) & 1,00 & 0,99 & 0,78 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Reżimy odpowiadają niskiej i bardzo wysokiej zmienności i są trwałe. W obu występuje odwrócony efekt
+dźwigni: wzrosty ceny zwiększają zmienność bardziej niż spadki -- odwrotnie niż na rynku akcji. Model
+dwureżimowy daje zmienność bezwarunkową 91\%, bliższą empirycznej (102\%) niż model jednoreżimowy
+(73\%), i usuwa pozorną zintegrowaną trwałość GARCH. Poza próbą modele jednoreżimowe są niemal we wszystkich
+przypadkach odrzucane przez testy CC i DQ na obu poziomach VaR (wyjątkiem jest test DQ dla GJR
+ze skośnym t-Studenta przy VaR 5\%). Dla VaR 1\% nie można odrzucić poprawności żadnego modelu
+dwu- ani trzyreżimowego, a najdokładniejsze prognozy na obu poziomach daje trzyreżimowy MSGARCH.
+
+\subsubsection*{Zalety i wady}
+\textbf{Zalety.} Systematyczne porównanie wielu specyfikacji, estymacja bayesowska odporna na problemy
+optymalizacji, rzetelna ocena poza próbą standardowymi testami VaR oraz analiza wrażliwości
+(inne filtry AR, ograniczone specyfikacje). Kod jest dostępny w pakiecie R \texttt{MSGARCH}, co ułatwia
+replikację.
+
+\textbf{Wady.} Model opiera się wyłącznie na zwrotach, a prawdopodobieństwa przejść są stałe -- wiadomo,
+\emph{że} rynek zmienia reżimy, ale nie \emph{dlaczego}. Próba kończy się w marcu 2018 roku i obejmuje
+głównie rynek detaliczny. Dane pochodzą z komercyjnej bazy, a praca, jako krótka nota, nie zawiera
+zmiennych kontrolnych.
+
+\subsubsection*{Czego brakuje i znaczenie dla naszej pracy}
+Brakuje zmiennych, które sterowałyby przejściami między reżimami. Hipoteza H5 zakłada, że
+prawdopodobieństwa przejść zależą od sentymentu i rozbieżności między tłumem, wielorybami
+i instytucjami (model Markov-switching ze zmiennymi w czasie prawdopodobieństwami przejść, TVTP).
+MSGARCH ze stałymi przejściami będzie dla nas punktem odniesienia, a procedurę backtestu VaR (testy
+CC i DQ) przejmujemy w części poświęconej ryzyku (H8). Wynik o odwróconym efekcie dźwigni warto
+sprawdzić na okresie po 2018 roku -- jego zanik mógłby świadczyć o upodobnieniu BTC do aktywów
+tradycyjnych po wejściu instytucji.

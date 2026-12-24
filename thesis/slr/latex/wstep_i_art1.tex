@@ -1,0 +1,75 @@
+% Systematyczny przegląd literatury (SLR) do pracy magisterskiej.
+% Kompilacja: pdflatex + bibtex (np. Overleaf, MiKTeX, TeX Live) albo: tectonic main.tex
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+% provide=*: polski z pliku .ini babela, gdy brak polish.ldf (np. TeX Live bez texlive-lang-polish w WSL)
+\usepackage[provide=*,polish]{babel}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{amsmath}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{multirow}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,shapes.geometric}
+\usepackage[round,authoryear]{natbib}
+\usepackage[hidelinks]{hyperref}
+
+\setlist{itemsep=2pt,topsep=4pt}
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+\renewcommand{\arraystretch}{1.15}
+
+% Metryczka artykułu na początku każdej karty
+\newcommand{\metryczka}[4]{%
+  \noindent\fbox{\parbox{\dimexpr\textwidth-2\fboxsep-2\fboxrule}{%
+    \small\textbf{Źródło:} #1\\
+    \textbf{Nurt przeglądu:} #2\quad\textbf{Hipotezy pracy:} #3\quad\textbf{Ocena jakości:} #4}}%
+  \par\medskip}
+
+\title{Tłum, wieloryby i instytucje:\\ systematyczny przegląd literatury\\[4pt]
+  \large Wprowadzenie i pierwsza praca z przeglądu szczegółowego}
+\author{Jakub Buler\\ Politechnika Poznańska}
+\date{Wersja robocza, grudzień 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent Dokument zawiera dwie pierwsze części systematycznego przeglądu literatury (SLR) przygotowywanego
+według wytycznych PRISMA 2020 na potrzeby pracy magisterskiej. Wprowadzenie przedstawia tło, wcześniejsze
+przeglądy, cel i pytania przeglądu. Przegląd łączy literaturę ekonomiczną (modele GARCH, HAR, reżimy, analiza
+zdarzeń) i informatyczną (uczenie maszynowe, sieci głębokie, modele językowe) i ocenia obie według tych samych
+kryteriów, ze szczególnym naciskiem na protokół ewaluacji. Druga część omawia pierwszą pracę z przeglądu
+szczegółowego -- prognozę kierunku i wielkości zmian ceny Bitcoina sieciami neuronowymi na podstawie
+sentymentu z Twittera -- w układzie: adresowany problem, rozwiązanie, dane, wyniki oceny eksperymentalnej,
+zalety i wady.
+\end{abstract}
+
+\tableofcontents
+\clearpage
+
+\input{rozdzialy/wprowadzenie}
+
+\section{Przegląd szczegółowy}\label{sec:przeglad}
+Każda praca jest omówiona w tym samym układzie. Metryczka podaje źródło, nurt przeglądu, hipotezy
+naszej pracy, których praca dotyczy, oraz wynik oceny jakości. Ocena jakości obejmuje sześć
+kryteriów, po 0 lub 1 punkt: (1)~jasny opis danych i okresu próby, (2)~ocena poza próbą,
+(3)~testy odporności, (4)~zmienne kontrolne, (5)~unikanie zaglądania w przyszłość (look-ahead),
+(6)~udostępnienie danych lub kodu. Kryterium~2 uznajemy za spełnione tylko wtedy, gdy zbiór testowy
+leży w czasie po zbiorze uczącym (podział chronologiczny, okno kroczące lub rozszerzające); losowy
+podział szeregu czasowego go nie spełnia \citep[rozdz.~7]{lopezdeprado2018}. Ocena nie wyklucza prac,
+lecz służy ważeniu wniosków w syntezie.
+
+\input{rozdzialy/artykuly/critien2022}
+
+\clearpage
+\bibliographystyle{plainnat-pl}   % plainnat z polskimi spójnikami (i, i in.)
+\bibliography{bibliografia}
+
+\end{document}

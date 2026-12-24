@@ -1,0 +1,73 @@
+\subsection{Makarov i Schoar (2021): analiza blockchainu rynku Bitcoina}\label{art:makarov2021}
+
+\metryczka{\citet{makarov2021}, NBER Working Paper 29396 (literatura szara, ponad 170 cytowań).}
+{N2}{H4}{1/4 (kryteria 2 i 5: n/d)}
+
+\subsubsection*{Adresowany problem}
+Blockchain Bitcoina jest publiczny -- każdy przelew między adresami jest widoczny -- a mimo to po
+ponad dekadzie istnienia sieci nie było wiadomo, kto naprawdę jej używa. Otwarte pozostawały
+pytania istotne zarówno dla regulatorów, jak i dla badaczy rynku: jaka część wolumenu transakcji ma
+sens ekonomiczny, jaką rolę odgrywają giełdy, ile jest transakcji nielegalnych, jak skoncentrowane
+jest wydobycie i -- co najważniejsze dla naszej pracy -- jak skoncentrowana jest własność BTC.
+Odpowiedź na ostatnie pytanie określa, kim są ,,wieloryby'' i jak duży wpływ na rynek mogą mieć.
+
+\subsubsection*{Rozwiązanie}
+Autorzy budują bazę danych łączącą adresy BTC z realnymi podmiotami (giełdami, portfelami online,
+biurami OTC, kopalniami, rynkami w darknecie), korzystając z wielu źródeł publicznych i komercyjnych.
+Na tej podstawie rozwijają zestaw algorytmów grafowych:
+\begin{itemize}
+  \item \textbf{klastrowanie adresów} należących do jednego podmiotu i odróżnianie inwestorów
+  indywidualnych od pośredników (giełd i portfeli przechowujących BTC w imieniu klientów);
+  \item \textbf{filtrowanie wolumenu pozornego} -- przelewów, które nie zmieniają właściciela,
+  a wynikają z konstrukcji protokołu (reszta wracająca do nadawcy) lub z dążenia do anonimowości
+  (długie łańcuchy przelewów i dzielenie płatności);
+  \item \textbf{analizę sieci} przepływów między podmiotami z miarą centralności (eigenvector
+  centrality) jako rankingiem giełd odpornym na manipulację deklarowanym wolumenem;
+  \item \textbf{lokalizację górników} na podstawie giełd, na które wypłacają nagrody; metodę
+  zwalidowano na wyłączeniu prądu w prowincji Xinjiang w kwietniu 2021 roku -- górnicy, którzy
+  wtedy przestali kopać, musieli fizycznie znajdować się w Chinach.
+\end{itemize}
+
+\subsubsection*{Dane}
+Pełny blockchain Bitcoina od 2009 roku do końca 2020 roku (analizy górników -- do kwietnia 2021),
+uzupełniony o etykiety adresów z komercyjnej bazy Crystal Blockchain i źródeł publicznych.
+Autorzy określają ją jako najpełniejszą bazę podmiotów Bitcoina użytą dotąd w badaniach
+akademickich. Ze względu na komercyjny charakter etykiet danych nie udostępniono.
+
+\subsubsection*{Wyniki oceny eksperymentalnej}
+\begin{itemize}
+  \item \textbf{Wolumen.} Około 90\% wolumenu transakcji on-chain jest pozorne -- nie wiąże się ze
+  zmianą właściciela. Od 2015 roku około 75\% rzeczywistego wolumenu przypada na giełdy
+  i podmioty do nich podobne; transakcje nielegalne, oszustwa i hazard to łącznie mniej niż 3\%,
+  znacznie mniej niż w szacunkach wcześniejszych prac. Większość transakcji między realnymi
+  podmiotami ma charakter handlowy i spekulacyjny.
+  \item \textbf{Struktura sieci.} Giełdy są najsilniej powiązanymi węzłami sieci, a duża część ich
+  wolumenu to przepływy między giełdami -- skutek rozproszenia rynku, na którym spójność cen zależy od
+  arbitrażystów. Giełdy bez procedur KYC są głównym kanałem przepływów z rynków w darknecie
+  (na przykładzie Hydra Market).
+  \item \textbf{Górnicy.} Od 2015 do kwietnia 2020 roku 60--80\% mocy wydobywczej znajdowało się
+  w Chinach.
+  \item \textbf{Własność.} Saldo pośredników rosło od 2014 roku i pod koniec 2020 roku wynosiło
+  5,5~mln BTC (około jednej trzeciej podaży). Inwestorzy indywidualni kontrolowali 8,5~mln BTC, ale
+  bardzo nierówno: 1000 największych miało około 3~mln BTC, a 10~000 największych -- około 5~mln BTC.
+\end{itemize}
+
+\subsubsection*{Zalety i wady}
+\textbf{Zalety.} To najbardziej szczegółowy akademicki obraz uczestników rynku BTC, oparty na
+rzeczywistych podmiotach, a nie na pojedynczych adresach. Praca dostarcza wiarygodnych liczb
+o koncentracji własności, które pozwalają precyzyjnie zdefiniować ,,wieloryby'', oraz pokazuje, że
+proste miary on-chain (np. surowy wolumen) mogą prowadzić do błędnych wniosków.
+
+\textbf{Wady.} Etykiety adresów są komercyjne i niepełne, więc wyników nie da się odtworzyć bez
+dostępu do tej samej bazy. Praca ma charakter opisowy -- nie bada związku zachowań uczestników
+z ceną, zmiennością ani ryzykiem. Jest to working paper, niepoddany recenzji czasopisma (w ocenie
+jakości kryteria walidacji poza próbą i look-ahead uznano za nieadekwatne).
+
+\subsubsection*{Czego brakuje i znaczenie dla naszej pracy}
+Brakuje powiązania zachowań dużych posiadaczy z dynamiką rynku -- to dokładnie przedmiot hipotezy H4.
+Praca zawiera też ważne ostrzeżenie metodologiczne: nasza miara ,,transakcji wielorybów''
+(transakcje o wartości co najmniej 1000 BTC, liczone z pełnego blockchainu w BigQuery) obejmuje resztę
+wracającą do nadawcy i przelewy wewnętrzne giełd, więc w dużej części mierzy wolumen pozorny.
+Dlatego w warstwie wielorybów opieramy się przede wszystkim na miarach odpornych na ten problem --
+wieku wydawanych monet (Coin Days Destroyed), SOPR i przepływach na giełdy z etykietami (CoinMetrics) --
+a ograniczenie to opisujemy wprost.
