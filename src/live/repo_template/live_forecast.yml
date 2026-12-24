@@ -1,0 +1,117 @@
+# Codzienna prognoza ryzyka BTC na żywo (H8, test w przód).
+# Prognoza na dzień D musi powstać przed 03:00 UTC dnia D (inaczej src.live.evaluate pomija ją jako spóźnioną).
+# GitHub nie gwarantuje godziny crona: 22.12.2026 przebiegi z 00:17 i 01:47 UTC ruszyły o 06:47 i 07:56 UTC.
+# Dlatego termin jest co pół godziny od 17:23 do 02:53 UTC, a zadanie "okno" przepuszcza tylko przebieg, który
+# faktycznie ruszył między 00:05 a 02:45 UTC i nie ma jeszcze prognozy na dziś. Reszta kończy się po kilku sekundach.
+name: Prognoza na żywo
+
+on:
+  schedule:
+    - cron: "23,53 17-23 * * *"   # wieczór: trafiają w okno, gdy GitHub spóźnia się o kilka godzin
+    - cron: "23,53 0-2 * * *"     # noc: trafiają w okno, gdy GitHub jest punktualny
+  workflow_dispatch: {}       # ręczne uruchomienie (zakładka Actions -> Run workflow)
+
+permissions:
+  contents: write             # commit prognoz do repo
+
+concurrency:
+  group: live-forecast
+  cancel-in-progress: false
+
+jobs:
+  okno:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      start: ${{ steps.okno.outputs.start }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}      # najnowszy stan gałęzi (przebieg mógł długo czekać w kolejce)
+          sparse-checkout: |
+            reports/live
+            src/live
+      - id: okno
+        run: bash src/live/okno.sh "${{ github.event_name }}" >> "$GITHUB_OUTPUT"
+
+  forecast:
+    needs: okno
+    if: needs.okno.outputs.start == 'tak'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - name: Zależności
+        run: pip install -r requirements.txt
+
+      # dane po poprzednim przebiegu (pamięć podręczna Actions); bez niej - snapshot z repo
+      - name: Dane z poprzedniego przebiegu
+        uses: actions/cache/restore@v4
+        with:
+          path: data
+          key: live-data-${{ github.run_id }}
+          restore-keys: live-data-
+
+      # pliki, których Actions nie odświeża (sentyment, BigQuery itd.), zawsze w wersji z repo -
+      # inaczej pamięć podręczna nadpisywałaby nowsze pliki wypchnięte z komputera
+      - name: Pliki danych z repo
+        run: |
+          tr -d '\r' < src/live/pinned_data.txt | grep -v -e '^[[:space:]]*#' -e '^[[:space:]]*$' | while read -r f; do
+            git checkout HEAD -- "$f" 2>/dev/null && echo "z repo: $f" || echo "brak w repo: $f"
+          done
+
+      - name: Klucze API
+        env:
+          FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
+          GUARDIAN_API_KEY: ${{ secrets.GUARDIAN_API_KEY }}
+        run: |
+          umask 077
+          printf 'FRED_API_KEY=%s\nGUARDIAN_API_KEY=%s\n' "$FRED_API_KEY" "$GUARDIAN_API_KEY" > .env
+
+      - name: Odświeżenie danych i prognoza
+        env:
+          PYTHONIOENCODING: utf-8
+        run: python -W ignore -m src.live.forecast --ci
+
+      - name: Usunięcie kluczy
+        if: always()
+        run: rm -f .env
+
+      - name: Zapis danych na następny przebieg
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: data
+          key: live-data-${{ github.run_id }}
+
+      - name: Sprawdzenie łańcucha hashy
+        run: python -m src.live.forecast --verify
+
+      # hash łańcucha prognoz w blockchainie Bitcoina (OpenTimestamps); awaria nie blokuje zapisu prognozy
+      - name: Kotwica czasu w Bitcoinie
+        continue-on-error: true
+        timeout-minutes: 5
+        run: |
+          pip install -q opentimestamps==0.5.0
+          python -m src.live.anchor
+
+      - name: Commit prognoz
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add reports/live/forecasts.csv reports/live/ledger.jsonl
+          if [ -d reports/live/ots ]; then git add reports/live/ots; fi
+          if git diff --cached --quiet; then
+            echo "Brak nowej prognozy (już zapisana albo dane niegotowe)."
+          else
+            git commit -m "prognoza na żywo: $(tail -n 1 reports/live/ledger.jsonl | python -c 'import json,sys; print(json.load(sys.stdin)["date"])')"
+            git push
+          fi

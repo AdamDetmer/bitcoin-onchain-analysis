@@ -1,0 +1,4 @@
+__pycache__/
+*.pyc
+.env
+data/raw/market/binance_5m/

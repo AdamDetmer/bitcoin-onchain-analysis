@@ -1,0 +1,26 @@
+# Pliki danych, których GitHub Actions NIE odświeża (src.live.ci_update) - aktualizowane na komputerze
+# i wypychane do repo. Workflow po odtworzeniu pamięci podręcznej (data/ z poprzedniego przebiegu)
+# przywraca je z repo (git checkout HEAD), więc nowa wersja z repo zawsze wygrywa ze starą z pamięci.
+# Pliki odświeżane w Actions NIE mogą tu być (inaczej każdy przebieg cofałby je do snapshotu z repo).
+# Jedna ścieżka w wierszu; # = komentarz.
+
+# sentyment tekstów (ocena modelami na GPU)
+data/raw/sentiment/nlp_daily.parquet
+data/raw/sentiment/nlp_daily_nobots.parquet
+data/raw/sentiment/nlp_twitter_daily.parquet
+data/raw/sentiment/nlp_twitter_nobots_daily.parquet
+data/raw/sentiment/nlp_finbert_daily.parquet
+data/raw/sentiment/nlp_cryptobert_daily.parquet
+data/raw/sentiment/nlp_crypto_ft_nobots_daily.parquet
+data/raw/sentiment/x_cashtag_btc_daily.parquet
+# uwaga medialna i wyszukiwania (długie pobieranie)
+data/raw/sentiment/gdelt_gkg1_daily.parquet
+data/raw/sentiment/google_trends_daily.parquet
+data/raw/sentiment/cryptovision_daily.parquet
+# on-chain z BigQuery (wymaga konta Google Cloud)
+data/raw/market/bigquery_onchain_daily.parquet
+# historia zamknięta albo kalendarz znany z góry
+data/raw/market/deribit_iv30_reconstructed.parquet
+data/raw/market/gbtc_premium_daily.parquet
+data/raw/events/crypto_events_daily.parquet
+data/raw/events/macro_releases_daily.parquet
