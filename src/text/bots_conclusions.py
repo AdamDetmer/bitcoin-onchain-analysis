@@ -6,7 +6,7 @@ TEXT = """**Wynik:** boty to ogromna część korpusów postów o Bitcoinie, a i
 
 2. **Boty powtarzają cenę, ludzie wyrażają nastrój.** Na Bluesky sentyment ludzi jest silniej związany z nastrojem rynku (korelacja z Fear & Greed 0,61 wobec 0,46 z botami) i słabiej z samym zwrotem tego dnia (0,19 wobec 0,26) — boty z notowaniami cen „odbijają” ruchy kursu. Na Twitterze korelacja z Fear & Greed po filtrze spada (0,15 wobec 0,34), ale Fear & Greed w części opiera się na aktywności na Twitterze, więc nie jest tu niezależnym sprawdzianem. Na Reddicie filtr prawie nic nie zmienia. Wspólny indeks postów bez botów jest silniej związany z Fear & Greed (0,25 wobec 0,20 na tych samych dniach), ale ma mniej dni z danymi — głównie w latach 2012–2016, gdy ludzi w zbiorze było mało; dla okresu analiz (od 2018 r.) pokrycie jest podobne.
 
-3. **Wpływ na wyniki pracy (po filtrze vs przed):**
+3. **Wpływ na wyniki pracy (po filtrze vs przed; stan z 20.12, przed uzupełnieniem archiwum Reddita — aktualne liczby w notebookach 03–05):**
    - H5 — niezgoda w przejściach reżimów: p ≈ 0,004 (przed: 0,002),
    - turniej, 30 dni — warstwy ponad rynkiem: błąd niższy o 9,5% (przed: 8,0%), test Clarka-Westa p ≈ 0,04 (przed: 0,03),
    - H8 po ETF-ach — model z ogonem zależnym od niezgody: strata VaR/ES 5% niższa o 1,6% (przed: 1,4%), p ≈ 0,03 w obu wersjach,

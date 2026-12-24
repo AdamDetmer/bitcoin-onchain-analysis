@@ -59,6 +59,14 @@ LAYERS = {
     ],
 }
 SESSION_ONLY = {"gbtc_premium_pct", "etf_flow_total_musd", "cot_assetmgr_net_pct"}
+# wariant o stałym składzie (test odporności): tylko miary dostępne przez >= 94% dni od 02.2018 -
+# bez sentymentu postów (luki), fundingów i long/short z Binance (od 2019-2021), premii GBTC (do ETF-ów)
+# i przepływów do ETF-ów (od 2024 r.)
+FIXED = {
+    "tlum": ["fng_value", "margin_long_share", "kimchi_premium_pct"],
+    "wieloryby": ["ex_netflow_btc", "cdd", "lth_spent_share"],
+    "instytucje": ["coinbase_premium_pct", "cot_assetmgr_net_pct", "skew_25d", "pc_ratio_log"],
+}
 
 
 def _transform(s: pd.Series, how: str, dates: pd.Series) -> pd.Series:
@@ -93,8 +101,11 @@ def layer_components(panel: pd.DataFrame) -> dict[str, pd.DataFrame]:
     return out
 
 
-def build_index(panel: pd.DataFrame, min_vars: int = 2) -> pd.DataFrame:
+def build_index(panel: pd.DataFrame, min_vars: int = 2, fixed: bool = False) -> pd.DataFrame:
+    """fixed=True: indeks o stałym składzie (FIXED) - do testu, czy wyniki nie wynikają z dochodzenia źródeł."""
     comps = layer_components(panel)
+    if fixed:
+        comps = {k: v[[c for c in FIXED[k] if c in v]] for k, v in comps.items()}
     idx = pd.DataFrame(index=comps["tlum"].index)
     for layer, z in comps.items():
         n = z.notna().sum(axis=1)
@@ -114,8 +125,10 @@ def future_targets(panel: pd.DataFrame, horizon: int = 30) -> pd.DataFrame:
     r = p["log_return"]
     rv = p["rv"] if "rv" in p else r.abs()
     out = pd.DataFrame(index=p.index)
-    # średnia zmienność zrealizowana w kolejnych h dniach (log)
-    out[f"rv_fwd{horizon}"] = np.log(rv.shift(-horizon).rolling(horizon, min_periods=horizon).mean())
+    # średnia zmienność zrealizowana w kolejnych h dniach (log); pojedyncze dni bez danych 5-minutowych
+    # (przerwy techniczne Binance, 5-8 dni w roku do 2021 r.) pomijamy - wymóg 80% dni okna, zamiast
+    # tracić przez każdy brak całe okno (ok. 500 dni w latach 2018-2021)
+    out[f"rv_fwd{horizon}"] = np.log(rv.shift(-horizon).rolling(horizon, min_periods=max(1, int(0.8 * horizon))).mean())
     out[f"ret_fwd{horizon}"] = r.shift(-horizon).rolling(horizon, min_periods=horizon).sum()
     # maksymalne obsunięcie od dzisiejszego zamknięcia w kolejnych h dniach
     price = p["price"]
@@ -123,7 +136,7 @@ def future_targets(panel: pd.DataFrame, horizon: int = 30) -> pd.DataFrame:
     out[f"mdd_fwd{horizon}"] = np.log(future_min / price).clip(upper=0)
     # kontrole: bieżąca zmienność (HAR: dzień, tydzień, miesiąc) i zwrot z ostatnich 30 dni
     out["rv_d"] = np.log(rv)
-    out["rv_w"] = np.log(rv.rolling(7).mean())
-    out["rv_m"] = np.log(rv.rolling(30).mean())
+    out["rv_w"] = np.log(rv.rolling(7, min_periods=5).mean())
+    out["rv_m"] = np.log(rv.rolling(30, min_periods=24).mean())
     out["ret_past30"] = r.rolling(30).sum()
     return out.reset_index()
