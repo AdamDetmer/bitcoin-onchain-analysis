@@ -1,0 +1,69 @@
+{
+  "val": {
+    "start": "2025-05-17 11:00:00",
+    "end": "2026-02-24 23:00:00",
+    "n_hours": 6217,
+    "log_rv_r2": 0.454932636865505,
+    "log_rv_rmse": 0.3747589377918962,
+    "cqr_90_coverage": 0.8901399388772719,
+    "cqr_mean_width": 0.0876057695738893,
+    "breakout_auc": 0.7500826936155236,
+    "breakout_pr_auc": 0.40217254967235994,
+    "breakout_brier": 0.1013045244426407,
+    "breakout_base_rate": 0.13575679588225834,
+    "breakout_top20_rate": 0.3536977491961415,
+    "breakout_bot20_rate": 0.03376205787781351,
+    "breakout_top_bot_lift": 10.476190476190476,
+    "portfolio": {
+      "n_periods": 260,
+      "avg_exposure": 0.449297043578751,
+      "total_turnover": 32.6051069910773,
+      "net_return": -0.11691870128238613,
+      "bh_return": -0.3373576387867381,
+      "excess_return": 0.22043893750435195,
+      "max_drawdown": -0.19973963048979892,
+      "bh_max_drawdown": -0.4882422947922951,
+      "sharpe": -0.7830323747243765,
+      "bh_sharpe": -1.2387138525414385,
+      "sortino": -1.0253416377659623,
+      "calmar": -0.5853555501012975
+    }
+  },
+  "test": {
+    "start": "2026-02-26 02:00:00",
+    "end": "2026-09-18 21:00:00",
+    "n_hours": 4137,
+    "log_rv_r2": 0.48476519188350065,
+    "log_rv_rmse": 0.3794218896738366,
+    "cqr_90_coverage": 0.8892917573120619,
+    "cqr_mean_width": 0.08437781714326587,
+    "breakout_auc": 0.7549759487810661,
+    "breakout_pr_auc": 0.25433958397353945,
+    "breakout_brier": 0.10082904843161779,
+    "breakout_base_rate": 0.11723471114334058,
+    "breakout_top20_rate": 0.30434782608695654,
+    "breakout_bot20_rate": 0.014475271411338963,
+    "breakout_top_bot_lift": 21.025362318840582,
+    "portfolio": {
+      "n_periods": 173,
+      "avg_exposure": 0.48372742084841325,
+      "total_turnover": 27.48107822004279,
+      "net_return": 0.13637970908750674,
+      "bh_return": 0.1952689413390043,
+      "excess_return": -0.05888923225149756,
+      "max_drawdown": -0.10163154549803599,
+      "bh_max_drawdown": -0.28318257270334846,
+      "sharpe": 1.1088632463715338,
+      "bh_sharpe": 1.0630787676050641,
+      "sortino": 1.898707078932997,
+      "calmar": 1.3419033275464876
+    }
+  },
+  "allocator_config": {
+    "target_rv_quantile": 0.4,
+    "bear_cap": 0.15,
+    "pullback_cap": 0.45,
+    "stress_cutoff": 0.65,
+    "stress_scale": 0.5
+  }
+}

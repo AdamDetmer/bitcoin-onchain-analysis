@@ -1,0 +1,330 @@
+"""Buduje notebook 07: H3 - reakcja rynku BTC na zdarzenia (makro, FOMC, influencerzy, krypto, Telegram, Bluesky).
+
+Wymaga: python -m src.meta_risk.event_shock, python -m src.meta_risk.social_shock
+oraz python -m src.meta_risk.asymmetry
+Uruchomienie z katalogu głównego repo:
+    python -m src.meta_risk.build_notebook
+"""
+from __future__ import annotations
+
+import asyncio
+import os
+import sys
+
+import nbformat as nbf
+from nbclient import NotebookClient
+from nbconvert import HTMLExporter
+
+NB_PATH = os.path.join("notebooks", "praca_07_zdarzenia.ipynb")
+MD, CODE = nbf.v4.new_markdown_cell, nbf.v4.new_code_cell
+
+CELLS = [
+    MD("""# H3: jak rynek BTC reaguje na zdarzenia w mikrostrukturze 5-minutowej?
+
+**Hipoteza H3:** nieoczekiwane informacje (publikacje makro, decyzje FOMC, komunikaty spółek i zdarzenia kryzysowe w ekosystemie krypto) wywołują krótkotrwałe skoki zmienności i wolumenu na rynku Bitcoina, które szybko wygasają i różnią się w zależności od źródła zdarzenia.
+
+**Metodologia i kontrola bez przecieku:**
+- Dane cenowe: 5-minutowe świece Binance Spot (`data/raw/market/btc_5m.parquet`, 2017–2026).
+- **Okno kontrolne w tym samym czasie lokalnym ET (`America/New_York`) 7 dni wcześniej** — uwzględnia zmiany czasu DST i oddziela faktyczny szok od stałego rytmu otwarcia sesji w USA.
+- **Test placebo:** 599 losowych dni roboczych bez publikacji makro/FOMC w oknie ±1 dnia, dokładnie o `08:30 ET` i `14:00 ET`.
+- **Przedziały ufności (95% CI):** nieparametryczny bootstrap (2000 losowań); test różnic jednostronnym testem Manna-Whitneya.
+
+Kod: `src/meta_risk/event_shock.py`."""),
+    CODE("""import json
+import os
+from pathlib import Path
+import warnings
+warnings.filterwarnings("ignore")
+
+import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
+
+root = Path.cwd()
+while not (root / "src").exists() and root != root.parent:
+    root = root.parent
+os.chdir(root)
+
+BLUE, ORANGE, AQUA, RED, YELLOW = "#2a78d6", "#eb6834", "#1baf7a", "#c8384a", "#e7b13c"
+INK, INK2, GRID, MUTED = "#0b0b0b", "#52514e", "#e1e0d9", "#9b9a93"
+plt.rcParams.update({
+    "figure.dpi": 110, "figure.facecolor": "#fcfcfb", "axes.facecolor": "#fcfcfb",
+    "axes.edgecolor": "#c3c2b7", "axes.grid": True, "grid.color": GRID, "grid.linewidth": 0.6,
+    "axes.spines.top": False, "axes.spines.right": False, "axes.titlesize": 11, "axes.titleweight": "bold",
+    "axes.titlelocation": "left", "axes.labelcolor": INK2, "xtick.color": INK2, "ytick.color": INK2,
+    "font.size": 9.5, "lines.linewidth": 1.2, "legend.frameon": False, "axes.axisbelow": True,
+})
+pd.set_option("display.float_format", lambda v: f"{v:,.3f}")
+
+macro_df = pd.read_parquet("data/processed/events/macro_5m.parquet")
+placebo_df = pd.read_parquet("data/processed/events/placebo_5m.parquet")
+inf_df = pd.read_parquet("data/processed/events/influencers_5m.parquet")
+ce_df = pd.read_parquet("data/processed/events/crypto_events_5m.parquet")
+with open("data/processed/events/h3_metrics.json", encoding="utf-8") as fh:
+    H3 = json.load(fh)
+
+print(f"Wczytano: makro/FOMC={len(macro_df)}, placebo={len(placebo_df)}, influencerzy={len(inf_df)}, crypto_events={len(ce_df)}")"""),
+    MD("""## 1. Publikacje makro i FOMC — skok zmienności, czas zaniku i test placebo
+
+Zestawienie mediany reakcji w pierwszych 15 minutach `[0, +15m]` z **95% przedziałem ufności z bootstrapu** względem kontroli `-7d` w tym samym czasie lokalnym ET oraz próby placebo."""),
+    CODE("""m_tab = pd.DataFrame(H3["macro_summary"])
+m_show = pd.DataFrame({
+    "zdarzenie": m_tab["type"],
+    "N": m_tab["n"],
+    "pre-drift 15m (%)": m_tab["pre_15m_abs_pct"],
+    "impuls 15m (%)": m_tab["imp_15m_med"],
+    "95% CI impuls (%)": [f"[{lo:.3f}, {hi:.3f}]" for lo, hi in zip(m_tab["imp_15m_ci_lo"], m_tab["imp_15m_ci_hi"])],
+    "kontrola -7d ET (%)": m_tab["ctrl_15m_med"],
+    "placebo (%)": m_tab["placebo_15m_med"],
+    "skok RV 15m": [f"{v:.2f}x [{lo:.2f}, {hi:.2f}]" for v, lo, hi in zip(m_tab["rv_ratio_med"], m_tab["rv_ratio_ci_lo"], m_tab["rv_ratio_ci_hi"])],
+    "skok wolumenu 15m": m_tab["qvol_ratio_med"],
+    "p vs placebo": m_tab["p_vs_placebo"],
+    "zanik (min)": m_tab["half_life_min"],
+}).set_index("zdarzenie")
+display(m_show)"""),
+    CODE("""fig, axes = plt.subplots(1, 2, figsize=(12, 4.2))
+ks = list(range(-12, 24))
+mins = [k * 5 for k in ks]
+for label, t, col in [("CPI (08:30 ET)", "cpi", RED), ("FOMC (14:00 ET)", "fomc", BLUE), ("NFP (08:30 ET)", "nfp", ORANGE), ("GDP (08:30 ET)", "gdp", MUTED)]:
+    sub = macro_df[macro_df["event_type"] == t]
+    if not sub.empty:
+        axes[0].plot(mins, [sub[f"prof_{k}"].median() * 100 for k in ks], marker="o", ms=3, color=col, label=f"{label} (n={len(sub)})")
+axes[0].axvline(0, color=INK, ls="--", lw=1.0)
+axes[0].set_title("Krzywa zaniku szoku 5m wokół publikacji")
+axes[0].set_xlabel("Minuty względem publikacji (t = 0)")
+axes[0].set_ylabel("Mediana |zwrot 5m| (%)")
+axes[0].legend(loc="upper right", fontsize=8)
+
+x = np.arange(len(m_tab))
+w = 0.26
+axes[1].bar(x - w, m_tab["imp_15m_med"], width=w, color=RED, label="zdarzenie [0, +15m]")
+axes[1].bar(x, m_tab["ctrl_15m_med"], width=w, color=BLUE, label="kontrola -7d (ten sam czas ET)")
+axes[1].bar(x + w, m_tab["placebo_15m_med"], width=w, color=MUTED, label="placebo (dni bez publikacji)")
+axes[1].set_xticks(x); axes[1].set_xticklabels(m_tab["type"])
+axes[1].set_title("Impuls 15m vs kontrola ET i test placebo")
+axes[1].set_ylabel("Mediana |zwrot 15m| (%)")
+axes[1].legend(loc="upper right", fontsize=8)
+fig.tight_layout(); plt.show()
+
+oos = H3["oos_metrics"]
+print(f"EventShockPredictor OOS ({oos['test_start'][:10]} -> {oos['test_end'][:10]}, n={oos['n_test']}): "
+      f"log(RV_1h) R2 = {oos['log_post_rv_1h_r2']:.4f}, big_shock_1h ROC-AUC = {oos['big_shock_1h_auc']:.4f}")"""),
+    MD("""## 2. Wpływowi uczestnicy rynku (`Strategy 8-K`, `Elon Musk`, `Donald Trump`)
+
+Dla wszystkich wpisów z `btc=True` w `data/raw/events/influencers.parquet` badamy pięć kolejnych okien na 5-minutowych świecach Binance: `[-15m, 0]`, `[0, +15m]`, `[+15m, +1h]`, `[+1h, +4h]` oraz `[+4h, +24h]`, porównując je z kontrolą `-7d` w tym samym czasie lokalnym ET."""),
+    CODE("""inf_tab = pd.DataFrame(H3["influencers_summary"])
+inf_show = pd.DataFrame({
+    "grupa": inf_tab["group"],
+    "N": inf_tab["n"],
+    "okno": inf_tab["window"],
+    "med. zwrot (%)": inf_tab["ret_med_pct"],
+    "med. |zwrot| (%)": inf_tab["abs_med_pct"],
+    "95% CI |zwrot| (%)": [f"[{lo:.3f}, {hi:.3f}]" for lo, hi in zip(inf_tab["abs_ci_lo"], inf_tab["abs_ci_hi"])],
+    "kontrola -7d ET (%)": inf_tab["ctrl_abs_med_pct"],
+    "skok RV": [f"{v:.2f}x [{lo:.2f}, {hi:.2f}]" for v, lo, hi in zip(inf_tab["rv_ratio_med"], inf_tab["rv_ci_lo"], inf_tab["rv_ci_hi"])],
+    "kontrola RV": inf_tab["ctrl_rv_ratio_med"],
+    "p vs -7d ET": inf_tab["p_vs_ctrl7d"],
+})
+display(inf_show)"""),
+    CODE("""fig, ax = plt.subplots(figsize=(10.5, 4.0))
+wins = ["[-15m, 0]", "[0, +15m]", "[+15m, +1h]", "[+1h, +4h]", "[+4h, +24h]"]
+for grp, lbl, col in [("strategy_8k", "Strategy 8-K (SEC, btc=True)", BLUE),
+                      ("musk", "Elon Musk (btc=True)", ORANGE),
+                      ("trump", "Donald Trump (btc=True)", AQUA)]:
+    sub = inf_tab[inf_tab["group"] == grp].set_index("window").reindex(wins)
+    if not sub.empty:
+        ax.plot(wins, sub["rv_ratio_med"], marker="o", color=col, lw=1.8, label=f"{lbl} (n={int(sub['n'].iloc[0])})")
+ax.axhline(1.0, color=INK2, ls=":", lw=1.0, label="tło [-60m, -15m]")
+ax.set_title("Stosunek zmienności do tła przed i po publikacji wpisu / raportu 8-K")
+ax.set_ylabel("Mediana RV / tło")
+ax.legend(loc="upper left", fontsize=8.5)
+fig.tight_layout(); plt.show()"""),
+    MD("""## 3. Kalendarz zdarzeń krypto (`crypto_events.parquet`)
+
+Zdarzenia z bazy historycznej (`btc_relevant = 1`) mają wyłącznie datę dzienną (bez minuty), dlatego mierzymy reakcję w oknach `[0, +24h]` oraz `[0, +48h]` względem poprzedniej doby oraz dnia kontrolnego `-7d`."""),
+    CODE("""ce_sum = ce_df.groupby("category").agg(
+    N=("ret_24h", "size"),
+    med_zwrot_24h_pct=("ret_24h", lambda s: s.median() * 100),
+    med_abs_24h_pct=("abs_ret_24h", lambda s: s.median() * 100),
+    med_abs_48h_pct=("abs_ret_48h", lambda s: s.median() * 100),
+    rv_vs_poprz_24h=("rv_ratio_vs_prev24h", "median"),
+    rv_vs_kontrola_7d=("rv_ratio_vs_ctrl7d", "median"),
+).sort_values("rv_vs_kontrola_7d", ascending=False)
+display(ce_sum)"""),
+    MD("""## 4. Wpisy kanałów informacyjnych: Telegram i Bluesky
+
+Dwa archiwa z oficjalnych, bezpłatnych API: **Telegram** (7 kanałów od 2017 r., 267 tys. wiadomości) i **Bluesky** (10 kont od 2023 r., 287 tys. wpisów). Każdy wpis ma czas publikacji co do sekundy, więc można zbadać reakcję w oknach 5-minutowych. Rodziny zdarzeń:
+
+- **relacja ceny BTC**: nagłówki typu *„Bitcoin falls under $81,000”* (Watcher Guru, Walter Bloomberg, Reuters, CNBC);
+- **wiadomość o BTC** (ETF, regulacje, spółki) i **wiadomość makro** (Fed, cła, rentowności) bez relacji ceny, także ich podzbiór z 10% największym zasięgiem (wyświetlenia lub polubienia w danym kanale i miesiącu);
+- **włamania i upadłości** w ekosystemie krypto;
+- **Whale Alert**: przelewy BTC ≥ 50 mln USD z nieznanego portfela **na giełdę** (potencjalna sprzedaż) i **z giełdy** na nieznany portfel.
+
+**Kontrola:** to samo okno 7 dni wcześniej w tym samym czasie ET. **Test asymetrii:** zmienność po wpisie `[0, +15m]` vs przed wpisem `[-15m, 0]`. Wykluczone są wpisy w oknie `[-30m, +60m]` wokół publikacji makro i FOMC (np. Walter Bloomberg podaje CPI o 08:30:00, a szok wywołuje publikacja, nie wpis). W każdej rodzinie zostaje pierwszy wpis z serii (odstęp ≥ 60 minut), także między platformami. Portale z artykułami (Cointelegraph, Decrypt) są pominięte, bo czas ich wpisu nie wyznacza chwili informacji.
+
+Kod: `src/meta_risk/social_shock.py`."""),
+    CODE("""soc = pd.read_parquet("data/processed/events/social_5m.parquet")
+soc_prof = pd.read_parquet("data/processed/events/social_profiles.parquet")
+with open("data/processed/events/social_metrics.json", encoding="utf-8") as fh:
+    SOC = json.load(fh)
+cnt = pd.DataFrame({"wpisy": SOC["counts_raw"], "w oknie makro (wykluczone)": SOC["counts_macro_blackout"],
+                    "po deklasteryzacji": SOC["counts_declustered"], "z pełnymi oknami 5m": SOC["counts_with_windows"]}).fillna(0).astype(int)
+display(cnt)"""),
+    CODE("""st = pd.DataFrame(SOC["summary"])
+show = pd.DataFrame({
+    "rodzina": st["label"], "N": st["n"], "od": st["first"],
+    "RV [-15m,0]": [f"{v:.2f}x (k {c:.2f})" for v, c in zip(st["rv_pre15"], st["ctrl_rv_pre15"])],
+    "p przed": st["p_pre15_vs_ctrl"],
+    "RV [0,+15m]": [f"{v:.2f}x (k {c:.2f})" for v, c in zip(st["rv_post15"], st["ctrl_rv_post15"])],
+    "p po": st["p_post15_vs_ctrl"],
+    "|zwrot| 60m przed (%)": [f"{v:.2f} (k {c:.2f})" for v, c in zip(st["abs_pre60_pct"], st["ctrl_abs_pre60_pct"])],
+    "|zwrot| 60m po (%)": [f"{v:.2f} (k {c:.2f})" for v, c in zip(st["abs_post60_pct"], st["ctrl_abs_post60_pct"])],
+    "asymetria po−przed (vs k)": st["asym_minus_ctrl"],
+}).set_index("rodzina")
+display(show.style.format({"p przed": "{:.3g}", "p po": "{:.3g}", "asymetria po−przed (vs k)": "{:+.3f}"}))
+print("RV = mediana zmienności 5m względem tła [-60m, -15m]; k = kontrola -7 dni o tej samej porze ET; p = test Wilcoxona par (zdarzenie > kontrola).")"""),
+    CODE("""fams = [("btc_price", "Relacja ceny BTC"), ("btc_news", "Wiadomość o BTC"),
+        ("macro_news", "Wiadomość makro"), ("whale_to_ex", "Wieloryb → giełda (≥ 50 mln USD)")]
+ks = list(range(-12, 24)); mins = [k * 5 for k in ks]
+fig, axes = plt.subplots(2, 2, figsize=(12, 6.4), sharex=True, sharey=True)
+for ax, (fam, title) in zip(axes.ravel(), fams):
+    r = soc_prof.loc[fam]
+    ax.plot(mins, [r[f"prof_{k}"] * 100 for k in ks], color=BLUE, lw=2, marker="o", ms=3, label="wokół wpisu")
+    ax.plot(mins, [r[f"ctrl_prof_{k}"] * 100 for k in ks], color=INK2, lw=1.5, ls="--", label="kontrola −7 dni")
+    ax.axvline(0, color=INK, lw=0.8, ls=":")
+    n = int((soc["family"] == fam).sum())
+    ax.set_title(f"{title} (n = {n})")
+axes[0, 0].legend(loc="upper right", fontsize=8.5)
+for ax in axes[1]: ax.set_xlabel("Minuty względem wpisu (t = 0)")
+for ax in axes[:, 0]: ax.set_ylabel("Mediana |zwrot 5m| (%)")
+fig.tight_layout(); plt.show()"""),
+    MD("""**Jak czytać wykres:** niebieska linia to mediana absolutnego zwrotu 5-minutowego wokół wpisu, przerywana szara to ten sam czas tydzień wcześniej. Przy **relacjach ceny** zwroty są wysokie *przed* wpisem i opadają zaraz po nim: kanał opisuje ruch, który już się wydarzył. Przy pozostałych rodzinach linie prawie się pokrywają, czyli przeciętny wpis nie zmienia zmienności w skali 5 minut."""),
+    CODE("""d = SOC["directional"]
+pr = d["price_reports"]
+print(f"Relacje ceny z kierunkiem (n = {pr['n']}: {pr['n_up']} wzrostów, {pr['n_down']} spadków):")
+print(f"  kierunek wpisu zgodny z ruchem 60 min PRZED wpisem: {pr['agree_pre60']:.1%} (mediana ruchu w kierunku wpisu {pr['signed_pre60_pct']:+.2f}%)")
+print(f"  kierunek wpisu zgodny z ruchem 60 min PO wpisie:    {pr['agree_post60']:.1%} (mediana {pr['signed_post60_pct']:+.3f}%, p = {pr['p_signed_post60']:.2f})")
+print(f"  ruch w kierunku wpisu w oknie [+1h, +4h]: {pr['signed_4h_pct']:+.3f}% (p = {pr['p_signed_4h']:.2f})")
+rows = []
+for fam, lbl in [("whale_to_ex", "wieloryb → giełda"), ("whale_from_ex", "giełda → wieloryb")]:
+    w = d[fam]
+    for key, win in [("0_60m", "[0, +1h]"), ("1h_4h", "[+1h, +4h]"), ("4h_24h", "[+4h, +24h]")]:
+        rows.append({"kierunek": lbl, "N": w["n"], "okno": win, "śr. zwrot (%)": w[f"ret_{key}_mean_pct"],
+                     "kontrola −7d (%)": w[f"ctrl_{key}_mean_pct"], "różnica (pp)": w[f"diff_{key}_mean_pct"], "p (Wilcoxon)": w[f"p_{key}"]})
+display(pd.DataFrame(rows).set_index(["kierunek", "okno"]))
+print(f"Różnica wpłaty na giełdę vs wypłaty z giełdy: p = {d['to_vs_from_post_60m_ret_p']:.2f} / {d['to_vs_from_w1h_4h_ret_p']:.2f} / {d['to_vs_from_w4h_24h_ret_p']:.2f} (Mann-Whitney)")"""),
+    MD("""### Czy liczba wpisów pomaga prognozować zmienność godzinową?
+
+Regresja `log RV(h+1)` na HAR (zmienność z ostatniej godziny, doby i tygodnia), porze dnia i dniu tygodnia oraz **nietypowej intensywności wpisów** w godzinie `h` (odchylenie `log(1 + liczba)` od średniej z 30 dni; usuwa wzrost liczby kanałów w czasie). Błędy HAC (24 opóźnienia), dane od 09.2021. Regresja odwrotna sprawdza, czy zmienność w godzinie `h` zapowiada liczbę wpisów w godzinie `h+1`. Ocena poza próbą: trening do 2024 r., test 2025–2026, test Diebolda-Mariano."""),
+    CODE("""hr = SOC["hourly"]
+names = {"n_btc_price": "relacje ceny", "n_btc_news": "wiadomości o BTC", "n_macro_news": "wiadomości makro",
+         "n_hack": "włamania", "usd_whale_to_ex": "USD wieloryb → giełda", "usd_whale_from_ex": "USD giełda → wieloryb"}
+fw = pd.DataFrame([{"sygnał": names[k], "wpisy(h) → RV(h+1): t": v["t"], "p": v["p"],
+                    "RV(h) → wpisy(h+1): t": hr["reverse"].get(k, {}).get("t", np.nan),
+                    "p ": hr["reverse"].get(k, {}).get("p", np.nan)} for k, v in hr["forward"].items()]).set_index("sygnał")
+display(fw.style.format("{:.3g}", na_rep="–"))
+o = hr["oos"]
+print(f"Poza próbą (2025–2026, n = {o['HAR + pora dnia']['n_test']} godzin):")
+for k, v in o.items():
+    print(f"  {k:<22} MSE(log RV) = {v['mse_log']:.4f}   QLIKE = {v['qlike']:.4f}")
+print(f"  zysk MSE {hr['oos_mse_gain_pct']:+.2f}% (DM p = {hr['oos_mse_dm_p_one_sided']:.2f}), zysk QLIKE {hr['oos_qlike_gain_pct']:+.2f}% (DM p = {hr['oos_qlike_dm_p_one_sided']:.2f})")"""),
+    MD("""## 5. Asymetria reakcji: złe vs dobre wiadomości i stan rynku
+
+Kalendarz makro nie ma prognoz konsensusu, więc **kierunek zaskoczenia mierzymy reakcją rynku obligacji**: zmianą rentowności 2-letnich obligacji USA w dniu publikacji (Departament Skarbu USA, szereg DGS2). Wzrost o ≥ 1 pb oznacza zaskoczenie **jastrzębie** (wyższe stopy, złe dla aktywów ryzykownych), spadek o ≥ 1 pb **gołębie**. To standardowa miara zaskoczenia polityką pieniężną (Kuttner 2001; Gürkaynak, Sack i Swanson 2005).
+
+Sprawdzamy trzy rzeczy:
+1. czy zwrot BTC reaguje silniej na zaskoczenie jastrzębie niż gołębie (osobne nachylenia, test równości, błędy HC3);
+2. czy skok zmienności jest większy po złych wiadomościach;
+3. czy reakcja zależy od stanu rynku: bessa BTC (cena poniżej średniej 200-dniowej), wysoki VIX, epoka po ETF.
+
+**Placebo:** ta sama regresja dla okna 15 minut *przed* publikacją i dla okna kontrolnego tydzień wcześniej powinna dać zero.
+
+Kod: `src/meta_risk/asymmetry.py`."""),
+    CODE("""with open("data/processed/events/h3_asymmetry.json", encoding="utf-8") as fh:
+    ASY = json.load(fh)
+g = pd.DataFrame(ASY["groups"]).set_index("signal")
+display(pd.DataFrame({
+    "N": g["n"], "śr. zmiana 2Y (pb)": g["d2y_mean_bp"],
+    "zwrot 15m (%)": g["ret_15m_mean_pct"], "p 15m": g["p_ret_15m"],
+    "zwrot 1h (%)": g["ret_1h_mean_pct"], "p 1h": g["p_ret_1h"],
+    "zwrot 4h vs kontrola (pp)": g["abn_ret_4h_mean_pct"], "p 4h": g["p_abn_ret_4h"],
+    "skok RV 15m": g["rv15_ratio_med"], "odsetek spadków 1h": g["share_down_1h"],
+}).style.format("{:.3g}"))
+R = ASY["regressions"]
+rows = []
+for key, lbl in [("dir_ret_15m", "zwrot [0, +15m] (%)"), ("dir_ret_1h", "zwrot [0, +1h] (%)"), ("dir_ret_4h", "zwrot [0, +4h] (%)"),
+                 ("placebo_pre15", "PLACEBO: zwrot [-15m, 0] (%)"), ("placebo_ctrl_1h", "PLACEBO: kontrola -7d [0, +1h] (%)")]:
+    r = R[key]
+    rows.append({"zmienna objaśniana": lbl, "na +10 pb (jastrzębie)": r["b_hawk"], "p": r["p_hawk"],
+                 "na -10 pb (gołębie)": -r["b_dove"], "p ": r["p_dove"], "p równości": r.get("p_equal", np.nan)})
+v = R["vol_rv15"]
+rows.append({"zmienna objaśniana": "log skoku RV [0, +15m]", "na +10 pb (jastrzębie)": v["b_hawk"], "p": v["p_hawk"],
+             "na -10 pb (gołębie)": v["b_dove_abs"], "p ": v["p_dove_abs"], "p równości": v["p_equal"]})
+display(pd.DataFrame(rows).set_index("zmienna objaśniana").style.format("{:.3g}", na_rep="–"))
+print(f"Zgodność znaku zaskoczenia rynkowego (2Y) i z danych (odczyt minus średnia 6 poprzednich): {ASY['agree_market_vs_data_sign']:.0%} (n = {ASY['n_agree_base']}); "
+      "bez konsensusu proxy z danych jest słabe, dlatego główną miarą jest reakcja obligacji.")"""),
+    MD("""**Jak czytać tabelę regresji:** kolumna „na +10 pb” to zmiana zwrotu BTC (w punktach procentowych), gdy rentowność 2Y rośnie o 10 pb. Kolumna „na −10 pb” to zmiana zwrotu, gdy rentowność spada o 10 pb. Przy symetrycznej reakcji obie liczby miałyby tę samą wartość z przeciwnym znakiem (jastrzębia ujemna, gołębia dodatnia). Wiersze PLACEBO powinny być bliskie zera."""),
+    CODE("""st = pd.DataFrame(ASY["states"])
+fig, axes = plt.subplots(1, 3, figsize=(12.5, 3.8), sharey=True)
+for ax, (state, title) in zip(axes, [("bear", "Stan BTC (średnia 200 dni)"), ("high_vix", "VIX vs mediana z roku"), ("post_etf", "Epoka ETF (od 11.01.2024)")]):
+    s = st[st["state"] == state]
+    regimes = list(dict.fromkeys(s["regime"]))
+    x = np.arange(len(regimes)); w = 0.36
+    for off, sig, col in [(-w / 2, "jastrzębie", ORANGE), (w / 2, "gołębie", BLUE)]:
+        vals = [s[(s["regime"] == r) & (s["signal"] == sig)]["ret_1h_mean_pct"].iloc[0] for r in regimes]
+        ns = [int(s[(s["regime"] == r) & (s["signal"] == sig)]["n"].iloc[0]) for r in regimes]
+        bars = ax.bar(x + off, vals, width=w - 0.04, color=col, label=f"zaskoczenie {sig}")
+        for b_, v_, n_ in zip(bars, vals, ns):
+            ax.annotate(f"{v_:+.2f}%\\nn={n_}", (b_.get_x() + b_.get_width() / 2, v_), ha="center",
+                        va="bottom" if v_ >= 0 else "top", fontsize=7.5, color=INK2, xytext=(0, 2 if v_ >= 0 else -2), textcoords="offset points")
+    ax.axhline(0, color=INK2, lw=0.8)
+    ax.set_xticks(x); ax.set_xticklabels(regimes); ax.set_title(title)
+    ax.set_ylim(-0.75, 0.65)
+axes[0].set_ylabel("Średni zwrot BTC [0, +1h] (%)")
+axes[0].legend(loc="lower left", fontsize=8)
+fig.tight_layout(); plt.show()
+for state, lbl in [("bear", "bessa BTC"), ("high_vix", "wysoki VIX"), ("post_etf", "po ETF")]:
+    r = R[f"state_{state}"]
+    print(f"{lbl:<11}: reakcja na +10 pb poza stanem {r['b_d2y']:+.2f} pp, dodatkowo w stanie {r['b_inter']:+.2f} pp (p = {r['p_inter']:.3f})")"""),
+    CODE("""C = ASY["crypto"]
+pr, cc = C["price_reports"], C["crypto_calendar"]
+display(pd.DataFrame([
+    {"porównanie": "relacje ceny: spadek vs wzrost", "N (złe / dobre)": f"{pr['n_down']} / {pr['n_up']}",
+     "miara": "skok RV [0, +15m]", "złe": pr["rv_post15_down"], "dobre": pr["rv_post15_up"], "p": pr["p_rv_post15"]},
+    {"porównanie": "relacje ceny: spadek vs wzrost", "N (złe / dobre)": f"{pr['n_down']} / {pr['n_up']}",
+     "miara": "kontynuacja 60m w kierunku wpisu (%)", "złe": pr["cont_60m_down_pct"], "dobre": pr["cont_60m_up_pct"], "p": pr["p_cont_60m"]},
+    {"porównanie": "kalendarz krypto: upadki/włamania vs adopcja/halving", "N (złe / dobre)": f"{cc['n_neg']} / {cc['n_pos']}",
+     "miara": "mediana |zwrot 24h| (%)", "złe": cc["abs_24h_neg_pct"], "dobre": cc["abs_24h_pos_pct"], "p": cc["p_abs_24h"]},
+    {"porównanie": "kalendarz krypto: upadki/włamania vs adopcja/halving", "N (złe / dobre)": f"{cc['n_neg']} / {cc['n_pos']}",
+     "miara": "RV 24h vs kontrola -7d", "złe": cc["rv_ctrl_neg"], "dobre": cc["rv_ctrl_pos"], "p": cc["p_rv"]},
+]).set_index(["porównanie", "miara"]).style.format({"złe": "{:.3f}", "dobre": "{:.3f}", "p": "{:.2f}"}))"""),
+    MD("""## 6. Wnioski
+
+_WNIOSKI_"""),
+]
+
+
+def build(conclusions: str | None = None) -> None:
+    if sys.platform == "win32":
+        asyncio.set_event_loop_policy(asyncio.WindowsSelectorEventLoopPolicy())
+    os.makedirs(os.path.dirname(NB_PATH), exist_ok=True)
+    nb = nbf.v4.new_notebook()
+    cells = [c.copy() for c in CELLS]
+    if conclusions:
+        cells[-1] = MD("## 6. Wnioski\n\n" + conclusions)
+    nb["cells"] = cells
+    nb["metadata"]["kernelspec"] = {"display_name": "Python 3", "language": "python", "name": "python3"}
+    NotebookClient(nb, timeout=900, kernel_name="python3", resources={"metadata": {"path": "."}}).execute()
+    nbf.write(nb, NB_PATH)
+    html, _ = HTMLExporter().from_notebook_node(nb)
+    with open(NB_PATH.replace(".ipynb", ".html"), "w", encoding="utf-8") as fh:
+        fh.write(html)
+    print(f"Zapisano {NB_PATH} i .html")
+
+
+if __name__ == "__main__":
+    try:
+        from src.meta_risk.event_conclusions import TEXT
+    except ImportError:
+        TEXT = None
+    build(TEXT)
