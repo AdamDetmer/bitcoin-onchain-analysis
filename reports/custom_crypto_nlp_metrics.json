@@ -1,0 +1,74 @@
+[
+  {
+    "model": "crypto_tfidf (własny CPU)",
+    "accuracy_3cls": 0.5542,
+    "f1_macro_3cls": 0.5518352834566113,
+    "auc_bull_vs_bear": 0.8635149500000001,
+    "accuracy_bull_vs_bear": 0.7836,
+    "neutral_share": 0.3059
+  },
+  {
+    "model": "crypto_roberta_ft (własny GPU)",
+    "accuracy_3cls": 0.5958666666666667,
+    "f1_macro_3cls": 0.5834455452212425,
+    "auc_bull_vs_bear": 0.898408825,
+    "accuracy_bull_vs_bear": 0.81625,
+    "neutral_share": 0.22926666666666667
+  },
+  {
+    "model": "twitter-roberta (bazowy)",
+    "accuracy_3cls": 0.43746666666666667,
+    "f1_macro_3cls": 0.43655638781606787,
+    "auc_bull_vs_bear": 0.703603715,
+    "accuracy_bull_vs_bear": 0.6556,
+    "neutral_share": 0.4372333333333333
+  },
+  {
+    "model": "finbert (bazowy)",
+    "accuracy_3cls": 0.3511666666666667,
+    "f1_macro_3cls": 0.27563349633295114,
+    "auc_bull_vs_bear": 0.63987944,
+    "accuracy_bull_vs_bear": 0.60395,
+    "neutral_share": 0.8320666666666666
+  },
+  {
+    "model": "crypto_tfidf (temporal)",
+    "accuracy_3cls": 0.5554666666666667,
+    "f1_macro_3cls": 0.5528889170976049,
+    "auc_bull_vs_bear": 0.86604434,
+    "accuracy_bull_vs_bear": 0.78955,
+    "neutral_share": 0.30206666666666665,
+    "split": "temporal",
+    "n_test": 30000
+  },
+  {
+    "model": "crypto_roberta_ft (temporal)",
+    "accuracy_3cls": 0.5990333333333333,
+    "f1_macro_3cls": 0.5851447443329526,
+    "auc_bull_vs_bear": 0.9017355899999999,
+    "accuracy_bull_vs_bear": 0.82205,
+    "neutral_share": 0.21893333333333334,
+    "split": "temporal",
+    "n_test": 30000
+  },
+  {
+    "model": "twitter-roberta (temporal)",
+    "accuracy_3cls": 0.4393666666666667,
+    "f1_macro_3cls": 0.4380447351948662,
+    "auc_bull_vs_bear": 0.703488495,
+    "accuracy_bull_vs_bear": 0.6533,
+    "neutral_share": 0.4406,
+    "split": "temporal",
+    "n_test": 30000
+  },
+  {
+    "model": "finbert (temporal)",
+    "accuracy_3cls": 0.34876666666666667,
+    "f1_macro_3cls": 0.2733421761430316,
+    "auc_bull_vs_bear": 0.63775967,
+    "accuracy_bull_vs_bear": 0.60345,
+    "neutral_share": 0.8328666666666666,
+    "split": "temporal",
+    "n_test": 30000
+  }
+]

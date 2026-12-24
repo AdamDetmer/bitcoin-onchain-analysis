@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Etykiety postów</title>
+<style>
+:root{--bg:#f6f6f4;--card:#fff;--ink:#17171a;--ink2:#5d5d66;--line:#dcdcd6;--down:#b3261e;--neu:#5b616b;--up:#17723f;--skip:#8a6100;--focus:#2a78d6}
+@media (prefers-color-scheme:dark){:root{--bg:#141416;--card:#1f1f23;--ink:#f1f1ee;--ink2:#a7a7b0;--line:#36363d;--down:#ff8a80;--neu:#b4bac4;--up:#6fd59a;--skip:#f0c05a;--focus:#7fb2f0}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,"Segoe UI",Arial,sans-serif;min-height:100dvh;display:flex;flex-direction:column}
+header,main,footer{width:100%;max-width:820px;margin:0 auto;padding:0 18px}
+header{padding-top:16px}
+.top{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.count{font-weight:600;font-variant-numeric:tabular-nums}
+.bar{height:6px;border-radius:3px;background:var(--line);margin-top:10px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--focus);transition:width .2s}
+button{font:inherit;color:inherit;cursor:pointer;border-radius:8px;border:1px solid var(--line);background:var(--card);padding:8px 14px}
+button:hover{border-color:var(--ink2)}
+button:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+main{flex:1;display:flex;flex-direction:column;padding-top:20px}
+h1{font-size:19px;margin:0 0 12px}
+#post{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:24px;font-size:19px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere;min-height:302px}
+.meta{display:flex;justify-content:space-between;color:var(--ink2);font-size:14px;margin:0 2px 6px;min-height:21px}
+.ans{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:16px}
+.ans button{padding:13px 8px;font-weight:600;border-width:2px;display:flex;flex-direction:column;align-items:center;gap:2px}
+.ans button small{font-weight:400;color:var(--ink2);font-size:13px}
+.ans [data-v="1"]{color:var(--down)}.ans [data-v="2"]{color:var(--neu)}.ans [data-v="3"]{color:var(--up)}.ans [data-v="0"]{color:var(--skip)}
+.ans button[aria-pressed="true"]{border-color:currentColor;box-shadow:inset 0 0 0 2px currentColor}
+.nav{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+#note{width:100%;margin-top:14px;font:inherit;font-size:15px;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:9px 12px;resize:vertical;min-height:42px}
+details{margin:22px 0 10px;border-top:1px solid var(--line);padding-top:12px}
+summary{cursor:pointer;font-weight:600}
+dl{display:grid;grid-template-columns:max-content 1fr;gap:6px 16px;margin:12px 0}
+dt{font-weight:600}dd{margin:0;color:var(--ink2)}
+footer{padding-bottom:20px;color:var(--ink2);font-size:14px}
+#warn{background:#8a1c14;color:#fff;border-radius:8px;padding:10px 14px;margin-top:12px}
+[hidden]{display:none!important}
+@media (max-width:560px){.ans{grid-template-columns:1fr 1fr}#post{font-size:17px;padding:18px;min-height:180px}dl{grid-template-columns:1fr;gap:2px}dd{margin-bottom:8px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <div class="top">
+    <span class="count" id="count" aria-live="polite"></span>
+    <span><button id="load">Wczytaj plik</button> <button id="save">Pobierz etykiety</button></span>
+    <input type="file" id="file" accept=".csv" hidden>
+  </div>
+  <div class="bar"><i id="bar"></i></div>
+  <div id="warn" role="alert" hidden></div>
+</header>
+<main>
+  <section id="work">
+    <h1>Czego autor spodziewa się po cenie?</h1>
+    <div class="meta"><span id="nr"></span><span id="state"></span></div>
+    <div id="post"></div>
+    <div class="ans" id="ans">
+      <button data-v="1">Spadek<small>klawisz 1</small></button>
+      <button data-v="2">Neutralnie<small>klawisz 2</small></button>
+      <button data-v="3">Wzrost<small>klawisz 3</small></button>
+      <button data-v="0">Nie da się ocenić<small>klawisz 0</small></button>
+    </div>
+    <div class="nav">
+      <button id="prev">← Poprzedni</button><button id="next">Następny →</button><button id="todo">Pierwszy bez oceny</button>
+    </div>
+    <textarea id="note" rows="1" placeholder="Uwagi (niekonieczne)" aria-label="Uwagi do postu"></textarea>
+  </section>
+  <section id="done" hidden>
+    <h1>Wszystkie posty ocenione</h1>
+    <p>Pobierz plik z etykietami i przenieś go do folderu <b>data/labels</b> w projekcie. Potem napisz „etykiety gotowe”.</p>
+    <div class="nav"><button id="save2">Pobierz etykiety</button><button id="back">Wróć do postów</button></div>
+  </section>
+  <details id="help">
+    <summary>Zasady i przykłady</summary>
+    <dl>
+      <dt>Spadek</dt><dd>Autor spodziewa się spadku albo się go boi: ostrzega, sprzedaje, pisze o bańce. „Sprzedałem wszystko, to dopiero początek zjazdu.”</dd>
+      <dt>Neutralnie</dt><dd>Informacja, pytanie, żart, reklama, spór o technologię albo post nie na temat. Także równe szanse w obie strony. „Jaki portfel sprzętowy polecacie?”</dd>
+      <dt>Wzrost</dt><dd>Autor spodziewa się wzrostu: kupuje, zachęca do kupna, cieszy się z rosnącej ceny. „Dokupiłem na dołku, 200 tys. w tym roku.”</dd>
+      <dt>Nie da się ocenić</dt><dd>Post niezrozumiały, urwany albo w języku, którego nie znasz.</dd>
+      <dt>Liczy się tekst</dt><dd>Oceniaj to, co autor napisał, a nie to, co sam myślisz o rynku ani co stało się potem z ceną.</dd>
+      <dt>Nagłówki newsów</dt><dd>Neutralnie, chyba że nagłówek sam zapowiada kierunek („analityk: bitcoin spadnie do 50 tys.” to spadek).</dd>
+      <dt>Dobre i złe wiadomości</dt><dd>Suchy fakt („fundusz kupił BTC”) to neutralnie. Gdy autor wyraźnie się cieszy („lecimy! 🚀”) albo martwi: wzrost albo spadek.</dd>
+      <dt>Ironia</dt><dd>Oceniaj to, co autor naprawdę myśli. Bez pewności: neutralnie.</dd>
+      <dt>Kilka monet</dt><dd>Oceniaj nastawienie do tej, o której jest najwięcej; gdy sprzeczne: neutralnie.</dd>
+      <dt>Powtórki</dt><dd>Kilkadziesiąt postów pojawi się drugi raz. Oceń je od nowa.</dd>
+      <dt>Bez podpowiedzi</dt><dd>Nie sprawdzaj daty ani źródła postu i nie pytaj o niego żadnego modelu.</dd>
+    </dl>
+  </details>
+</main>
+<footer>Oceny zapisują się same w tej przeglądarce. Na innym komputerze lub telefonie użyj „Pobierz etykiety”, a potem „Wczytaj plik”. Klawisze: 1, 2, 3, 0 ocena · ← → przewijanie.</footer>
+<script id="data" type="application/json">__DATA__</script>
+<script>
+const D=JSON.parse(document.getElementById("data").textContent),N=D.posts.length,KEY="etykiety-"+D.id,$=i=>document.getElementById(i);
+const NAMES={1:"spadek",2:"neutralnie",3:"wzrost",0:"nie da się ocenić"};
+let S={l:{...D.labels},n:{},i:null},dirty=false,lock=false;
+try{const t=JSON.parse(localStorage.getItem(KEY)||"null");if(t&&t.l)S={l:{...D.labels,...t.l},n:t.n||{},i:t.i}}catch(e){}
+const nrs=D.posts.map((_,i)=>i+1),has=k=>S.l[k]!==undefined,firstFree=()=>nrs.find(k=>!has(k));
+let cur=Number.isInteger(S.i)&&S.i>=1&&S.i<=N?S.i:(firstFree()||1),showDone=false;
+function warn(t){$("warn").textContent=t;$("warn").hidden=!t}
+function keep(){S.i=cur;try{localStorage.setItem(KEY,JSON.stringify(S));dirty=false}catch(e){dirty=true;warn("Przeglądarka nie zapisuje ocen automatycznie. Pobierz etykiety przed zamknięciem tej karty.")}}
+function draw(){
+  const done=nrs.filter(has).length;
+  $("count").textContent=`Ocenione: ${done} z ${N}`;$("bar").style.width=100*done/N+"%";
+  $("work").hidden=showDone;$("done").hidden=!showDone;
+  $("nr").textContent="Post "+cur;$("state").textContent=has(cur)?"Twoja ocena: "+NAMES[S.l[cur]]:"";
+  $("post").textContent=D.posts[cur-1];$("note").value=S.n[cur]||"";
+  document.querySelectorAll("#ans button").forEach(b=>b.setAttribute("aria-pressed",String(has(cur)&&S.l[cur]===+b.dataset.v)));
+  $("prev").disabled=cur===1;$("next").disabled=cur===N;$("todo").disabled=!firstFree();
+}
+function go(k){if(k<1||k>N)return;cur=k;showDone=false;keep();draw();window.scrollTo(0,0)}
+function rate(v){
+  if(lock||showDone)return;
+  S.l[cur]=v;keep();draw();lock=true;                       // chwila na zobaczenie wyboru; chroni też przed podwójnym klawiszem
+  setTimeout(()=>{lock=false;if(!firstFree()){showDone=true;draw()}else go(cur<N?cur+1:firstFree())},160);
+}
+function csv(){const q=t=>'"'+t.replace(/"/g,'""').replace(/\s*\n\s*/g," ")+'"';
+  return "nr,label,uwagi\n"+nrs.filter(k=>has(k)||S.n[k]).map(k=>`${k},${has(k)?S.l[k]:""},${S.n[k]?q(S.n[k]):""}`).join("\n")+"\n"}
+function download(){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["\ufeff"+csv()],{type:"text/csv;charset=utf-8"}));
+  a.download=D.file;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
+function read(t){
+  const L=t.replace(/^\ufeff/,"").split(/\r?\n/).filter(x=>x.trim());
+  if(!/^nr[,;]label/.test(L[0]||""))return -1;
+  let c=0;for(const x of L.slice(1)){const m=x.match(/^(\d+)[,;]([0-3]?)(?:[,;](.*))?$/);if(!m||+m[1]<1||+m[1]>N)continue;
+    if(m[2]!==""){S.l[+m[1]]=+m[2];c++}
+    if(m[3]){const u=m[3].replace(/^"|"$/g,"").replace(/""/g,'"');if(u)S.n[+m[1]]=u}}
+  return c}
+$("ans").onclick=e=>{const b=e.target.closest("button");if(b){b.blur();rate(+b.dataset.v)}};
+$("prev").onclick=()=>go(cur-1);$("next").onclick=()=>go(cur+1);$("todo").onclick=()=>go(firstFree()||cur);
+$("back").onclick=()=>go(1);$("save").onclick=$("save2").onclick=download;$("load").onclick=()=>$("file").click();
+$("file").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;const c=read(await f.text());
+  if(c<0){warn("To nie jest plik pobrany z tej aplikacji.");return}
+  warn("");cur=firstFree()||1;keep();showDone=!firstFree();draw();$("state").textContent=`Wczytano oceny: ${c}`};
+$("note").oninput=e=>{const v=e.target.value.trim();if(v)S.n[cur]=v;else delete S.n[cur];keep()};
+document.addEventListener("keydown",e=>{
+  if(e.ctrlKey||e.metaKey||e.altKey||e.repeat)return;
+  if(e.target.id==="note"){if(e.key==="Escape")e.target.blur();return}
+  if(/^[0-3]$/.test(e.key)){e.preventDefault();rate(+e.key)}
+  else if(e.key==="ArrowLeft"&&!lock)go(cur-1);else if(e.key==="ArrowRight"&&!lock)go(cur+1)});
+window.addEventListener("beforeunload",e=>{if(dirty)e.preventDefault()});
+$("help").open=!nrs.some(has);
+draw();
+</script>
+</body>
+</html>
