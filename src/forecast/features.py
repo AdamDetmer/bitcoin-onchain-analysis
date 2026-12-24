@@ -14,6 +14,7 @@ Grupy zmiennych (do porównań "co dokłada każda grupa"):
                składowe (z-score'y)
     uwaga    - uwaga i ton mediów/sieci: Wikipedia, Google Trends, Guardian, GDELT, sentyment
                postów i newsów, niepewność (EPU, GPR), publikacja danych makro następnego dnia
+    makro    - spread kredytowy Baa (stres na rynku obligacji korporacyjnych; wynik H7, notebook 08)
 
 Zmienne z trendem (uwaga, wolumen) są standaryzowane z-score'em względem poprzednich 365 dni
 (rolling_z z src.divergence.index) - bez zaglądania w przyszłość.
@@ -105,6 +106,11 @@ def build(panel: pd.DataFrame | None = None) -> tuple[pd.DataFrame, dict[str, li
     X["macro_release_next"] = p["release_any"].shift(-1).fillna(0)    # kalendarz znany z góry
     uwaga = list(att) + ["snt_social", "snt_news", "macro_release_next"]
 
+    # --- makro: spread kredytowy Baa (Moody's Baa - 10Y), średnia z 7 dni, z-score względem poprzednich
+    # 365 dni; jedyna zmienna makro, która w H7 (notebook 08) konsekwentnie poprawiała prognozę zmienności
+    X["mk_baa"] = rolling_z(p["baa_spread"].ffill(limit=7).rolling(7, min_periods=3).mean())
+    makro = ["mk_baa"]
+
     # --- cele
     T = pd.DataFrame(index=p.index)
     for h in HORIZONS:
@@ -114,6 +120,6 @@ def build(panel: pd.DataFrame | None = None) -> tuple[pd.DataFrame, dict[str, li
     T.loc[r[::-1].rolling(7, min_periods=7).sum()[::-1].shift(-1).isna(), "dir7"] = np.nan
     T["ret_next"] = r.shift(-1)
 
-    groups = {"har": har, "rynek": rynek, "warstwy": warstwy, "uwaga": uwaga}
+    groups = {"har": har, "rynek": rynek, "warstwy": warstwy, "uwaga": uwaga, "makro": makro}
     X = X.replace([np.inf, -np.inf], np.nan).loc[START:]
     return X, groups, T.loc[START:]

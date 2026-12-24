@@ -27,9 +27,9 @@ CELLS = [
 
 **Cel:** średnia wariancja dzienna w kolejnych 1, 7 i 30 dniach, mierzona zmiennością zrealizowaną z 5-minutowych zwrotów (Binance). Główna miara błędu: **QLIKE** (Patton, 2011) — odporna na szum w zmienności zrealizowanej, karze zaniżanie ryzyka mocniej niż zawyżanie.
 
-**Modele:** naiwny (bieżąca zmienność) · **HAR** (Corsi, 2009 — standard w prognozie zmienności; u nas z dniem tygodnia prognozowanego dnia, bo zmienność BTC ma silny efekt weekendowy) · HAR z grupami zmiennych (OLS) · Elastic Net i XGBoost na wszystkich zmiennych · XGBoost bez naszych warstw · **LSTM** (sieć rekurencyjna, okno 30 dni, średnia z 5 sieci) · **Chronos-2** (model typu foundation, bez uczenia na naszych danych; sama historia zmienności albo z kowariantami rynku i warstw) · GARCH-t · MS(2)-GARCH-t · MS(2)-GARCH-t z rozrzutem w przejściach (notebook 03).
+**Modele:** naiwny (bieżąca zmienność) · **HAR** (Corsi, 2009 — standard w prognozie zmienności; u nas z dniem tygodnia prognozowanego dnia, bo zmienność BTC ma silny efekt weekendowy) · HAR z grupami zmiennych (OLS) · Elastic Net i XGBoost na wszystkich zmiennych · XGBoost bez naszych warstw · **LSTM** (sieć rekurencyjna, okno 30 dni, średnia z 5 sieci) · **Chronos-2** (model typu foundation, bez uczenia na naszych danych; sama historia zmienności albo z kowariantami rynku i warstw) · **Chronos-2 dostrojony** na historii BTC (sekcja 3a) · GARCH-t · MS(2)-GARCH-t · MS(2)-GARCH-t z rozrzutem w przejściach (notebook 03).
 
-Kod LSTM i Chronos-2: `src/forecast/deep.py`.
+Kod LSTM i Chronos-2: `src/forecast/deep.py`, dostrojenie Chronos-2: `src/forecast/finetune.py`.
 
 Kod: `src/forecast/` (zmienne: `features.py`, modele: `models.py`, przebieg: `run.py`)."""),
     CODE("""import json, os
@@ -67,16 +67,18 @@ if os.path.exists(f"{OUT}/preds_deep.parquet"):          # LSTM i Chronos-2 (src
 P["v"] = np.exp(P["y"])
 P["qlike"] = qlike(P["v"], P["pred_var"])
 P["se_log"] = (P["y"] - P["pred_log"]) ** 2
-ORDER = ["Naiwny", "HAR", "HAR + rynek", "HAR + warstwy", "HAR + rynek + warstwy", "HAR + rynek + uwaga",
+ORDER = ["Naiwny", "HAR", "HAR + rynek", "HAR + warstwy", "HAR + rynek + warstwy", "HAR + rynek + warstwy + Baa", "HAR + rynek + uwaga",
          "Elastic Net: wszystko", "XGBoost: HAR + rynek", "XGBoost: wszystko",
          "LSTM: HAR + rynek", "LSTM: wszystko", "Chronos-2: sama zmienność", "Chronos-2: + rynek i warstwy",
+         "Chronos-2 dostrojony: sama zmienność", "Chronos-2 dostrojony: + rynek i warstwy",
          "GARCH-t", "MS(2)-GARCH-t", "MS(2)-GARCH-t + rozrzut (TVTP)"]
 SCHEMES = {"A": "A: uczony raz", "B": "B: uczony co miesiąc"}
 print(f"Nauka do {meta['train_end']}, test {meta['test_start']} – {meta['test_end']}; policzono {meta['policzono']}")"""),
     MD("""## 1. Zmienne i okres testowy"""),
     CODE("""X, groups, T = build()
 names = {"har": "HAR (zmienność z dnia, tygodnia, miesiąca)", "rynek": "Rynek (zmienność implikowana, VIX, zwroty, skoki, S&P 500, dolar)",
-         "warstwy": "Warstwy: tłum, wieloryby, instytucje, rozbieżność i ich składowe", "uwaga": "Uwaga i ton (Wikipedia, Google, media, sentyment), niepewność"}
+         "warstwy": "Warstwy: tłum, wieloryby, instytucje, rozbieżność i ich składowe", "uwaga": "Uwaga i ton (Wikipedia, Google, media, sentyment), niepewność",
+         "makro": "Makro: spread kredytowy Baa (wynik H7, notebook 08)"}
 display(pd.DataFrame({"grupa": [names[g] for g in groups], "liczba zmiennych": [len(v) for v in groups.values()]}).style.hide(axis="index"))
 fig, ax = plt.subplots(figsize=(11, 3))
 s = np.sqrt(365 * np.exp(T["y30"])); ax.plot(s.index, s, color=INK, lw=0.9)
@@ -130,10 +132,14 @@ Porównania parami: ten sam model z daną grupą zmiennych i bez niej.
 - **Diebold-Mariano** na QLIKE (p dwustronne),
 - **Clark-West** (2007) na błędzie kwadratowym log wariancji (p jednostronne, H1: grupa poprawia prognozę). To właściwy test dla modeli zagnieżdżonych: pod hipotezą zerową dodatkowe parametry dużego modelu dokładają szum z estymacji, przez co Diebold-Mariano jest zbyt ostrożny."""),
     CODE("""PAIRS = [("HAR + rynek + warstwy", "HAR + rynek", "warstwy ponad rynkiem (OLS)"),
+         ("HAR + rynek + warstwy + Baa", "HAR + rynek + warstwy", "spread Baa ponad warstwami (OLS)"),
          ("HAR + warstwy", "HAR", "warstwy ponad HAR (OLS)"),
          ("HAR + rynek + uwaga", "HAR + rynek", "uwaga ponad rynkiem (OLS)"),
          ("XGBoost: wszystko", "XGBoost: HAR + rynek", "warstwy + uwaga w XGBoost"),
-         ("MS(2)-GARCH-t + rozrzut (TVTP)", "MS(2)-GARCH-t", "rozrzut w przejściach MS-GARCH")]
+         ("MS(2)-GARCH-t + rozrzut (TVTP)", "MS(2)-GARCH-t", "rozrzut w przejściach MS-GARCH"),
+         ("Chronos-2 dostrojony: sama zmienność", "Chronos-2: sama zmienność", "dostrojenie Chronos-2 (sama zmienność)"),
+         ("Chronos-2 dostrojony: + rynek i warstwy", "Chronos-2: + rynek i warstwy", "dostrojenie Chronos-2 (z rynkiem i warstwami)"),
+         ("Chronos-2 dostrojony: + rynek i warstwy", "HAR + rynek + warstwy", "Chronos-2 dostrojony vs model liniowy")]
 rows = []
 for a, b, label in PAIRS:
     for s in SCHEMES:
@@ -149,6 +155,25 @@ for a, b, label in PAIRS:
                          "zmiana QLIKE (%)": 100 * (d[a].mean() / d[b].mean() - 1), "p DM": r["p"], "p Clark-West": c["p"]})
 pairs = pd.DataFrame(rows)
 pairs.pivot_table(index=["porównanie", "scenariusz"], columns="h", values=["zmiana QLIKE (%)", "p DM", "p Clark-West"]).round(3)"""),
+    MD("""## 3a. Dostrojenie modelu typu foundation (Chronos-2)
+
+Chronos-2 bez uczenia (zero-shot) przegrywał z modelem liniowym. Tu dostrajamy jego wagi na historii log wariancji BTC (strata kwantylowa, prognoza na 30 dni). Dzień tygodnia (sobota, niedziela) wchodzi jako kowariant znany z góry; w wariancie z rynkiem i warstwami model dostaje też ich przeszłe wartości.
+
+**Wybór ustawień bez zaglądania w test:** dostrojenie na danych do 12.2023 dla siatki {LoRA (Hu i in., 2021) — uczone tylko małe macierze dopisane do warstw uwagi, pełne dostrojenie wszystkich wag} × liczba kroków; ocena średnim QLIKE (1, 7, 30 dni) na prognozach z każdego dnia 2024 r. Wiersz „zero-shot” to ten sam model bez uczenia, z tymi samymi wejściami (także z dniem tygodnia) — różnica względem niego to czysty efekt dostrojenia. Najlepsze ustawienia trafiają do scenariuszy A (dostrojenie raz na danych do 12.2024) i B (ponownie co miesiąc).
+
+W porównaniach parami z sekcji 3 dla par Chronos-2 dostrojony vs zero-shot / model liniowy właściwy jest Diebold-Mariano (modele nie są zagnieżdżone)."""),
+    CODE("""sel_path = f"{OUT}/finetune_selection.csv"
+if os.path.exists(sel_path):
+    sel = pd.read_csv(sel_path)
+    sel["ustawienie"] = np.where(sel["kroki"] == 0, "zero-shot", sel["tryb"] + ", lr " + sel["lr"].map(lambda v: f"{v:g}") + ", " + sel["kroki"].astype(str) + " kroków")
+    zs = sel[sel["kroki"] == 0].set_index("wariant")["qlike_sr"]
+    sel["vs zero-shot (%)"] = 100 * (sel["qlike_sr"] / sel["wariant"].map(zs) - 1)
+    t = sel.set_index(["wariant", "ustawienie"])[["qlike_1", "qlike_7", "qlike_30", "qlike_sr", "vs zero-shot (%)", "sekundy"]]
+    t.columns = ["QLIKE 1 d.", "QLIKE 7 d.", "QLIKE 30 d.", "QLIKE średni", "vs zero-shot (%)", "czas (s)"]
+    display(t.style.format(precision=4).format("{:+.1f}", subset=["vs zero-shot (%)"]).format("{:.0f}", subset=["czas (s)"]))
+    print("Wybrane ustawienia:", json.load(open(f"{OUT}/finetune_best.json", encoding="utf-8")))
+else:
+    print("Brak wyników dostrajania - uruchom: python -m src.forecast.finetune --select --final")"""),
     MD("""## 4. Wyniki w czasie
 
 Skumulowana różnica QLIKE względem HAR (scenariusz B): spadek = model zyskuje nad HAR. Pokazuje, *kiedy* modele zyskują — czy przewaga jest równomierna, czy pochodzi z kilku epizodów."""),
@@ -184,10 +209,11 @@ for h in (1, 7, 30):
     rows[f"{h} d."] = sh.groupby(sh.index.map(gof)).sum()
 G = pd.DataFrame(rows); G = 100 * G / G.sum()
 fig, axes = plt.subplots(1, 2, figsize=(12, 3.8), gridspec_kw={"width_ratios": [1, 1.4]})
-G.T.plot.barh(stacked=True, ax=axes[0], color=[INK2, BLUE, RED, YELLOW], width=0.6)
+G = G.reindex(["har", "rynek", "warstwy", "uwaga", "makro"]).dropna(how="all")
+G.T.plot.barh(stacked=True, ax=axes[0], color=[INK2, BLUE, RED, YELLOW, AQUA][:len(G)], width=0.6)
 axes[0].set_title("XGBoost: udział grup w |SHAP| (%)"); axes[0].legend(loc="lower right", fontsize=8, ncol=2); axes[0].invert_yaxis()
 sh = pd.read_parquet(f"{OUT}/shap_30.parquet").abs().mean().sort_values().tail(12)
-axes[1].barh(sh.index, sh, color=[{"har": INK2, "rynek": BLUE, "warstwy": RED, "uwaga": YELLOW}[gof[c]] for c in sh.index])
+axes[1].barh(sh.index, sh, color=[{"har": INK2, "rynek": BLUE, "warstwy": RED, "uwaga": YELLOW, "makro": AQUA}[gof[c]] for c in sh.index])
 axes[1].set_title("XGBoost, horyzont 30 d.: 12 najważniejszych zmiennych (średni |SHAP|)")
 fig.tight_layout(); plt.show()
 co = pd.concat({f"{h} d.": pd.read_parquet(f"{OUT}/coef_HAR_plus_rynek_plus_warstwy_{h}.parquet")["coef"] for h in (1, 7, 30)}, axis=1)

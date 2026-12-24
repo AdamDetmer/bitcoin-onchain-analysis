@@ -52,6 +52,7 @@ def specs(groups: dict, xgb_params: dict | None = None, h: int | None = None) ->
         "HAR + warstwy": lambda: OLS(har + core),
         "HAR + rynek + warstwy": lambda: OLS(har + rynek + core),
         "HAR + rynek + uwaga": lambda: OLS(har + rynek + uwaga),
+        "HAR + rynek + warstwy + Baa": lambda: OLS(har + rynek + core + groups["makro"]),
         "Elastic Net: wszystko": lambda: ENet(everything),
         "XGBoost: HAR + rynek": lambda: XGB(har + rynek, params=xp(f"XGBoost: HAR + rynek|{h}")),
         "XGBoost: wszystko": lambda: XGB(everything, params=xp(f"XGBoost: wszystko|{h}")),
