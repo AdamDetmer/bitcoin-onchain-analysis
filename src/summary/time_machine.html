@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Wehikuł czasu: nastroje i ryzyko Bitcoina</title>
+<style>
+:root{color-scheme:light;--bg:#f6f6f4;--card:#fff;--ink:#191919;--ink2:#5f5f5f;--line:#e4e4e0;--grid:#ededea;--whale:#257de0;--crowd:#f47230;--inst:#00b894;--bad:#dc3c3d;--good:#0a8f1e;--mute:#a9a9a4;--sel:#19191912}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#111;--card:#191919;--ink:#efefef;--ink2:#a3a3a3;--line:#333;--grid:#292929;--whale:#338ced;--crowd:#e76624;--inst:#00a888;--bad:#eb6263;--good:#0aac23;--mute:#6d6d6d;--sel:#ffffff14}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#111;--card:#191919;--ink:#efefef;--ink2:#a3a3a3;--line:#333;--grid:#292929;--whale:#338ced;--crowd:#e76624;--inst:#00a888;--bad:#eb6263;--good:#0aac23;--mute:#6d6d6d;--sel:#ffffff14}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,"Segoe UI",sans-serif}
+main{max-width:1120px;margin:0 auto;padding:28px 20px 48px}h1{font-size:27px;line-height:1.2;margin:0 0 4px}h2{font-size:16px;margin:0 0 10px}
+p{margin:0}.sub{color:var(--ink2);max-width:70ch}.tabs{display:flex;gap:4px;margin:20px 0 16px;border-bottom:1px solid var(--line)}
+button,select,input[type=date]{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:6px 12px;min-height:38px}button{cursor:pointer}button:hover{border-color:var(--ink2)}
+:focus-visible{outline:2px solid var(--whale);outline-offset:2px}.tabs button{border:0;background:none;border-radius:0;padding:8px 14px;color:var(--ink2);border-bottom:2px solid transparent;margin-bottom:-1px}.tabs button[aria-selected=true]{color:var(--ink);font-weight:600;border-color:var(--ink)}
+.primary{background:var(--ink);color:var(--card);border-color:var(--ink)}.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin-bottom:14px;min-width:0}.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media(max-width:800px){.two{grid-template-columns:1fr;gap:0}}
+svg{display:block;width:100%;height:auto;overflow:visible;touch-action:pan-y}svg text{fill:var(--ink2);font-size:12px;font-variant-numeric:tabular-nums}svg .v{fill:var(--ink);font-weight:600}
+.big{font-size:22px;font-weight:650;line-height:1.25}.note{color:var(--ink2);font-size:13.5px;margin-top:8px}.key{display:flex;flex-wrap:wrap;gap:4px 16px;color:var(--ink2);font-size:13px;margin:0 0 6px}.key i{display:inline-block;width:14px;height:3px;border-radius:2px;margin-right:6px;vertical-align:middle}
+.ev{border-left:3px solid var(--ink);padding-left:10px;margin-top:10px}#tip{position:fixed;pointer-events:none;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:7px 10px;font-size:13px;box-shadow:0 4px 14px #0003;display:none;max-width:270px;z-index:5}
+table{border-collapse:collapse;width:100%;font-size:13px;font-variant-numeric:tabular-nums}th,td{text-align:right;padding:4px 8px;border-bottom:1px solid var(--line)}th:first-child,td:first-child{text-align:left}.scroll{overflow-x:auto;max-height:340px}
+input[type=range]{width:100%;accent-color:var(--ink);height:34px}summary{cursor:pointer;color:var(--ink2)}@media(max-width:800px){.sc{overflow-x:auto}.sc svg{width:820px}}[hidden]{display:none!important}
+</style></head><body><main>
+<h1>Wehikuł czasu: nastroje i ryzyko Bitcoina</h1>
+<p class="sub">Wybierz dzień z lat 2021–2026 i sprawdź, co myślały trzy grupy uczestników rynku, przed jaką stratą ostrzegał model i co się naprawdę stało.</p>
+<div class="tabs" role="tablist"><button role="tab" id="tA" aria-selected="true">Zobacz dzień</button><button role="tab" id="tB" aria-selected="false">Zagraj z modelem</button></div>
+
+<section id="A">
+<div class="row"><button id="prev" aria-label="Poprzedni dzień">◀</button><input type="date" id="date" aria-label="Data"><button id="next" aria-label="Następny dzień">▶</button><button id="play">Odtwarzaj</button><select id="jump" aria-label="Przejdź do ważnego dnia"></select></div>
+<div class="card"><h2>Cena BTC, skala logarytmiczna</h2><div class="sc"><svg id="over" viewBox="0 0 1080 150" role="img" aria-label="Cena BTC 2021–2026"></svg></div><p class="note">Kliknij wykres, żeby przejść do dnia. Strzałki na klawiaturze przesuwają o jeden dzień.</p></div>
+<div class="two">
+<div class="card"><h2>Nastroje grup dzień wcześniej</h2><svg id="mood" viewBox="0 0 520 190" role="img" aria-label="Nastroje trzech grup"></svg><p id="moodtxt"></p></div>
+<div class="card"><h2>Ostrzeżenie modelu i wynik</h2><svg id="fc" viewBox="0 0 520 120" role="img" aria-label="Prognoza straty i rzeczywisty zwrot"></svg><p class="big" id="res"></p><p class="note" id="restxt"></p><div id="ev"></div></div>
+</div>
+<div class="card"><h2>Zwroty dzienne i granica straty</h2><div class="key" id="k1"></div><div class="sc"><svg id="ret" viewBox="0 0 1080 260" role="img" aria-label="Zwroty dzienne i VaR"></svg></div></div>
+<div class="card"><h2>Nastroje w tym samym okresie</h2><div class="key" id="k2"></div><div class="sc"><svg id="idx" viewBox="0 0 1080 200" role="img" aria-label="Indeksy nastrojów"></svg></div></div>
+<div class="card"><details><summary>Tabela z danymi tego okresu</summary><div class="scroll"><table id="tab"></table></div></details></div>
+</section>
+
+<section id="B" hidden>
+<div class="card" id="intro"><h2>10 losowych dni, Ty przeciw modelowi</h2><p class="sub">Zobaczysz 60 ostatnich dni i nastroje grup, ale bez daty. Ustaw granicę straty, której Bitcoin powinien nie przebić w 19 dniach na 20. Zbyt odważna granica kosztuje dużo, gdy przyjdzie krach. Zbyt ostrożna kosztuje po trochu codziennie. Tak samo ocenia się prawdziwe modele ryzyka.</p><div class="row" style="margin:14px 0 0"><button class="primary" id="start">Zacznij grę</button></div></div>
+<div id="game" hidden><div class="card"><h2 id="round"></h2><div class="sc"><svg id="gret" viewBox="0 0 1080 260" role="img" aria-label="Ostatnie 60 dni"></svg></div></div>
+<div class="two"><div class="card"><h2>Nastroje grup dziś</h2><svg id="gmood" viewBox="0 0 520 190" role="img" aria-label="Nastroje trzech grup"></svg></div>
+<div class="card"><h2>Twoja granica straty na jutro</h2><p class="big" id="gval"></p><input type="range" id="gs" min="1" max="20" step="0.1" value="5" aria-label="Granica straty w procentach"><div id="gres"></div><div class="row" style="margin:10px 0 0"><button class="primary" id="ok">Sprawdź</button></div></div></div></div>
+<div class="card" id="score" hidden></div></section>
+<p class="note">Model z nastrojami to główny model pracy (H8), model bez nastrojów to HAR + rynek. Obie prognozy powstały poza próbą: na dany dzień użyto tylko wcześniejszych danych. Granica straty to VaR 2,5%, w grze VaR 5%. Narzędzie pokazowe, a nie porada inwestycyjna. Dane do __END__.</p>
+</main><div id="tip"></div>
+<script>
+const D=__DATA__,E=__EVENTS__,J=__JUMPS__;
+const N=D.d.length,$=i=>document.getElementById(i),NS="http://www.w3.org/2000/svg";
+const G=[["tlum","Tłum","--crowd"],["wieloryby","Wieloryby","--whale"],["instytucje","Instytucje","--inst"]];
+const f=(x,k=1)=>(x<0?"−":"")+Math.abs(x).toFixed(k).replace(".",","),fs=(x,k=1)=>(x>0?"+":"")+f(x,k),pct=x=>fs(x)+"%";
+const day=s=>s.split("-").reverse().join("."),usd=x=>Math.round(x).toString().replace(/\B(?=(\d{3})+$)/g," ")+" USD";
+let cur=0,timer=null;
+function el(p,t,a,txt){const e=document.createElementNS(NS,t);for(const k in a)k==="style"?e.style.cssText=a[k]:e.setAttribute(k,a[k]);if(txt!=null)e.textContent=txt;p.appendChild(e);return e}
+const path=(xs,ys)=>xs.map((x,i)=>ys[i]==null?null:(i&&ys[i-1]!=null?"L":"M")+x.toFixed(1)+" "+ys[i].toFixed(1)).filter(Boolean).join("");
+function tip(ev,html){const t=$("tip");if(!html){t.style.display="none";return}t.innerHTML=html;t.style.display="block";const r=t.getBoundingClientRect();t.style.left=Math.min(ev.clientX+14,innerWidth-r.width-8)+"px";t.style.top=Math.max(8,Math.min(ev.clientY+14,innerHeight-r.height-8))+"px"}
+const word=z=>z>1?"wyraźny optymizm":z>.35?"lekki optymizm":z<-1?"wyraźny strach":z<-.35?"lekki strach":"neutralnie";
+function mood(id,i){const s=$(id);s.innerHTML="";const L=95,R=500,c=(L+R)/2,x=v=>c+Math.max(-2.5,Math.min(2.5,v))/2.5*(R-L)/2;
+ el(s,"text",{x:L,y:12},"strach");el(s,"text",{x:R,y:12,"text-anchor":"end"},"optymizm");
+ G.forEach(([k,n,col],j)=>{const y=38+j*48,v=D[k][i];el(s,"rect",{x:L,y:y-9,width:R-L,height:18,rx:4,style:"fill:var(--grid)"});el(s,"text",{x:0,y:y+4,class:"v"},n);
+  if(v==null){el(s,"text",{x:c+8,y:y+4},"brak danych");return}const a=x(v);el(s,"rect",{x:Math.min(a,c),y:y-9,width:Math.max(2,Math.abs(a-c)),height:18,rx:4,style:`fill:var(${col})`});el(s,"text",{x:L,y:y+24},`${fs(v)} · ${word(v)}`)});
+ el(s,"line",{x1:c,x2:c,y1:22,y2:150,style:"stroke:var(--ink2);stroke-width:1"});}
+function over(){const s=$("over");s.innerHTML="";const lp=D.p.map(Math.log),a=Math.min(...lp),b=Math.max(...lp),X=i=>50+i/(N-1)*1020,Y=v=>125-(v-a)/(b-a)*112;
+ [20000,40000,80000,120000].forEach(v=>{const y=Y(Math.log(v));if(y>5&&y<126){el(s,"line",{x1:50,x2:1070,y1:y,y2:y,style:"stroke:var(--grid)"});el(s,"text",{x:44,y:y+4,"text-anchor":"end"},v/1000+" tys.")}});
+ D.d.forEach((d,i)=>{if(d.endsWith("-01-01")||(!i))el(s,"text",{x:X(i),y:146},d.slice(0,4))});
+ el(s,"rect",{id:"win",y:8,height:118,style:"fill:var(--sel)"});el(s,"path",{d:path(lp.map((_,i)=>X(i)),lp.map(Y)),style:"fill:none;stroke:var(--ink);stroke-width:1.5"});
+ const e=D.d.indexOf("2024-01-11");el(s,"line",{x1:X(e),x2:X(e),y1:8,y2:126,style:"stroke:var(--ink2);stroke-dasharray:3 3"});el(s,"text",{x:X(e)-5,y:18,"text-anchor":"end"},"start ETF-ów");
+ el(s,"circle",{id:"dot",r:5,style:"fill:var(--ink);stroke:var(--card);stroke-width:2"});s._X=X;s._Y=i=>Y(lp[i]);
+ const at=ev=>{const r=s.getBoundingClientRect();return Math.max(0,Math.min(N-1,Math.round(((ev.clientX-r.left)/r.width*1080-50)/1020*(N-1))))};s.style.cursor="pointer";s.onclick=ev=>go(at(ev));s.onmousemove=ev=>{const i=at(ev);tip(ev,`<b>${day(D.d[i])}</b><br>${usd(D.p[i])}`)};s.onmouseleave=()=>tip()}
+function chart(id,a,b,o){const s=$(id),H=o.h,L=46,R=1070,T=10,B=H-24;s.innerHTML="";const n=b-a+1,X=i=>L+(i-a+.5)/n*(R-L),Y=v=>B-(v-o.lo)/(o.hi-o.lo)*(B-T);
+ for(let v=Math.ceil(o.lo/o.st)*o.st;v<=o.hi;v+=o.st){el(s,"line",{x1:L,x2:R,y1:Y(v),y2:Y(v),style:v===0?"stroke:var(--mute)":"stroke:var(--grid)"});el(s,"text",{x:L-6,y:Y(v)+4,"text-anchor":"end"},f(v,0)+(o.u||""))}
+ if(!o.anon)for(let i=a;i<=b;i++)if(D.d[i].endsWith("-01"))el(s,"text",{x:X(i),y:H-4,"text-anchor":"middle"},D.d[i].slice(5,7)+"."+D.d[i].slice(0,4));
+ if(o.cur!=null){el(s,"rect",{x:X(o.cur)-(R-L)/n/2-1,y:T,width:(R-L)/n+2,height:B-T,style:"fill:var(--sel)"})}
+ return{s,X,Y,w:Math.max(1.5,(R-L)/n-2),T,B,hover(html){s.onmousemove=ev=>{const r=s.getBoundingClientRect(),i=Math.round(((ev.clientX-r.left)/r.width*1080-L)/(R-L)*n-.5)+a;if(i<a||i>b)return tip();tip(ev,html(i))};s.onmouseleave=()=>tip()}}}
+function bars(c,a,b,fut){for(let i=a;i<=b;i++){const r=D.r[i],y=c.Y(Math.max(r,0)),h=Math.abs(c.Y(r)-c.Y(0)),hit=r<=D.v[i]&&!fut;el(c.s,"rect",{x:c.X(i)-c.w/2,y,width:c.w,height:Math.max(1,h),rx:Math.min(2,c.w/3),style:`fill:var(${hit?"--bad":"--mute"});opacity:${!fut&&i>cur?.45:1}`});if(hit)el(c.s,"text",{x:c.X(i),y:y+h+13,"text-anchor":"middle",class:"v"},"✕")}}
+const legend=(id,a)=>$(id).innerHTML=a.map(([c,t,d])=>`<span><i style="background:${d?`repeating-linear-gradient(90deg,var(${c}) 0 4px,transparent 4px 7px)`:`var(${c})`}"></i>${t}</span>`).join("");
+function span(a,b){let m=8;for(let i=a;i<=b;i++)m=Math.max(m,Math.abs(D.r[i]),-D.v[i],-D.h[i]);return Math.ceil(m/2)*2+1}
+function draw(){const i=cur,a=Math.max(0,Math.min(i-90,N-121)),b=Math.min(N-1,a+120);$("date").value=D.d[i];
+ const o=$("over");$("win").setAttribute("x",o._X(a));$("win").setAttribute("width",o._X(b)-o._X(a));$("dot").setAttribute("cx",o._X(i));$("dot").setAttribute("cy",o._Y(i));
+ mood("mood",i);const z=G.map(g=>[g[1],D[g[0]][i]]).filter(g=>g[1]!=null).sort((p,q)=>q[1]-p[1]);
+ $("moodtxt").textContent=z.length<2?"":(D.x[i]>D.x80?"Duża niezgoda. ":D.x[i]<D.x20?"Grupy były zgodne. ":"Niezgoda przeciętna. ")+`Najbardziej optymistyczna grupa: ${z[0][0].toLowerCase()}, najmniej: ${z.at(-1)[0].toLowerCase()}.`;
+ const s=$("fc"),m=Math.max(12,Math.abs(D.r[i])+2,-D.e[i]+2),X=v=>260+v/m*240,r=D.r[i],hit=r<=D.v[i];s.innerHTML="";
+ el(s,"rect",{x:20,y:48,width:X(D.v[i])-20,height:16,style:"fill:var(--bad);opacity:.25"});el(s,"line",{x1:20,x2:500,y1:64,y2:64,style:"stroke:var(--ink2)"});
+ [-10,-5,0,5,10].forEach(v=>{el(s,"line",{x1:X(v),x2:X(v),y1:64,y2:69,style:"stroke:var(--ink2)"});el(s,"text",{x:X(v),y:84,"text-anchor":"middle"},v?fs(v,0)+"%":"0")});
+ el(s,"line",{x1:X(D.v[i]),x2:X(D.v[i]),y1:40,y2:64,style:"stroke:var(--bad);stroke-width:2"});el(s,"text",{x:X(D.v[i]),y:32,"text-anchor":"middle"},`granica ${pct(D.v[i])}`);
+ el(s,"circle",{cx:X(r),cy:56,r:7,style:`fill:var(${hit?"--bad":"--ink"});stroke:var(--card);stroke-width:2`});el(s,"text",{x:Math.max(40,Math.min(480,X(r))),y:108,"text-anchor":"middle",class:"v"},`zwrot ${pct(r)}`);
+ $("res").textContent=hit?`✕ Granica przebita: ${pct(r)}`:`✓ Granica wytrzymała: ${pct(r)}`;$("res").style.color=`var(${hit?"--bad":"--good"})`;
+ const w=100*(D.v[i]/D.h[i]-1);$("restxt").textContent=`${day(D.d[i])}, cena ${usd(D.p[i])}. Model ostrzegał: z szansą 2,5% strata przekroczy ${f(-D.v[i])}%, a jeśli tak się stanie, wyniesie średnio ${f(-D.e[i])}%. Nastroje ${Math.abs(w)<2?"prawie nie zmieniły ostrzeżenia":w>0?`zaostrzyły ostrzeżenie o ${f(w,0)}%`:`złagodziły ostrzeżenie o ${f(-w,0)}%`} względem modelu bez nastrojów.`;
+ const near=E.filter(e=>Math.abs(new Date(e[0])-new Date(D.d[i]))<=3*864e5);$("ev").innerHTML=near.map(e=>`<p class="ev"><b>${day(e[0])}</b> ${e[1]}</p>`).join("");
+ const q=span(a,b),c=chart("ret",a,b,{h:260,lo:-q,hi:q,st:q>14?10:5,u:"%",cur:i});bars(c,a,b);const ix=[...Array(b-a+1)].map((_,k)=>a+k);
+ el(c.s,"path",{d:path(ix.map(c.X),ix.map(k=>c.Y(D.h[k]))),style:"fill:none;stroke:var(--ink2);stroke-width:1.5;stroke-dasharray:4 3"});el(c.s,"path",{d:path(ix.map(c.X),ix.map(k=>c.Y(D.v[k]))),style:"fill:none;stroke:var(--ink);stroke-width:2"});
+ E.forEach(e=>{const k=D.d.indexOf(e[0]);if(k>=a&&k<=b)el(c.s,"path",{d:`M${c.X(k)-5} ${c.T-6}h10l-5 8z`,style:"fill:var(--ink)"})});
+ const evs=k=>E.filter(e=>e[0]===D.d[k]).map(e=>`<br>${e[1]}`).join("");c.hover(k=>`<b>${day(D.d[k])}</b><br>zwrot ${pct(D.r[k])}<br>granica z nastrojami ${pct(D.v[k])}<br>bez nastrojów ${pct(D.h[k])}${evs(k)}`);c.s.onclick=null;
+ const c2=chart("idx",a,b,{h:200,lo:-2.7,hi:2.7,st:1,cur:i});G.forEach(([k,n,col])=>el(c2.s,"path",{d:path(ix.map(c2.X),ix.map(j=>D[k][j]==null?null:c2.Y(Math.max(-2.7,Math.min(2.7,D[k][j]))))),style:`fill:none;stroke:var(${col});stroke-width:2`}));c2.hover(k=>`<b>${day(D.d[k])}</b>`+G.map(g=>`<br>${g[1]}: ${D[g[0]][k]==null?"brak":fs(D[g[0]][k])}`).join(""));
+ $("tab").innerHTML="<tr><th>Dzień<th>Zwrot<th>Granica (z nastrojami)<th>Granica (bez)<th>Tłum<th>Wieloryby<th>Instytucje</tr>"+ix.map(k=>`<tr><td>${day(D.d[k])}<td>${pct(D.r[k])}<td>${pct(D.v[k])}<td>${pct(D.h[k])}`+G.map(g=>`<td>${D[g[0]][k]==null?"":fs(D[g[0]][k])}`).join("")+"</tr>").join("")}
+const see=(id,x)=>{const w=$(id).parentNode;if(w.scrollWidth>w.clientWidth)w.scrollLeft=x/1080*w.scrollWidth-w.clientWidth*.65};
+function go(i){cur=Math.max(0,Math.min(N-1,i));draw();const x=+$("ret").querySelector("rect").getAttribute("x");see("ret",x);see("idx",x);see("over",$("over")._X(cur))}
+function stop(){clearInterval(timer);timer=null;$("play").textContent="Odtwarzaj"}
+$("prev").onclick=()=>go(cur-1);$("next").onclick=()=>go(cur+1);$("play").onclick=()=>{if(timer)return stop();$("play").textContent="Zatrzymaj";timer=setInterval(()=>cur>=N-1?stop():go(cur+1),220)};
+$("date").min=D.d[0];$("date").max=D.d[N-1];$("date").onchange=e=>{const i=D.d.findIndex(d=>d>=e.target.value);if(e.target.value&&i>=0)go(i);else draw()};
+$("jump").innerHTML="<option value=''>Przejdź do ważnego dnia…</option>"+J.map(j=>`<option value="${j[0]}">${day(j[0])}: ${j[1]}</option>`).join("");$("jump").onchange=e=>{const i=D.d.indexOf(e.target.value);if(i>=0){stop();go(i)}};
+addEventListener("keydown",e=>{if($("A").hidden||/INPUT|SELECT/.test(e.target.tagName)||e.target.getAttribute("role")==="tab")return;if(e.key==="ArrowLeft"||e.key==="ArrowRight"){e.preventDefault();go(cur+(e.key==="ArrowLeft"?-1:1))}});
+function tab(b){stop();$("A").hidden=b;$("B").hidden=!b;$("tA").setAttribute("aria-selected",!b);$("tB").setAttribute("aria-selected",b)}$("tA").onclick=()=>tab(false);$("tB").onclick=()=>tab(true);
+legend("k1",[["--ink","granica straty: model z nastrojami"],["--ink2","model bez nastrojów",1],["--bad","✕ granica przebita"]]);legend("k2",G.map(g=>[g[2],g[1]]));$("k1").insertAdjacentHTML("beforeend","<span>▼ ważne wydarzenie</span>");
+// gra
+let Q=[],k=0,P=[];const loss=(r,q)=>(0.05-(r<=q?1:0))*(r-q),NM=["Ty","Model z nastrojami","Model bez nastrojów","Historia z 500 dni"];
+const val=()=>{$("gval").textContent=`−${f(+$("gs").value)}%`;const l=$("gret").querySelector("#my"),c=$("gret")._c;if(l&&c){const y=c.Y(-$("gs").value);l.setAttribute("y1",y);l.setAttribute("y2",y)}};$("gs").oninput=val;
+function deal(){const i=Q[k],a=i-60,b=i;$("round").textContent=`Runda ${k+1} z 10: ostatnie 60 dni, jutro nieznane`;let m=10;for(let j=a;j<b;j++)m=Math.max(m,Math.abs(D.r[j]));m=Math.max(21,Math.ceil(m)+1);
+ const c=chart("gret",a,b,{h:260,lo:-m,hi:m,st:5,u:"%",anon:1,cur:b});for(let j=a;j<b;j++){const r=D.r[j];el(c.s,"rect",{x:c.X(j)-c.w/2,y:c.Y(Math.max(r,0)),width:c.w,height:Math.max(1,Math.abs(c.Y(r)-c.Y(0))),rx:2,style:"fill:var(--mute)"})}el(c.s,"text",{x:c.X(b),y:c.T+14,"text-anchor":"middle",class:"v"},"?");el(c.s,"line",{id:"my",x1:46,x2:1070,style:"stroke:var(--ink);stroke-width:2"});c.s._c=c;c.hover(j=>j===b?"jutro":`${b-j} dni temu: ${pct(D.r[j])}`);
+ mood("gmood",i);see("gret",1080);$("gres").innerHTML="";$("gs").disabled=false;$("ok").textContent="Sprawdź";$("ok").dataset.s="";val()}
+$("start").onclick=()=>{const s=new Set;while(s.size<10)s.add(60+Math.floor(Math.random()*(N-60)));Q=[...s];k=0;P=[];$("intro").hidden=true;$("score").hidden=true;$("game").hidden=false;deal()};
+$("ok").onclick=()=>{const i=Q[k];if($("ok").dataset.s){k++;return k<10?deal():end()}const q=-$("gs").value,g=[q,D.v5[i],D.h5[i],D.s5[i]],r=D.r[i],c=$("gret")._c;P.push(g.map(x=>[loss(r,x),r<=x]));$("gs").disabled=true;
+ el(c.s,"rect",{x:c.X(i)-c.w/2-1,y:c.Y(Math.max(r,0)),width:c.w+2,height:Math.max(2,Math.abs(c.Y(r)-c.Y(0))),rx:2,style:`fill:var(${r<=q?"--bad":"--ink"})`});
+ $("gres").innerHTML=`<p>Był to <b>${day(D.d[i])}</b>, zwrot <b>${pct(r)}</b>. ${r<=q?"✕ Twoja granica została przebita.":"✓ Twoja granica wytrzymała."}</p><p class="note">Model z nastrojami: ${pct(g[1])}, bez nastrojów: ${pct(g[2])}, historia z 500 dni: ${pct(g[3])}.</p>`;$("ok").dataset.s=1;$("ok").textContent=k<9?"Następny dzień":"Pokaż wynik"};
+function end(){const t=NM.map((n,j)=>[n,P.reduce((s,p)=>s+p[j][0],0)*10,P.filter(p=>p[j][1]).length]).sort((a,b)=>a[1]-b[1]),pl=t.findIndex(x=>x[0]==="Ty")+1;$("game").hidden=true;$("score").hidden=false;
+ $("score").innerHTML=`<h2>${pl===1?"Wygrywasz z modelami":`Zajmujesz ${pl}. miejsce na 4`}</h2><table><tr><th>Gracz<th>Punkty karne (mniej = lepiej)<th>Przebite granice</tr>${t.map(x=>`<tr><td>${x[0]==="Ty"?"<b>Ty</b>":x[0]}<td>${f(x[1])}<td>${x[2]} z 10</tr>`).join("")}</table><p class="note">10 dni to za mało, żeby kogokolwiek ocenić: o wyniku decyduje głównie szczęście. Dlatego w pracy porównujemy modele na ponad 2000 dni i podajemy niepewność. Na wszystkich ${N} dniach średnia kara modelu z nastrojami wynosi ${f(10*D.avg[0],2)}, bez nastrojów ${f(10*D.avg[1],2)}, a historii z 500 dni ${f(10*D.avg[2],2)}. Po starcie ETF-ów: ${D.late.map(x=>f(10*x,2)).join(", ")}. Różnica między pierwszymi dwoma modelami jest więc mała, a nastroje pomagają dopiero po wejściu ETF-ów.</p><div class="row" style="margin:14px 0 0"><button class="primary" id="again">Zagraj jeszcze raz</button></div>`;$("again").onclick=$("start").onclick}
+over();const h=location.hash.slice(1);go(Math.max(0,D.d.indexOf(h)>=0?D.d.indexOf(h):D.d.indexOf("2022-11-08")));if(h==="gra"){tab(true);$("start").click()}
+</script></body></html>

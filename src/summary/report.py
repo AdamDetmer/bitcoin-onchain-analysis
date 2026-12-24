@@ -200,6 +200,7 @@ def compute() -> tuple[dict, dict]:
     SHOW = ["HAR", "HAR + rynek", "HAR + warstwy", "HAR + rynek + warstwy", "HAR + rynek + uwaga",
             "Elastic Net: wszystko", "XGBoost: HAR + rynek", "XGBoost: wszystko",
             "LSTM: HAR + rynek", "LSTM: wszystko", "Chronos-2: sama zmienność", "Chronos-2: + rynek i warstwy",
+            "Chronos-2 dostrojony: sama zmienność", "Chronos-2 dostrojony: + rynek i warstwy",
             "GARCH-t", "MS(2)-GARCH-t", "MS(2)-GARCH-t + rozrzut (TVTP)"]
     res = {}
     for s in "AB":
@@ -312,8 +313,11 @@ def compute() -> tuple[dict, dict]:
     N["shap"] = G
     fig, ax = plt.subplots(figsize=(9.6, 1.9))
     left = np.zeros(3)
-    names = {"har": "HAR", "rynek": "rynek", "warstwy": "warstwy (tłum, wieloryby, instytucje)", "uwaga": "uwaga i teksty"}
-    for g_, col in [("har", INK2), ("rynek", WHALE), ("warstwy", RED), ("uwaga", ATT)]:
+    names = {"har": "HAR", "rynek": "rynek", "warstwy": "warstwy (tłum, wieloryby, instytucje)", "uwaga": "uwaga i teksty",
+             "makro": "spread Baa"}
+    for g_, col in [("har", INK2), ("rynek", WHALE), ("warstwy", RED), ("uwaga", ATT), ("makro", INST)]:
+        if g_ not in G.index:
+            continue
         vals = G.loc[g_].to_numpy()
         ax.barh(G.columns, vals, left=left, color=col, label=names[g_], height=0.6)
         for i, (l_, w_) in enumerate(zip(left, vals)):
@@ -510,20 +514,20 @@ def render(N: dict, F: dict) -> str:
 
     hyp = [
         ("H8", "<b>Hipoteza główna.</b> Modele ryzyka z sentymentem i reżimem dają lepsze prognozy VaR i ES poza próbą",
-         "ok", "zrobione", 80, "Częściowe potwierdzenie: modele z bogatszą informacją wyraźnie lepsze od standardu; nastroje i niezgoda grup dokładają 1–2% po wejściu ETF-ów. Odporne na filtr botów. Dalej: nowe źródła informacji z rozszerzeń (sekcja 7)."),
+         "ok", "zrobione", 80, "Częściowe potwierdzenie: modele z bogatszą informacją wyraźnie lepsze od standardu; nastroje trzech grup dokładają 1–2% po wejściu ETF-ów. Odporne na filtr botów, spread Baa, test z 500 „fałszywymi tłumami” (p = 0,002) i usunięcie dowolnej z 17 miar (zysk maleje, znak zostaje). Efekt nie powtarza się jednak w innych klasach modeli (GAS, ES-CAViaR, lasy) i pochodzi z niewielu dni (notebook 12). Zostaje przy silniejszym modelu bazowym (−1,7%, p = 0,018), ale nie w dniach stresu; pozycje traderów z ETH nie potwierdzają sygnału z BTC. Ryzyko wyczytane z samych cen opcji daje równie dobrą prognozę, a wkład nastrojów ponad opcje jest na granicy istotności (p = 0,059; notebook 13). Zysk dotyczy tylko prognozy na 1 dzień; dla 7 i 30 dni go nie ma. W 2592 wariantach analizy 93% daje poprawę, ale typowa to ok. 1,2% (p = 0,052), więc 2,1% naszego modelu jest raczej zawyżone. Na Ethereum wynik się nie powtarza (+1,0%; notebook 14): efekt niosą wiek monet i opcje, których dla ETH nie mamy. Dalej: nowe źródła informacji z rozszerzeń (sekcja 7)."),
         ("H1", "Sentyment z tekstów niesie informację, której nie ma w miarach rynkowych ani w Fear &amp; Greed",
-         "wip", "w toku", 40, "Potok NLP gotowy, modele wybrane i zwalidowane, 3,2 mln tekstów ocenionych. Brak formalnego testu i własnego modelu."),
+         "wip", "prawie gotowe", 80, "W większości niepotwierdzona, także na pełnym archiwum Reddita 2014–2026 (notebook 10): ton postów nie przewiduje zwrotów ani zmienności ponad rynkiem i Fear &amp; Greed, newsy krypto to w 46% echo rynku; jedynie ton mediów na świecie (GDELT) działa — przekornie (pozytywny ton → niższe zwroty, t ≈ −2,6). LLM (Qwen3-4B) też nie przewiduje zwrotów, a własny model douczony na jego etykietach nie okazał się lepszy od gotowego (notebook 11). Zostaje sprawdzenie na ręcznych etykietach."),
         ("H2", "Uwaga (ile się mówi) przewiduje zmienność, ton (jak się mówi) — kierunek reżimu",
-         "data", "dane gotowe", 20, "Analiza wstępna w notebooku 01. Do rozważenia przeformułowanie części o tonie (sekcja 8)."),
+         "ok", "zrobione", 70, "Uwaga → zmienność potwierdzona (Guardian t ≈ 3,5, Wikipedia 2,9, Google 2,3 ponad zmiennością zrealizowaną i implikowaną); ton → przejścia reżimów niepotwierdzone (mało przejść). Propozycja: „ton → kierunek ceny” (notebook 10)."),
         ("H3", "Zdarzenia informacyjne wywołują asymetryczne reakcje ceny i zachowań on-chain",
-         "data", "dane gotowe", 15, "Kalendarz zdarzeń krypto 2012–2025 i publikacji makro gotowy."),
+         "ok", "zrobione", 85, "Częściowe potwierdzenie (notebook 07): CPI, FOMC i NFP wywołują silny, ale krótki szok zmienności (po CPI 2,4×, wygasa w 10–20 minut), silniejszy po jastrzębich niespodziankach i w bessie. Wpisy influencerów i kanałów z Telegrama i Bluesky opisują ruch ceny, a nie go wywołują."),
         ("H4", "Rozbieżność tłumu, wielorybów i instytucji wyprzedza wzrost ryzyka",
-         "ok", "zrobione", 90, "Częściowe potwierdzenie: zapowiada zmienność, nie kierunek ceny."),
+         "ok", "zrobione", 90, "Częściowe potwierdzenie: zapowiada zmienność, nie kierunek ceny; ponad nastrojem tłumu tylko po wejściu ETF-ów; sygnał niesie głównie pozycjonowanie największych traderów Binance (notebook 09)."),
         ("H5", "Sentyment i rozbieżność sterują przejściami między reżimami",
-         "ok", "zrobione", 90, "Częściowe potwierdzenie: działa niezgoda, poziomy nastrojów grup nie. Potwierdzone poza próbą."),
+         "ok", "zrobione", 90, "Częściowe potwierdzenie: działa niezgoda, poziomy nastrojów grup nie. Potwierdzone poza próbą; bez pozycji top traderów Binance efekt słabnie, ale na pełnej próbie zostaje istotny (p 0,003 → 0,03)."),
         ("H6", "Wejście spotowych ETF-ów (01.2024) zmieniło rolę uczestników rynku",
-         "wip", "sygnały", 35, "Ten sam wzór w H4, H5 i ocenie poza próbą; brak formalnego testu zmiany."),
-        ("H7", "Powiązania BTC z rynkami tradycyjnymi zależą od reżimu", "data", "dane gotowe", 10, "Uzgodnione z promotorem: zbadać zależności od makro, niepewności i zdarzeń (sekcja 7)."),
+         "ok", "zrobione", 70, "Słabe potwierdzenie (notebook 09): po ETF-ach zmienność zapowiada niezgoda grup, której wcześniej nie było widać, a instytucje silniej prowadzą tłum (spillover netto +4 → +10 pp); formalne testy zmiany są nieistotne (p 0,09–0,53; po uzupełnieniu Reddita efekt osłabł), a największe załamanie przypada na 2020–2021 — ETF-y to kolejny etap instytucjonalizacji."),
+        ("H7", "Powiązania BTC z rynkami tradycyjnymi zależą od reżimu", "ok", "zrobione", 75, "Nie potwierdzona w tej postaci: powiązania zależą od okresu (instytucjonalizacja), nie od reżimu. Korelacja z S&amp;P 500 ok. 0 przed 2020 r., ok. 0,45 po 2022 r.; BTC po ETF-ach silniej odbiera wstrząsy z rynków (spillover 12% → 29%). Z miar niepewności zmienność BTC zapowiadają tylko MOVE i uwaga krypto (ICEA); niezgoda grup istotna ponad VIX, MOVE, EPU, GPR i Baa (notebook 08)."),
     ]
     hyp_rows = "".join(
         f'<tr><td class="h">{h}</td><td>{t}<div class="note">{note}</div></td>'
@@ -558,10 +562,10 @@ def render(N: dict, F: dict) -> str:
         ("Indeks trzech grup", "Standaryzacja tylko na przeszłości, kierunki miar ustawione tak, by plus oznaczał optymizm; miary rozbieżności."),
         ("Silnik modeli reżimów", "Markov-switching i MS-GARCH z przejściami zależnymi od zmiennych (TVTP), filtr Hamiltona i wygładzanie Kima; napisany od zera, zgodny ze statsmodels co do wiarygodności."),
         ("Biblioteka testów prognoz", "Diebold-Mariano, Model Confidence Set, Kupiec, Christoffersen, DQ, QLIKE, strata kwantylowa."),
-        ("Turniej modeli", "Wspólny schemat nauki i testu dla 16 modeli: HAR, regresje, Elastic Net, XGBoost, LSTM (GPU), Chronos-2, GARCH i MS-GARCH; dwa scenariusze, SHAP."),
+        ("Turniej modeli", "Wspólny schemat nauki i testu dla 19 modeli: HAR, regresje, Elastic Net, XGBoost, LSTM (GPU), Chronos-2 bez uczenia i dostrojony, GARCH i MS-GARCH; dwa scenariusze, SHAP."),
         ("Filtr botów", "Reguły na poziomie konta i kampanii dla 2,3 mln kont; sentyment liczony ponownie bez botów, z porównaniem wpływu na wszystkie wyniki (notebook 06)."),
         ("Analiza wstępna", "Notebook 01: uwaga a zmienność, sentyment a zwroty, pierwszy model HMM, prognoza z wyjaśnieniem SHAP."),
-        ("Kod i notebooki", f"Ok. {pl(N['code_lines'] / 1000, 1)} tys. linii w {N['code_files']} modułach; notebooki 00–04 i ten raport generowane z kodu; {pl(N['data_gb'], 1)} GB danych."),
+        ("Kod i notebooki", f"Ok. {pl(N['code_lines'] / 1000, 1)} tys. linii w {N['code_files']} modułach; notebooki 00–10 i ten raport generowane z kodu; {pl(N['data_gb'], 1)} GB danych."),
     ]
     build_html = "".join(f"<div><b>{e(t)}</b>{e(d)}</div>" for t, d in build)
 
@@ -574,7 +578,8 @@ def render(N: dict, F: dict) -> str:
            ("zbudowane", "Co zbudowaliśmy", [("dane", "Dane"), ("narzedzia", "Infrastruktura i narzędzia"),
                                              ("nlp", "Sentyment tekstów"), ("slr", "Przegląd literatury")]),
            ("wyniki", "Wyniki", [("h8", "Prognozy ryzyka (H8, główna)"), ("grupy", "Trzy grupy uczestników"), ("h4", "Niezgoda a ryzyko (H4)"),
-                                  ("h5", "Reżimy rynku (H5)"), ("turniej", "Turniej modeli 2025–2026")]),
+                                  ("h5", "Reżimy rynku (H5)"), ("turniej", "Turniej modeli 2025–2026"),
+                                  ("odpornosc", "Odporność: źródło sygnału niezgody"), ("inne", "H1, H2, H6, H7")]),
            ("metoda", "Zabezpieczenia metodyczne", []), ("plan", "Plan do czerwca 2027", []),
            ("propozycje", "Dalsze prace", [("uzgodnione", "Uzgodnione z promotorem"), ("wzmocnienie", "Wzmocnienie wyników"), ("rozszerzenia", "Do rozważenia")]),
            ("pytania", "Pytania do promotora", [])]
@@ -583,21 +588,21 @@ def render(N: dict, F: dict) -> str:
         for a, t, sub in toc)
 
     strengthen = [
-        ("Uzupełnienie luki w postach 2020–2023", "Hossa 2021 i upadki LUNA i FTX nie mają dziś sentymentu postów. Pełne archiwum Reddita (2005–2024) jest przygotowane do pobrania; da jedno spójne źródło na cały okres, co naprawia też zmianę źródła postów między nauką a testem w turnieju.", "S", "H1, H4"),
-        ("Indeks o stałym składzie", "Skład indeksów zmienia się, gdy dochodzą nowe źródła. Wersja tylko z miarami dostępnymi od 2018 r. albo model czynnikowy z brakami (filtr Kalmana) sprawdzi, czy wyniki nie wynikają z samego dochodzenia źródeł.", "M", "H4"),
+        ("Uzupełnienie luki w postach 2020–2023 — ZROBIONE", "Archiwum Reddita 2012–2026 (3,55 mln postów, bez botów) daje sentyment postów na każdy dzień od 2014 r. Po przeliczeniu całości: H5 i H8 silniejsze, H6 słabsza, a słaby ślad wyprzedzania Fear & Greed przez posty (H1) zniknął.", "S", "H1, H4"),
+        ("Indeks o stałym składzie — ZROBIONE", "Wynik: sygnał niezgody w H4 i H5 niesie jedna miara — pozycje long/short największych traderów Binance (od 2021 r.); bez niej rozrzut nie zapowiada zmienności. Większa rola niezgody po ETF-ach utrzymuje się na wspólnej próbie od 2021 r., a model ogona z H8 dla ES 5% przetrwa usunięcie tej miary (−1,4%, p ≈ 0,04). Do rozważenia: przebudowa indeksu wielorybów wokół pozycjonowania dużych graczy (więcej giełd, CME, opcje).", "M", "H4–H8"),
         ("Oczyszczenie danych on-chain", "Duże transakcje zawierają resztę wracającą do nadawcy i przelewy wewnątrz giełd. Filtr takich transakcji (heurystyki adresów giełd) wzmocni warstwę wielorybów.", "M", "H4"),
     ]
     agreed = [
         ("Filtr botów — ZROBIONE", "Reguły dla kont i kampanii, sentyment bez botów, porównanie wpływu na H4, H5, turniej i H8 (notebook 06). Zostaje sprawdzenie precyzji filtra etykietami z LLM.", "M", "H1, H8"),
-        ("LLM jako klasyfikator i test przecieku", "Model LLM jako klasyfikator sentymentu porównany z modelami gotowymi; test, czy LLM nie „zna” przyszłych cen (maskowanie dat, teksty sprzed i po dacie wiedzy modelu). Etykiety z LLM posłużą też do własnego modelu.", "L", "H1, H8"),
-        ("Własny model sentymentu krypto", "Dostrojenie modelu językowego (np. DeBERTa) na ręcznych etykietach i etykietach z LLM; publikacja na Hugging Face; ponowny test warstwy tłumu w modelach ryzyka.", "L", "H1, H8"),
-        ("Dostrojenie modelu typu foundation", "Chronos-2 bez uczenia przegrywa z modelem liniowym z rynkiem i warstwami. Dostrojenie go na danych BTC (i porównanie z TimesFM) jako kolejny model ryzyka w turnieju i w VaR/ES.", "L", "H8"),
-        ("Makro, niepewność i zdarzenia", "Zależności BTC od S&P 500, VIX, MOVE, dolara, złota, ropy, rentowności, akcji COIN i MSTR, indeksów niepewności (EPU, GPR, UCRY, ICEA, TEU) oraz publikacji makro i zdarzeń krypto — w tym zmienne w czasie i zależne od reżimu korelacje; wyniki jako zmienne w modelach ryzyka.", "L", "H7, H3, H8"),
+        ("LLM jako klasyfikator i test przecieku — ZROBIONE", "Qwen3-4B lepiej niż Twitter-RoBERTa odczytuje nastawienie autora (StockTwits: AUC 0,80 wobec 0,70), ale nie przewiduje zwrotów. W prognozie zwrotów przecieku nie wykryto. Przewaga w zgodności z Fear & Greed istnieje jednak tylko przed datą wiedzy modelu (04.2024), więc przecieku nie można tam wykluczyć. Drugi test, na modelach ChronoBERT, które nie znają przyszłości, też nie wykrył przecieku w prognozie zwrotu (p = 0,18; notebook 11).", "L", "H1, H8"),
+        ("Własny model sentymentu krypto — ZROBIONY", "Dwa podejścia: nauka na StockTwits i destylacja 190 tys. etykiet LLM z podziałem czasowym (notebook 11). Drugi model dobrze naśladuje LLM (korelacja 0,77) i lepiej rozpoznaje nastawienie na StockTwits (AUC 0,77 wobec 0,70), ale nie spełnił kryterium ustalonego przed nauką: z Fear & Greed jest silniej związany tylko w 1 z 4 korpusów. W warstwie tłumu zostaje Twitter-RoBERTa. Do rozstrzygnięcia: ok. 500 ręcznych etykiet.", "L", "H1, H8"),
+        ("Dostrojenie modelu typu foundation — ZROBIONE", "Chronos-2 dostrojony na historii zmienności BTC (LoRA i pełne dostrajanie, ustawienia wybrane na 2024 r., notebook 04, sekcja 3a). Wynik negatywny: na walidacji do −6% błędu względem zero-shot, ale w teście 2025–2026 bez trwałej poprawy — wariant z samą zmiennością pogorszył się o 6–34%, wariant z rynkiem i warstwami poprawił się przy 30 dniach o 13% (p ≈ 0,02) tylko przy dostrojeniu raz. Model liniowy z rynkiem i warstwami pozostaje lepszy, więc Chronos-2 nie wchodzi do VaR/ES. Do rozważenia: porównanie z TimesFM.", "L", "H8"),
+        ("Makro, niepewność i zdarzenia — ZROBIONE (H7)", "Zależności BTC od S&P 500, VIX, MOVE, dolara, złota, ropy, rentowności, akcji COIN i MSTR, indeksów niepewności (EPU, GPR, UCRY, ICEA, TEU) oraz publikacji makro i zdarzeń krypto — w tym zmienne w czasie i zależne od reżimu korelacje, spillover Diebolda-Yilmaza, niepewność w przejściach reżimów (notebook 08). W H8: cała grupa makro pogarsza prognozy, pomaga tylko spread Baa. Reakcja na zdarzenia (H3) — notebook 07.", "L", "H7, H3, H8"),
     ]
     extensions = [
-        ("Narracje (BERTopic)", "Tematy w tekstach (ETF, regulacje, halving, upadki giełd) i ich związek z reżimami.", "M", "H2"),
-        ("Przepływ informacji między grupami", "Transfer entropy i indeks spillover Diebolda-Yilmaza: kto kogo wyprzedza i jak zmieniły to ETF-y.", "M", "H6, H7"),
-        ("Test zewnętrzny na Ethereum", "Ta sama konstrukcja indeksu i turniej dla ETH: czy wynik nie jest specyficzny dla BTC.", "M", "całość"),
+        ("Narracje w wiadomościach — ZROBIONE", "40 tematów z 117 tys. nagłówków Crypto News (kroki jak w BERTopic). Nie poprawiają prognozy zmienności (7 dni: +0,2% błędu, p = 0,78). Gdy zmienność rośnie, przybywa tekstów o cenie, rekordach i inflacji, więc narracje idą za rynkiem (notebook 10).", "M", "H2"),
+        ("Przepływ informacji między grupami — ZROBIONE", "Transfer entropy między tłumem, wielorybami, instytucjami i ceną (notebook 09): przepływ instytucje → tłum rośnie po ETF-ach, ale nieistotnie (p ≈ 0,09); najsilniejsze przepływy idą od ceny do nastrojów.", "M", "H6"),
+        ("Test zewnętrzny na Ethereum — ZROBIONY", "H8 nie powtarza się na ETH (+1,0% po starcie ETF-ów na ETH, p = 0,90). Z miarami dostępnymi dla obu kryptowalut efekt znika także na BTC, więc test pokazuje głównie, skąd bierze się zysk: z wieku monet na blockchainie i z opcji razem (−3,0%, p = 0,016; rozkład dodany po wynikach, notebook 14).", "M", "H8"),
     ]
 
     def rows(items):
@@ -605,9 +610,9 @@ def render(N: dict, F: dict) -> str:
                        f'<td class="cost">{c}</td><td class="num">{e(h)}</td></tr>' for t, d, c, h in items)
 
     timeline = [
-        ("XII 2026", ["Filtr botów (zrobione); archiwum Reddita 2020–2023 (spójny sentyment postów)", "LLM jako klasyfikator: etykiety, precyzja filtra botów i test przecieku"]),
-        ("I 2027", ["Makro, niepewność i zdarzenia: korelacje zależne od reżimu (H7, H3)", "Formalny test zmiany po ETF-ach (H6); aktualizacja BigQuery"]),
-        ("II 2027", ["Własny model sentymentu (etykiety ręczne ok. 500 tekstów + LLM)", "Dostrojenie Chronos-2 / TimesFM na danych BTC"]),
+        ("XII 2026", ["Zrobione: filtr botów, archiwum Reddita, LLM i test przecieku, własny model sentymentu, zdarzenia (H3), makro (H7), test ETF (H6), Chronos-2", "Start prognoz na żywo i prerejestracja testu w przód H8 (22.12)"]),
+        ("I 2027", ["Ręczne etykiety ok. 500 postów: który model sentymentu jest lepszy", "Aktualizacja BigQuery; decyzja o warstwie pozycjonowania dużych graczy"]),
+        ("II 2027", ["Jeśli własny model wygra na ręcznych etykietach: ponowny test H1 i H8", "Ewentualnie TimesFM"]),
         ("III 2027", ["Wszystkie nowe źródła informacji w modelach ryzyka: ostateczny test H8", "Uwaga vs ton (H2)"]),
         ("IV 2027", ["Zamrożenie danych, ostateczne przeliczenie wszystkiego", "Testy odporności"]),
         ("V–VI 2027", ["Tekst pracy, przegląd literatury (SLR), poprawki"]),
@@ -642,7 +647,7 @@ def render(N: dict, F: dict) -> str:
 <section id="streszczenie"><h2><span class="n">1</span>Streszczenie</h2>
 <p class="lead">Budujemy dzienne indeksy nastawienia trzech grup uczestników rynku — <span class="crowd">tłumu</span> (inwestorzy detaliczni), <span class="whale">wielorybów</span> (duzi posiadacze, dane z blockchainu) i <span class="inst">instytucji</span> (CME, ETF-y, opcje) — i sprawdzamy, czy ich nastroje i wzajemna niezgoda mówią coś o reżimie rynku i ryzyku. Rama teoretyczna: hipoteza rynków adaptacyjnych — dynamika rynku zależy od składu i zachowania jego uczestników.</p>
 <div class="thesis"><span class="kicker">Wniosek na dziś</span>
-<p><b>Modele ryzyka z bogatszą informacją są wyraźnie lepsze od standardu praktyki, a niezgoda uczestników rynku dokłada do nich małą, ale istotną poprawę — po wejściu spotowych ETF-ów.</b> Niezgoda tłumu, wielorybów i instytucji jest miarą ryzyka, nie kierunku ceny: zapowiada wyższą zmienność, skraca okresy spokoju, istotnie poprawia prognozy zmienności na 30 dni i — przez kształt ogona — prognozy VaR i ES na danych, których modele nie widziały. Nastroje pojedynczych grup wnoszą niewiele; krachów nikt nie przewiduje.</p></div>
+<p><b>Modele ryzyka z bogatszą informacją są wyraźnie lepsze od standardu praktyki, a nastroje trzech grup uczestników rynku dokładają do nich małą, ale istotną poprawę — po wejściu spotowych ETF-ów.</b> Niezgoda tłumu, wielorybów i instytucji jest miarą ryzyka, nie kierunku ceny: zapowiada wyższą zmienność, skraca okresy spokoju, istotnie poprawia prognozy zmienności na 30 dni. Prognozy VaR i ES na danych, których modele nie widziały, poprawiają nastroje grup przez kształt ogona; sam wskaźnik niezgody tego nie robi. Przed ETF-ami ryzyko zapowiadała raczej euforia tłumu niż niezgoda — ETF-y zmieniły, kto napędza ryzyko (H6). Krachów nikt nie przewiduje.</p></div>
 <div class="stats">
   <div><div class="v">{pl(N['days'], 0)}</div><div class="k">dni w panelu ({N['start'][-4:]}–{N['end'][-4:]}), {N['vars']} zmiennych</div></div>
   <div><div class="v">{pl(N['texts_raw'] / 1e6, 1)} mln</div><div class="k">zebranych tekstów, {pl(N['texts'] / 1e6, 1)} mln ocenionych modelami</div></div>
@@ -663,7 +668,7 @@ def render(N: dict, F: dict) -> str:
 <div class="tablewrap"><table><thead><tr><th>Grupa</th><th>Źródła i miary</th></tr></thead><tbody>{src_rows}</tbody></table></div>
 {fig("coverage", "Wykres dostępności danych według grup",
      f"Każdy wiersz to jedna z {N['n_measures']} głównych miar, a pasek to okres, w którym są dla niej dane. Kolor oznacza grupę uczestników. Pionowa kropkowana linia to start spotowych ETF-ów (11.01.2024).",
-     "Miary wielorybów z blockchainu obejmują całą historię, a miary instytucji zaczynają się dopiero w latach 2017–2018 (opcje, CME), przepływy ETF — w 2024 r. Dlatego analizy łączące trzy grupy zaczynają się w lutym 2018 r. W tekstach widać lukę 2020–2023: tweety kończą się w 2019 r., a Bluesky zaczyna w 2023 r. Tę lukę ma wypełnić archiwum Reddita (sekcja 7).")}
+     "Miary wielorybów z blockchainu obejmują całą historię, a miary instytucji zaczynają się dopiero w latach 2017–2018 (opcje, CME), przepływy ETF — w 2024 r. Dlatego analizy łączące trzy grupy zaczynają się w lutym 2018 r. W tekstach tweety kończą się w 2019 r., a Bluesky zaczyna w 2023 r.; ciągłość daje archiwum Reddita (2012–2026).")}
 
 <h3 id="narzedzia">Infrastruktura i narzędzia</h3>
 <div class="checks">{build_html}</div>
@@ -686,10 +691,12 @@ def render(N: dict, F: dict) -> str:
 {fig("h8", "Łączna strata VaR–ES modeli względem symulacji historycznej",
      "Każdy słupek to zmiana łącznej straty VaR–ES (poziom 2,5%) danego modelu względem symulacji historycznej z 500 dni — standardu praktyki. Wartość ujemna = model prognozuje ryzyko lepiej. Szare słupki: okres przed ETF-ami, czerwone: po nich.",
      f"Modele oparte na zmienności z danych 5-minutowych i rynku opcji mają stratę niższą o ok. <span class='num'>{pl(-N['h8_rel'].loc['HAR + rynek'].iloc[0], 0)}%</span> przed ETF-ami i <span class='num'>{pl(-N['h8_rel'].loc['HAR + rynek'].iloc[1], 0)}%</span> po nich; modele GARCH ze zwrotów dziennych są w środku. Testy wsteczne VaR 1% w latach 2021–2026 odrzucają: {', '.join(N['h8_fail1'])}; wszystkie modele z danymi 5-minutowymi je przechodzą.")}
-<div class="finding"><span class="mark y">1</span><span><b>Nastroje grup zmieniają kształt ogona, nie tylko skalę</b>: model, w którym nastroje i niezgoda przesuwają kwantyl zwrotu, po ETF-ach obniża stratę VaR–ES 5% o <span class="num">{pl(-N['h8_tail5'][0], 1)}%</span> względem modelu z samym rynkiem (<span class="num">p = {pval(N['h8_tail5'][1])}</span>); wynik jest odporny na filtr botów. Same warstwy w skali ryzyka nic nie dodają.</span></div>
+<div class="finding"><span class="mark y">1</span><span><b>Nastroje grup zmieniają kształt ogona, nie tylko skalę</b>: model, w którym nastroje i niezgoda przesuwają kwantyl zwrotu, po ETF-ach obniża stratę VaR–ES 5% o <span class="num">{pl(-N['h8_tail5'][0], 1)}%</span> względem modelu z samym rynkiem (<span class="num">p = {pval(N['h8_tail5'][1])}</span>); wynik jest odporny na filtr botów. Same warstwy w skali ryzyka nic nie dodają. Zysk dają indeksy trzech grup, a nie sam rozrzut między nimi (notebook 12).</span></div>
 <div class="finding"><span class="mark q">2</span><span><b>Niezgoda w modelu reżimów: mała poprawa po ETF-ach</b>: MS-GARCH z rozrzutem trzech grup w przejściach ma stratę niższą o <span class="num">{pl(-N['h8_tvtp'][0.025][0], 1)}%</span> (ES 2,5%, <span class="num">p = {pval(N['h8_tvtp'][0.025][1])}</span>) i <span class="num">{pl(-N['h8_tvtp'][0.05][0], 1)}%</span> (5%, <span class="num">p = {pval(N['h8_tvtp'][0.05][1])}</span>) niż ten sam model bez niej; przed ETF-ami różnicy nie ma. Z sentymentem liczonym razem z botami efekt był silniejszy — zależy od składu warstwy tłumu.</span></div>
 <div class="finding"><span class="mark q">3</span><span><b>Wartość ekonomiczna to precyzja kontroli ryzyka, nie zysk</b>: w strategii ze stałym ryzykiem 40% rocznie (zmiana pozycji co tydzień) odchylenie od celu wynosi <span class="num">{pl(N['h8_track']['HAR + rynek + warstwy'], 1)}</span> pp z warstwami, <span class="num">{pl(N['h8_track']['HAR + rynek'], 1)}</span> pp bez nich i <span class="num">{pl(N['h8_track'][HS_NAME], 1)}</span> pp dla symulacji historycznej. Różnica Sharpe'a z warstwami (<span class="num">{plus(N['h8_sharpe_ci'][0], 2)}</span>, 90% przedział od <span class="num">{pl(N['h8_sharpe_ci'][1], 2)}</span> do <span class="num">{pl(N['h8_sharpe_ci'][2], 2)}</span>) jest nieodróżnialna od szumu, bo zysk zależy od trendu ceny. Wymóg kapitałowy w stylu Bazylei: <span class="num">{pl(N['h8_cap']['HAR + rynek + warstwy, ogon zależny od niezgody'], 1)}%</span> wartości pozycji z ogonem zależnym od niezgody wobec <span class="num">{pl(N['h8_cap']['HAR + rynek'], 1)}%</span> bez warstw.</span></div>
 <div class="finding"><span class="mark n">4</span><span><b>Gdzie efektu nie ma</b>: w VaR i ES na 7 i 30 dni różnice są nieistotne (ogon zwrotów wielodniowych zależy od trendu), a prawdopodobieństwa krachu (spadek o ponad 10% w tydzień) nie przewiduje żaden model.</span></div>
+<div class="finding"><span class="mark y">5</span><span><b>To treść nastrojów, nie dodatkowe parametry</b>: ten sam model karmiony nastrojami przesuniętymi w czasie (500 „fałszywych tłumów”) ani razu nie dorównał po ETF-ach prawdziwym nastrojom (<span class="num">−2,1%</span> wobec mediany <span class="num">+0,7%</span>, <span class="num">p = 0,002</span>; notebook 12).</span></div>
+<div class="finding"><span class="mark q">6</span><span><b>Efekt zależy od klasy modelu</b>: nastroje dodane do GAS, ES-CAViaR i dwóch lasów kwantylowych zmieniają stratę po ETF-ach średnio o <span class="num">−0,1%</span> (<span class="num">p = 0,28</span>); pomagają tylko w GAS (<span class="num">−0,8%</span>).</span></div>
 
 <h3 id="grupy">Trzy grupy uczestników</h3>
 {fig("layers", "Cena BTC i indeksy trzech grup",
@@ -699,7 +706,7 @@ def render(N: dict, F: dict) -> str:
 <h3 id="h4">Niezgoda grup zapowiada ryzyko (H4)</h3>
 <div class="two"><div>
 <p>Miara niezgody to odchylenie standardowe indeksów trzech grup w danym dniu. Regresje predykcyjne z kontrolą bieżącej zmienności (model HAR) i błędami Neweya-Westa:</p>
-<div class="finding"><span class="mark y">TAK</span><span>Większa niezgoda dziś → wyższa zmienność w kolejnym miesiącu (<span class="num">t = {pl(N['h4_t'], 1)}</span>), także ponad nastrojami samych grup (<span class="num">t = {pl(N['h4_t_levels'], 1)}</span>).</span></div>
+<div class="finding"><span class="mark y">TAK</span><span>Większa niezgoda dziś → wyższa zmienność w kolejnym miesiącu (<span class="num">t = {pl(N['h4_t'], 1)}</span>){", także ponad nastrojami samych grup" if N['h4_t_levels'] > 1.96 else "; na całym okresie nie ponad nastrojami samych grup — wtedy dominuje euforia tłumu"} (<span class="num">t = {pl(N['h4_t_levels'], 1)}</span>).</span></div>
 <div class="finding"><span class="mark n">NIE</span><span>Kierunku ceny niezgoda nie przewiduje (<span class="num">t = {pl(N['h4_t_ret'], 1)}</span>).</span></div>
 <div class="finding"><span class="mark q">ETF</span><span>Ponad nastrojami grup: przed ETF-ami <span class="num">t = {pl(N['h4_t_pre'], 1)}</span>, po ETF-ach <span class="num">t = {pl(N['h4_t_post'], 1)}</span>.</span></div>
 </div>
@@ -726,10 +733,10 @@ def render(N: dict, F: dict) -> str:
      f"Model z niezgodą zyskuje stopniowo przez cały okres ({pl(N['oos03_days'], 0)} dni), a model z samą zmiennością traci po 2023 r., więc niezgoda nie jest zamiennikiem zmienności. Przewaga w całym rozkładzie jest mała, ale w prognozie samej zmienności po wejściu ETF-ów jest wyraźna: błąd niższy o <span class='num'>{pl(-N['oos03_post'], 1)}%</span> (<span class='num'>p = {pval(N['oos03_post_p'])}</span>); przed nim różnica jest nieistotna (<span class='num'>p = {pval(N['oos03_pre_p'])}</span>).")}
 
 <h3 id="turniej">Turniej modeli: nauka do 2024, test {N['test_start']} – {N['test_end']}</h3>
-<p>Szesnaście modeli — od HAR przez XGBoost i sieć LSTM po Chronos-2, wstępnie wytrenowany model szeregów czasowych używany bez uczenia na naszych danych — prognozuje zmienność w kolejnych 1, 7 i 30 dniach. Dane testowe nie są używane do żadnej decyzji; z nauki usuwamy dni, których okno prognozy sięga w okres testu. Miara błędu: QLIKE (Patton, 2011), punkt odniesienia: model HAR (Corsi, 2009), standard w prognozowaniu zmienności.</p>
+<p>Dziewiętnaście modeli — od HAR przez XGBoost i sieć LSTM po Chronos-2, wstępnie wytrenowany model szeregów czasowych używany bez uczenia i po dostrojeniu na danych BTC — prognozuje zmienność w kolejnych 1, 7 i 30 dniach. Dane testowe nie są używane do żadnej decyzji; z nauki usuwamy dni, których okno prognozy sięga w okres testu. Miara błędu: QLIKE (Patton, 2011), punkt odniesienia: model HAR (Corsi, 2009), standard w prognozowaniu zmienności.</p>
 {fig("tournament", "Mapa wyników turnieju modeli",
      "Wiersze to modele, kolumny to horyzonty prognozy. Liczba to zmiana błędu względem HAR na okresie testowym (−20% = błąd o 20% mniejszy niż w HAR); zielone = lepiej, czerwone = gorzej. Gwiazdka oznacza model w zbiorze najlepszych modeli, których nie da się od siebie odróżnić statystycznie (Model Confidence Set, 10%). Lewy panel: model uczony raz na danych do 2024 r.; prawy: uczony ponownie co miesiąc. Kreska: model GARCH z reżimami liczony tylko na 1 dzień.",
-     f"Najwięcej daje rynek opcji: dodanie zmienności implikowanej obniża błąd o <span class='num'>{pl(-N['t_market'][1], 0)}%</span>, <span class='num'>{pl(-N['t_market'][7], 0)}%</span> i <span class='num'>{pl(-N['t_market'][30], 0)}%</span>. Model z naszymi warstwami jest najlepszy przy 30 dniach w obu scenariuszach (R² poza próbą <span class='num'>{pl(best30['A']['r2'])}</span> i <span class='num'>{pl(best30['B']['r2'])}</span>), a jego przewaga nad modelem bez warstw (<span class='num'>{pl(lay30['A'][0], 0)}%</span> i <span class='num'>{pl(lay30['B'][0], 0)}%</span>) jest <b>istotna w teście Clarka-Westa</b> (<span class='num'>p = {pval(N['cw_lay'][('A', 30)])}</span> i <span class='num'>{pval(N['cw_lay'][('B', 30)])}</span>), właściwym dla porównania modelu z dodatkowymi zmiennymi z modelem bez nich; zwykły test Diebolda-Mariano jest tu zbyt ostrożny (<span class='num'>p = {pval(lay30['A'][1])}</span> i <span class='num'>{pval(lay30['B'][1])}</span>). Przy 1 i 7 dniach warstwy ponad rynkiem nic nie dodają. MS-GARCH z niezgodą w przejściach bije ten sam model bez niej (<span class='num'>{pl(tvtp['A'][0], 1)}%</span>, <span class='num'>p = {pval(tvtp['A'][1])}</span>), co potwierdza H5 na nowych danych. Przy 1 dniu najlepszy jest XGBoost (<span class='num'>{pl(N['t_xgb1'], 0)}%</span>): nieliniowo łączy dzień tygodnia z poziomem zmienności. Przy 7 i 30 dniach wygrywają modele liniowe. LSTM i Chronos-2 nie pokonują modelu liniowego z rynkiem i warstwami; przy 30 dniach model liniowy jest lepszy od Chronos-2 z tymi samymi zmiennymi, na granicy istotności (<span class='num'>{pl(N['t_lin_vs_chronos'][0], 0)}%</span>, <span class='num'>p = {pval(N['t_lin_vs_chronos'][1])}</span>). LSTM na wszystkich zmiennych jest przeuczony. Modele GARCH liczone z dziennych zwrotów przegrywają przy 1 dniu z modelami opartymi na zmienności z danych 5-minutowych, co jest znanym wynikiem w literaturze. Przy 7 i 30 dniach prawie wszystkie modele są w zbiorze najlepszych: dwa lata testu to za mało, żeby je statystycznie rozdzielić (propozycje w sekcji 7).")}
+     f"Najwięcej daje rynek opcji: dodanie zmienności implikowanej obniża błąd o <span class='num'>{pl(-N['t_market'][1], 0)}%</span>, <span class='num'>{pl(-N['t_market'][7], 0)}%</span> i <span class='num'>{pl(-N['t_market'][30], 0)}%</span>. Model z naszymi warstwami jest najlepszy przy 30 dniach w obu scenariuszach (R² poza próbą <span class='num'>{pl(best30['A']['r2'])}</span> i <span class='num'>{pl(best30['B']['r2'])}</span>), a jego przewaga nad modelem bez warstw (<span class='num'>{pl(lay30['A'][0], 0)}%</span> i <span class='num'>{pl(lay30['B'][0], 0)}%</span>) jest <b>istotna w teście Clarka-Westa</b> (<span class='num'>p = {pval(N['cw_lay'][('A', 30)])}</span> i <span class='num'>{pval(N['cw_lay'][('B', 30)])}</span>), właściwym dla porównania modelu z dodatkowymi zmiennymi z modelem bez nich; zwykły test Diebolda-Mariano jest tu zbyt ostrożny (<span class='num'>p = {pval(lay30['A'][1])}</span> i <span class='num'>{pval(lay30['B'][1])}</span>). Przy 1 i 7 dniach warstwy ponad rynkiem nic nie dodają. MS-GARCH z niezgodą w przejściach bije ten sam model bez niej (<span class='num'>{pl(tvtp['A'][0], 1)}%</span>, <span class='num'>p = {pval(tvtp['A'][1])}</span>), co potwierdza H5 na nowych danych. Przy 1 dniu najlepszy jest XGBoost (<span class='num'>{pl(N['t_xgb1'], 0)}%</span>): nieliniowo łączy dzień tygodnia z poziomem zmienności. Przy 7 i 30 dniach wygrywają modele liniowe. LSTM i Chronos-2 nie pokonują modelu liniowego z rynkiem i warstwami; przy 30 dniach model liniowy jest lepszy od Chronos-2 z tymi samymi zmiennymi, na granicy istotności (<span class='num'>{pl(N['t_lin_vs_chronos'][0], 0)}%</span>, <span class='num'>p = {pval(N['t_lin_vs_chronos'][1])}</span>). Dostrojenie Chronos-2 na historii BTC nie zmienia tego obrazu: na walidacji w 2024 r. obniżało błąd do 6%, ale w teście ta przewaga się nie utrzymała (wynik negatywny, notebook 04). LSTM na wszystkich zmiennych jest przeuczony. Modele GARCH liczone z dziennych zwrotów przegrywają przy 1 dniu z modelami opartymi na zmienności z danych 5-minutowych, co jest znanym wynikiem w literaturze. Przy 7 i 30 dniach prawie wszystkie modele są w zbiorze najlepszych: dwa lata testu to za mało, żeby je statystycznie rozdzielić (propozycje w sekcji 7).")}
 {fig("fc30", "Prognozy i realizacja zmienności na 30 dni",
      "Czarna linia to zmienność, która faktycznie wystąpiła w kolejnych 30 dniach, przypisana do dnia, w którym robiono prognozę. Kolorowe linie to prognozy trzech modeli z tego samego dnia (scenariusz z uczeniem co miesiąc).",
      "Wszystkie modele trzymają się raczej średniego poziomu zmienności: nie przewidują nagłych skoków (10.2025, 01.2026, 11.2026) i zawyżają prognozę w długich spokojnych okresach (połowa 2025 r.). HAR (szary) zawyża najbardziej, bo po skoku zmienności długo trzyma wysoką prognozę. Modele ze zmiennością implikowaną i warstwami szybciej schodzą w dół w spokojnych okresach i stąd biorą przewagę. Niebieska i czerwona linia są blisko siebie, co zgadza się z brakiem istotnej różnicy między nimi w testach.")}
@@ -737,6 +744,19 @@ def render(N: dict, F: dict) -> str:
      "Dla modelu XGBoost na wszystkich zmiennych: jaka część średniego wpływu na prognozę przypada na każdą grupę zmiennych (wartości SHAP na okresie testowym), osobno dla każdego horyzontu.",
      f"Najwięcej wnoszą przeszła zmienność z dniem tygodnia (HAR) i rynek; przy 1 dniu trzecią najważniejszą zmienną jest to, czy prognozowany dzień to sobota. Udział warstw jest największy przy 7 dniach (<span class='num'>{pl(G.loc['warstwy', '7 d.'], 0)}%</span>), a przy 1 i 30 dniach wynosi <span class='num'>{pl(G.loc['warstwy', '1 d.'], 0)}%</span> i <span class='num'>{pl(G.loc['warstwy', '30 d.'], 0)}%</span>: nastroje grup najwięcej mówią o ryzyku w horyzoncie tygodni. XGBoost przy dłuższych horyzontach przegrywa jednak z modelem liniowym, który lepiej wykorzystuje te same zmienne. Zmienne uwagi i tekstów szkodzą przy 30 dniach (błąd <span class='num'>{plus(att30['B'][0])}%</span>), bo źródło postów zmienia się między nauką (tweety) a testem (Bluesky).")}
 <div class="finding"><span class="mark n">!</span><span><b>Kierunku ceny nie przewiduje żaden model</b>: te same zmienne w zadaniu „czy za 7 dni cena będzie wyższa” dają AUC <span class="num">{pl(min(N['dir_auc']))}–{pl(max(N['dir_auc']))}</span> (0,5 = zgadywanie).</span></div>
+
+<h3 id="odpornosc">Odporność: skąd bierze się sygnał niezgody</h3>
+<p>Skład indeksów zmienia się w czasie, bo źródła mają różną historię. Indeks o stałym składzie (tylko miary dostępne od 2018 r.) i test miara po mierze (notebook 09) pokazały, że <b>sygnał niezgody niesie jedna miara: stosunek long/short największych traderów Binance</b> w indeksie wielorybów (od 01.2021).</p>
+<div class="finding"><span class="mark n">!</span><span>Bez niej rozrzut nie zapowiada zmienności (<span class="num">t = 0,7</span> zamiast 2,3), a jego wpływ na przejścia reżimów słabnie (<span class="num">p 0,003 → 0,03</span>, a od 2021 r. <span class="num">0,02 → 0,26</span>). Pozycje funduszy lewarowanych z CME (od 2018 r.) jej nie zastępują.</span></div>
+<div class="finding"><span class="mark y">✓</span><span>Większa rola niezgody po ETF-ach nie jest artefaktem dochodzenia źródeł: na wspólnej próbie od 2021 r. rozrzut ponad poziomami grup przed ETF-ami <span class="num">t = 0,3</span>, po nich <span class="num">t = 2,6</span>.</span></div>
+<div class="finding"><span class="mark y">✓</span><span>H8 częściowo odporna: model ogona dla ES 5% po ETF-ach nadal lepszy bez tej miary (<span class="num">−1,4%, p ≈ 0,04</span>); dla 2,5% i 1% przewaga znika.</span></div>
+<p>Wniosek: mierzona „niezgoda” to w praktyce rozbieżność między pozycjami dużych traderów na derywatach a nastrojem reszty rynku. To można obrócić w mocną stronę pracy — przebudować warstwę wielorybów wokół pozycjonowania dużych graczy (więcej giełd i instrumentów).</p>
+
+<h3 id="inne">Teksty, makro i ETF-y (H1, H2, H6, H7)</h3>
+<div class="finding"><span class="mark n">H1</span><span><b>Teksty ponad rynkiem — nie.</b> Ton postów (bez botów) nie przewiduje zwrotów ani zmienności ponad miarami rynkowymi i Fear &amp; Greed; newsy krypto w 46% powtarzają rynek. Wyjątek: ton mediów na świecie (GDELT) działa przekornie — pozytywny ton zapowiada niższe zwroty (<span class="num">t ≈ −2,6</span> dla 7 dni). Wynik utrzymał się na pełnym archiwum Reddita; zostaje test z własnym modelem sentymentu (notebook 10).</span></div>
+<div class="finding"><span class="mark y">H2</span><span><b>Uwaga zapowiada zmienność.</b> Udział artykułów o BTC w The Guardian (<span class="num">t ≈ 3,5</span>), odsłony Wikipedii (2,9) i Google Trends (2,3) ponad zmiennością zrealizowaną i implikowaną. Ton nie zmienia przejść między reżimami (notebook 10).</span></div>
+<div class="finding"><span class="mark q">H6</span><span><b>Po ETF-ach liczy się niezgoda — słabe potwierdzenie.</b> Rozrzut grup zapowiada zmienność dopiero po ETF-ach (<span class="num">t ≈ 0,9 → 2,6</span>), a tłum słabnie tylko trochę (<span class="num">2,4 → 1,7</span>); instytucje silniej prowadzą tłum (spillover netto +4 → +10 pp). Formalne testy zmiany są nieistotne, a największe załamanie przypada na 2020–2021 (notebook 09).</span></div>
+<div class="finding"><span class="mark n">H7</span><span><b>Powiązania z rynkami zależą od okresu, nie od reżimu.</b> Korelacja z S&amp;P 500 rośnie z ok. 0 (2018–19) do ok. 0,45; po ETF-ach BTC silniej przyjmuje wstrząsy z innych rynków (12% → 29%). Z makro do prognoz ryzyka pomaga tylko spread kredytowy Baa (notebook 08).</span></div>
 </section>
 
 <section id="metoda"><h2><span class="n">5</span>Zabezpieczenia metodyczne</h2>
@@ -772,14 +792,15 @@ def render(N: dict, F: dict) -> str:
 
 <section id="pytania"><h2><span class="n">8</span>Pytania do promotora</h2>
 <ol class="questions">
-<li><b>H2 — przeformułować?</b> Reżimy BTC różnią się ryzykiem, nie kierunkiem ceny, więc teza „ton przewiduje kierunek reżimu” jest mało prawdopodobna. Propozycja: „ton przewiduje wejście w reżim burzliwy”.</li>
-<li><b>Jak sformułować wynik H8?</b> Najmocniejsza i pewna jest teza, że modele z bogatszą informacją (dane 5-minutowe, rynek opcji) prognozują ryzyko znacznie lepiej niż standard; wkład samych nastrojów jest mały (1–2%) i istotny tylko po ETF-ach. Czy taka postać hipotezy głównej — „informacja o uczestnikach rynku poprawia prognozy ryzyka, a jej rola rośnie po instytucjonalizacji rynku” — jest do przyjęcia?</li>
+<li><b>H2 — przeformułować?</b> Ton nie zmienia przejść między reżimami (notebook 10), a reżimy BTC różnią się ryzykiem, nie kierunkiem. Propozycja: „ton przewiduje kierunek ceny” — tu jest wynik (przekorny ton GDELT).</li>
+<li><b>Sygnał niezgody z jednej miary:</b> efekt niezgody (H4, H5; w H8 ponad 40% zysku) niesie pozycjonowanie największych traderów Binance. Czy przebudować warstwę wielorybów wokół pozycjonowania dużych graczy (więcej giełd, opcje), czy raczej pokazać to uczciwie jako ograniczenie?</li>
+<li><b>Jak sformułować wynik H8?</b> Najmocniejsza i pewna jest teza, że modele z bogatszą informacją (dane 5-minutowe, rynek opcji) prognozują ryzyko znacznie lepiej niż standard; wkład samych nastrojów jest mały (1–2%), istotny tylko po ETF-ach i widoczny głównie w modelu z ogonem zależnym od nastrojów. Czy taka postać hipotezy głównej — „informacja o uczestnikach rynku poprawia prognozy ryzyka, a jej rola rośnie po instytucjonalizacji rynku” — jest do przyjęcia?</li>
 <li><b>Miara wartości ekonomicznej:</b> zysk strategii zależy od trendu ceny, więc proponujemy jako główną miarę precyzję kontroli ryzyka i wymóg kapitałowy, a Sharpe'a pokazywać pomocniczo. Czy to właściwe?</li>
 <li><b>Które z propozycji</b> „do rozważenia” (sekcja 7) włączyć do pracy, a które pominąć?</li>
 </ol>
 </section>
 
-<footer>Raport generowany z aktualnych wyników (<span class="num">python -m src.summary.report</span>). Szczegóły i kod: notebooki praca_00 – praca_06 w repozytorium projektu.</footer>
+<footer>Raport generowany z aktualnych wyników (<span class="num">python -m src.summary.report</span>). Szczegóły i kod: notebooki praca_00 – praca_10 w repozytorium projektu.</footer>
 </main></div>
 """
 

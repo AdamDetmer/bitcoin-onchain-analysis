@@ -158,7 +158,7 @@ for name, df in {"2018–2026": data, "przed ETF": data[data.index < ETF], "po E
     rows.append({"okres": name, "zmienność: t": tv, "zmienność ponad poziomami grup: t": tv2, "zwrot: t": tv3})
 print("Regresje predykcyjne (cel: kolejne 30 dni; kontrola bieżącej zmienności HAR i zwrotu; błędy HAC) — statystyki t dla niezgody:")
 pd.DataFrame(rows).set_index("okres").round(2)"""),
-    MD("""**Wniosek H4:** im większa niezgoda grup dziś, tym wyższa zmienność w kolejnym miesiącu — także po kontroli bieżącej zmienności i nastrojów samych grup. Kierunku ceny niezgoda **nie** przewiduje: różnice w zwrotach między kwintylami (prawy wykres) są statystycznie nieistotne (t ≈ 0,1). Po wejściu ETF-ów efekt jest silniejszy.
+    MD("""**Wniosek H4:** im większa niezgoda grup dziś, tym wyższa zmienność w kolejnym miesiącu — także po kontroli bieżącej zmienności. Ponad nastrojami samych grup niezgoda działa jednak **tylko po wejściu ETF-ów**; wcześniej ryzyko zapowiadała głównie euforia tłumu (test zmiany: notebook 09, H6). Kierunku ceny niezgoda **nie** przewiduje: różnice w zwrotach między kwintylami (prawy wykres) są statystycznie nieistotne.
 
 ## 4. H5: niezgoda a reżimy rynku
 
@@ -230,14 +230,35 @@ fig.tight_layout(); plt.show()"""),
 
 ## 6. Wniosek na dziś
 
-> **Niezgoda między grupami uczestników rynku jest miarą ryzyka, a nie kierunku ceny.** Zapowiada wyższą zmienność (H4) i szybsze wyjście ze spokoju (H5); nastroje pojedynczych grup — w tym instytucji — wnoszą niewiele. Po wejściu spotowych ETF-ów rola niezgody rośnie (wstępnie H6).
+> **Modele ryzyka z bogatszą informacją (dane 5-minutowe, rynek opcji) są wyraźnie lepsze od standardu, a nastroje trzech grup uczestników rynku dokładają małą poprawę prognoz ogona — po wejściu spotowych ETF-ów (H8, notebook 05).** Niezgoda między grupami jest miarą ryzyka, nie kierunku ceny (H4, H5). Przed ETF-ami ryzyko zapowiadała euforia tłumu; po nich dochodzi niezgoda, a instytucje silniej prowadzą tłum — ale formalny test tej zmiany jest nieistotny (H6, notebook 09).
+
+**Ważne zastrzeżenie (odporność, notebook 09):** sygnał niezgody niesie jedna miara — pozycje long/short największych traderów Binance (od 2021 r.). Bez niej rozrzut nie zapowiada zmienności, a w H8 zostaje tylko poprawa ES 5%. Większa rola niezgody po ETF-ach utrzymuje się na wspólnej próbie od 2021 r.
+
+**Pozostałe hipotezy:** teksty ponad rynkiem — nie (także na pełnym archiwum Reddita), poza przekornym tonem mediów na świecie (H1, notebook 10) · uwaga zapowiada zmienność, ton nie zmienia reżimów, a tematy wiadomości idą za zmiennością, nie przed nią (H2, notebook 10) · powiązania z rynkami zależą od okresu, nie reżimu; z makro pomaga tylko spread Baa (H7, notebook 08) · krótkie szoki po CPI, FOMC i NFP, silniejsze po jastrzębich niespodziankach i w bessie; wpisy z Telegrama i Bluesky odzwierciedlają rynek, nie wyprzedzają go (H3, notebook 07). Dostrojenie Chronos-2 na danych BTC nie pokonało modelu liniowego (wynik negatywny, notebook 04).
+
+**LLM jako klasyfikator (notebook 11):** Qwen3-4B lepiej niż Twitter-RoBERTa odczytuje nastawienie autora (StockTwits: AUC 0,80 wobec 0,70), ale przewaga w zgodności z Fear & Greed znika po dacie wiedzy modelu; też nie przewiduje zwrotów — H1 bez zmian. Przecieku nie wykryto na poziomie istotności (data wiedzy modelu 04.2024); model pamięta jednak kierunek całych lat (bessa 2018, 2022). Drugi test, na modelach ChronoBERT uczonych tylko do danego roku, też nie wykrył przecieku w prognozie zwrotu (p = 0,18).
+
+**Dłuższa ocena H8 (test od 2021 r., poprawka Romano-Wolfa):** poprawa łącznej straty VaR/ES po ETF-ach ok. 2,1% (p = 0,011 bez poprawki, 0,035 z poprawką Romano-Wolfa); niezgoda w przejściach reżimów −1,2% (RW p = 0,024) — efekt mały, ale istotny na 5% po poprawce, ograniczony do ery ETF-ów. W dniach stresu (DVOL > p80) ogon zależny od warstw szkodzi (+2,2%).
+
+**H8 pod lupą (notebook 12):** żaden z 500 „fałszywych tłumów” (nastroje przesunięte w czasie) nie dorównał po ETF-ach prawdziwym (p = 0,002), więc zysk daje treść nastrojów, a nie dodatkowe parametry. Efekt nie przenosi się jednak na inne klasy modeli: w GAS, ES-CAViaR i lasach kwantylowych nastroje dają średnio −0,1% (p = 0,28). Zysk dają indeksy trzech grup, nie sam wskaźnik niezgody (sam rozrzut: −0,1%). Usunięcie dowolnej z 17 miar nie odwraca wyniku (od −0,8% do −3,2%), a bez pozycji największych traderów prawdziwe nastroje nadal biją fałszywe (p = 0,028), ale zysk pochodzi z niewielu dni: bez 10 najlepszych z 1075 znika.
+
+**Odporność H8 (notebook 13):** nastroje pomagają także przy silniejszym modelu bazowym (−1,7% po ETF-ach, p = 0,018) i dla 92–98% możliwych funkcji straty. Osłabiają wynik: pozycje największych traderów z ETH nie powtarzają sygnału z BTC (p = 0,66), a w dniach stresu nastroje szkodzą (+7,5%, prawie wyłącznie przed ETF-ami, głównie upadek FTX). **Najmocniejszy rywal to rynek opcji:** VaR i ES wyczytane z samych cen opcji są po ETF-ach równie dobre jak H8, a nastroje dodają do kształtu uśmiechu zmienności −1,3% (p = 0,059, na granicy). **Zakres wyniku:** zysk dotyczy prognozy na 1 dzień (−2,2%; dla 7 dni −0,1%, dla 30 dni +2,3%) i modelu typu HAR; w GARCH-MIDAS nastroje nie pomagają. Zostaje natomiast, gdy oba modele same korygują się po przekroczeniach (−2,1%, p = 0,015). **Wszystkie warianty naraz:** 93% z 2592 wyników (216 modeli, 3 daty, 4 miary) to poprawa, ale mediana wynosi −1,25% (p = 0,052, test główny minimalnie nie przechodzi), a nasz model jest lepszy niż 98% wersji. Za rozsądny szacunek efektu uznajemy więc ok. 1,2%, a nie 2,1%. Sentyment postów nic do H8 nie wnosi: zysk pochodzi z pozycji, przepływów i premii.
+
+**H8 na Ethereum (notebook 14): nie powtarza się** (+1,0% po starcie ETF-ów na ETH, p = 0,90). Test nie obala H8 dla BTC, bo z miarami dostępnymi dla ETH efekt znika także na Bitcoinie (+0,4%). Niosą go razem wiek monet z blockchaina i opcje: po ich dodaniu zysk na BTC wraca do −3,0% (p = 0,016; rozkład dodany po wynikach). H8 ograniczamy więc do Bitcoina.
+
+**Test na żywo (od 23.12.2026):** przy ok. 160 dniach wykryje efekt historyczny z prawdopodobieństwem 28%, a o połowę mniejszy z 8%. Brak istotności nie obali więc H8; liczy się znak i wielkość efektu.
 
 **Słabości, nad którymi pracujemy**
-- luka w sentymencie postów 2020–2023 (uzupełniamy archiwum Reddita),
+- sentyment postów pochodzi z gotowego modelu; własny nie okazał się lepszy, a ręcznych etykiet naszych postów jeszcze nie ma,
+- wynik H8 dotyczy jednego dnia naprzód, zależy od klasy modelu i od niewielu dni z silnymi spadkami (notebook 12),
 - efekty poza próbą są małe; wynik po ETF-ach opiera się na ok. 3 latach danych,
-- reżimy BTC różnią się ryzykiem, nie kierunkiem — część H2 („ton przewiduje kierunek reżimu”) może wymagać przeformułowania.
+- sygnał niezgody w H4 i H5 zależy od jednej miary z jednej giełdy.
 
-**Dalej:** modele ryzyka VaR/ES z niezgodą w równaniu wariancji (H8) · formalny test zmiany po ETF-ach (H6) · reakcje na zdarzenia (H3) · własny model sentymentu dostrojony do krypto i test „sentyment tekstów ponad miarami rynkowymi” (H1) · uwaga vs ton (H2) · powiązania z rynkami tradycyjnymi w reżimach (H7)."""),
+**Zrobione od ostatniej wersji:** VaR/ES poza próbą (H8, notebook 05) · filtr botów (06) · makro i niepewność (H7, 08) · test zmiany po ETF-ach i odporność na skład indeksów (H6, 09) · teksty i uwaga (H1, H2, 10) · dostrojenie Chronos-2 (04) · H3: asymetria i wpisy z Telegrama/Bluesky (07) · LLM i test przecieku (11) · dłuższa ocena H8 i prognozy na żywo z łańcuchem hashy · placebo, rada ekspertów, modele z literatury i źródła wyniku H8 (12) · silniejszy model bazowy, inne źródła pozycji, mocniejsze testy, trzy horyzonty, GARCH-MIDAS, samokorygujący się VaR i krzywa 2592 specyfikacji (13) · transfer entropy między grupami (09) · narracje w nagłówkach (10) · ChronoBERT (11) · powtórzenie H8 na Ethereum (14).
+
+**Własny model sentymentu (notebook 11):** mała sieć douczona na 190 tys. etykiet LLM dobrze go naśladuje (korelacja 0,77), ale nie spełniła kryterium ustalonego przed nauką (Fear & Greed lepiej tylko w 1 z 4 korpusów). W warstwie tłumu zostaje Twitter-RoBERTa.
+
+**Dalej:** ręczne etykiety ok. 500 postów do rozstrzygnięcia, który model sentymentu jest lepszy · ocena prognoz na żywo (test główny prerejestrowany 22.12.2026)."""),
 ]
 
 
