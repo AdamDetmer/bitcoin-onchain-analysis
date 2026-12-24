@@ -1,0 +1,72 @@
+hipoteza,pytanie,strony,efekt,p,q_BH,q_BY,istotne_5pct,po_BH,po_BY,t_ponad_3
+H1,Ton postów przewiduje zwrot w 7 dni,2,-0.60415,0.10508,0.31085,1.0,False,False,False,False
+H2,Nastrój tłumu zmienia prawdopodobieństwo przejścia reżimu,2,,0.07458,0.2407,1.0,False,False,False,False
+H3,Publikacja CPI zwiększa zmienność (vs placebo),2,,0.0,0.0,0.0,True,True,True,True
+H3,Płytszy rynek przed publikacją wzmacnia reakcję,2,0.06858,0.81666,0.92036,1.0,False,False,False,False
+H3,Jastrzębie dane obniżają cenę w 15 minut,2,-0.57177,2e-05,0.00077,0.00373,True,True,True,True
+H3,CPI wyższe od oczekiwań rynku Kalshi obniża cenę w 15 minut,2,-0.81023,0.02787,0.12466,0.60422,True,False,False,False
+H4,Niezgoda grup wyprzedza zmienność w 30 dni,2,0.0399,0.02099,0.1081,0.52397,True,False,False,False
+H5,Niezgoda grup zmienia przejścia reżimów,2,,0.00281,0.0399,0.19341,True,True,False,False
+H6,Związek grup z ryzykiem zmienił się po ETF-ach (30 dni),2,,0.53077,0.75465,1.0,False,False,False,False
+H6,Przepływ informacji instytucje -> tłum wzrósł po ETF-ach,1,6.60578,0.08982,0.27727,1.0,False,False,False,False
+H7,Niepewność (VIX) zmienia przejścia reżimów,2,,0.48686,0.75465,1.0,False,False,False,False
+H7,Makro poprawia prognozę zmienności (1 dzień),2,1.71788,0.06278,0.21226,1.0,False,False,False,False
+H8,Nastroje i niezgoda poprawiają VaR/ES po ETF-ach (test główny),1,-2.09461,0.0111,0.10538,0.51076,True,False,False,False
+H8,Placebo: przesunięte nastroje dają tyle samo,1,-2.09493,0.002,0.03543,0.17172,True,True,False,False
+H8,Wszystkie 2592 warianty naraz (mediana),1,-1.24581,0.05239,0.19577,0.94889,False,False,False,False
+H8,Nastroje w modelach z literatury,1,-0.11988,0.28324,0.54714,1.0,False,False,False,False
+H8,Rada ekspertów z tłumem,2,-0.45524,0.04753,0.19577,0.94889,True,False,False,False
+H8,Nastroje ponad rynek w samym ogonie,1,-1.97417,0.02809,0.12466,0.60422,True,False,False,False
+H8,Powtórzenie na Ethereum,1,1.02042,0.89794,0.96535,1.0,False,False,False,False
+H8,Pozycje traderów z ETH i COIN-M vs bez pozycji,1,0.19117,0.6472,0.82275,1.0,False,False,False,False
+H8,Nastroje ponad rynek opcji,1,-1.30227,0.0585,0.20768,1.0,False,False,False,False
+H8,"Więcej miar z opcji (premia, struktura, butterfly)",1,0.15667,0.6212,0.82275,1.0,False,False,False,False
+H8,Silniejszy model bazowy,1,-1.69877,0.01781,0.10538,0.51076,True,False,False,False
+H8,Niezgoda wewnątrz tłumu,1,0.28817,0.86172,0.94126,1.0,False,False,False,False
+H8,"Horyzonty 1, 7 i 30 dni razem",1,,0.50125,0.75465,1.0,False,False,False,False
+H8,GARCH-MIDAS z nastrojami,1,-0.09699,0.39443,0.68304,1.0,False,False,False,False
+H8,Samokorygujący się VaR (conformal),1,0.42689,0.72028,0.86678,1.0,False,False,False,False
+H8,Test fluktuacji (stabilność w czasie),1,,0.2064,0.44407,1.0,False,False,False,False
+H8,Nastroje w modelach foundation,1,0.03136,0.52937,0.75465,1.0,False,False,False,False
+H8,Napięcie: nietypowy układ grup,1,0.04821,0.60177,0.82165,1.0,False,False,False,False
+H8,Ogon tylko z wieku monet i opcji,1,0.07856,0.52934,0.75465,1.0,False,False,False,False
+H8,Bez dni przetasowań monet na giełdach,1,-2.05245,0.01302,0.10538,0.51076,True,False,False,False
+H8,Premia Coinbase bez kursu USDT,1,-1.70665,0.02132,0.1081,0.52397,True,False,False,False
+H8,H8 vs EVT-GARCH,1,-8.12688,6e-05,0.00131,0.00637,True,True,True,True
+H8,"H8 z bezpiecznikiem w stresie vs HAR + rynek, 2021-2026",1,-0.65752,0.17625,0.3976,1.0,False,False,False,False
+H8,"Kombinacja H8 i HAR + rynek z uczeniem wag, 2021-2026",1,-0.50912,0.12299,0.34747,1.0,False,False,False,False
+H8,H8 szkodzi w stresie (losowanie epizodów),2,7.5407,0.016,0.10538,0.51076,True,False,False,False
+H8,Przewaga H8 inna w dni robocze niż w weekend,2,1.92568,0.38928,0.68304,1.0,False,False,False,False
+H8,Więcej przekroczeń VaR w dni wygasania opcji,2,,0.29284,0.54714,1.0,False,False,False,False
+H8,Pozycje największych traderów z OKX w miejsce Binance,1,0.02614,0.53145,0.75465,1.0,False,False,False,False
+H4,Niezgoda z pozycjami z OKX wyprzedza zmienność,2,-0.01602,0.51638,0.75465,1.0,False,False,False,False
+H8,Nastroje pomagają także przy ryzyku wzrostów (prawy ogon),1,0.37258,0.68064,0.8332,1.0,False,False,False,False
+H8,"VaR i ES uczone razem, z wygaszaniem w stresie, 2021-2026",1,-0.44157,0.15186,0.38368,1.0,False,False,False,False
+H8,Kurs USDT jako osobny czynnik,1,-0.03763,0.45893,0.75465,1.0,False,False,False,False
+H8,H8 bez kalibracji DVOL na późniejszych danych,1,-1.99474,0.01285,0.10538,0.51076,True,False,False,False
+H8,H8 w dobie nowojorskiej (koniec o 16:00),1,-0.5052,0.13638,0.35862,1.0,False,False,False,False
+H8,H8 średnio dla 12 godzin końca doby,1,-0.69816,0.12724,0.34747,1.0,False,False,False,False
+H8,H8 lepsza w całym lewym ogonie (ogon-CRPS),1,-0.86455,0.0517,0.19577,0.94889,False,False,False,False
+H8,Samowzbudzające się straty (Hawkes-POT) vs HAR + rynek,1,-0.39383,0.28367,0.54714,1.0,False,False,False,False
+H8,Ogon z monet starszych niż 2 lata,1,-1.80241,0.01754,0.10538,0.51076,True,False,False,False
+H8,Ujemna gamma wyznacza dni przegranej H8,2,-2.38795,0.16212,0.38368,1.0,False,False,False,False
+H8,H8 + spread Corwina-Schultza,1,0.20759,0.64143,0.82275,1.0,False,False,False,False
+H8,H8 + spread Abdiego-Ranaldo,1,0.1846,0.77646,0.90375,1.0,False,False,False,False
+H8,H8 + Amihud,1,0.9365,0.96935,0.99744,1.0,False,False,False,False
+H8,H8 + bazis CME,1,0.12284,0.81432,0.92036,1.0,False,False,False,False
+H8,H8 + płynność netto Fed,1,0.2992,0.8307,0.92155,1.0,False,False,False,False
+H8,H8 + premia ETF-ów,1,1.97349,0.91096,0.96535,1.0,False,False,False,False
+H8,Ton Reddita ważony zaangażowaniem,1,0.33875,0.94005,0.98152,1.0,False,False,False,False
+H8,Napływ nowicjuszy na Reddicie,1,-0.2786,0.28712,0.54714,1.0,False,False,False,False
+H8,H8 + obrót na Solanie (memecoiny),1,0.55344,0.99016,1.0,1.0,False,False,False,False
+Tekst,Memecoiny odciągają tłum od Bitcoina,1,0.55208,1.0,1.0,1.0,False,False,False,False
+Tekst,Zmienność odczytana z tekstów sprzed 2021 r. (na wzór NVIX),2,,0.31892,0.58059,1.0,False,False,False,False
+H6,Bazis CME zapowiada napływy do ETF-ów,2,88.66885,0.01517,0.10538,0.51076,True,False,False,False
+H5,Niezgoda skraca spokój w modelu skoków,1,-0.21244,0.67301,0.8332,1.0,False,False,False,False
+H2,Ton postów zapowiada punkt zmiany zmienności,2,-0.07042,0.59676,0.82165,1.0,False,False,False,False
+H2,Ton mediów zapowiada punkt zmiany zmienności,2,0.08736,0.49372,0.75465,1.0,False,False,False,False
+Zmienność,TimesFM 3.0 vs HAR + rynek + warstwy (1 dzień),2,7.88332,0.21483,0.44862,1.0,False,False,False,False
+Tekst,Przeciek przyszłości w modelu językowym (ChronoBERT),1,0.01209,0.1792,0.3976,1.0,False,False,False,False
+Tekst,Tematy narracji przewidują zmienność,1,,0.77527,0.90375,1.0,False,False,False,False
+Kierunek,Polymarket vs model (Brier),2,-0.78617,0.1583,0.38368,1.0,False,False,False,False
+Kierunek,Drugi model oceniający sygnał trendu,1,-2.38361,0.64893,0.82275,1.0,False,False,False,False

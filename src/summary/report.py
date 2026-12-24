@@ -514,13 +514,13 @@ def render(N: dict, F: dict) -> str:
 
     hyp = [
         ("H8", "<b>Hipoteza główna.</b> Modele ryzyka z sentymentem i reżimem dają lepsze prognozy VaR i ES poza próbą",
-         "ok", "zrobione", 80, "Częściowe potwierdzenie: modele z bogatszą informacją wyraźnie lepsze od standardu; nastroje trzech grup dokładają 1–2% po wejściu ETF-ów. Odporne na filtr botów, spread Baa, test z 500 „fałszywymi tłumami” (p = 0,002) i usunięcie dowolnej z 17 miar (zysk maleje, znak zostaje). Efekt nie powtarza się jednak w innych klasach modeli (GAS, ES-CAViaR, lasy) i pochodzi z niewielu dni (notebook 12). Zostaje przy silniejszym modelu bazowym (−1,7%, p = 0,018), ale nie w dniach stresu; pozycje traderów z ETH nie potwierdzają sygnału z BTC. Ryzyko wyczytane z samych cen opcji daje równie dobrą prognozę, a wkład nastrojów ponad opcje jest na granicy istotności (p = 0,059; notebook 13). Zysk dotyczy tylko prognozy na 1 dzień; dla 7 i 30 dni go nie ma. W 2592 wariantach analizy 93% daje poprawę, ale typowa to ok. 1,2% (p = 0,052), więc 2,1% naszego modelu jest raczej zawyżone. Na Ethereum wynik się nie powtarza (+1,0%; notebook 14): efekt niosą wiek monet i opcje, których dla ETH nie mamy. Dalej: nowe źródła informacji z rozszerzeń (sekcja 7)."),
+         "ok", "zrobione", 80, "Częściowe potwierdzenie: modele z bogatszą informacją wyraźnie lepsze od standardu; nastroje trzech grup dokładają 1–2% po wejściu ETF-ów. Odporne na filtr botów, spread Baa, test z 500 „fałszywymi tłumami” (p = 0,002) i usunięcie dowolnej z 17 miar (zysk maleje, znak zostaje). Efekt nie powtarza się jednak w innych klasach modeli (GAS, ES-CAViaR, lasy) i pochodzi z niewielu dni (notebook 12). Zostaje przy silniejszym modelu bazowym (−1,7%, p = 0,018), ale nie w dniach stresu; pozycje traderów z ETH nie potwierdzają sygnału z BTC. Ryzyko wyczytane z samych cen opcji daje równie dobrą prognozę, a wkład nastrojów ponad opcje jest na granicy istotności (p = 0,059; notebook 13). Zysk dotyczy tylko prognozy na 1 dzień; dla 7 i 30 dni go nie ma. W 2592 wariantach analizy 93% daje poprawę, ale typowa to ok. 1,2% (p = 0,052), więc 2,1% naszego modelu jest raczej zawyżone. Przy innych godzinach końca doby poprawa jest mniejsza: średnio 0,7% (p = 0,13; notebook 16). Na Ethereum wynik się nie powtarza (+1,0%; notebook 14): efekt niosą wiek monet i opcje, których dla ETH nie mamy. Dalej: nowe źródła informacji z rozszerzeń (sekcja 7)."),
         ("H1", "Sentyment z tekstów niesie informację, której nie ma w miarach rynkowych ani w Fear &amp; Greed",
          "wip", "prawie gotowe", 80, "W większości niepotwierdzona, także na pełnym archiwum Reddita 2014–2026 (notebook 10): ton postów nie przewiduje zwrotów ani zmienności ponad rynkiem i Fear &amp; Greed, newsy krypto to w 46% echo rynku; jedynie ton mediów na świecie (GDELT) działa — przekornie (pozytywny ton → niższe zwroty, t ≈ −2,6). LLM (Qwen3-4B) też nie przewiduje zwrotów, a własny model douczony na jego etykietach nie okazał się lepszy od gotowego (notebook 11). Zostaje sprawdzenie na ręcznych etykietach."),
         ("H2", "Uwaga (ile się mówi) przewiduje zmienność, ton (jak się mówi) — kierunek reżimu",
          "ok", "zrobione", 70, "Uwaga → zmienność potwierdzona (Guardian t ≈ 3,5, Wikipedia 2,9, Google 2,3 ponad zmiennością zrealizowaną i implikowaną); ton → przejścia reżimów niepotwierdzone (mało przejść). Propozycja: „ton → kierunek ceny” (notebook 10)."),
         ("H3", "Zdarzenia informacyjne wywołują asymetryczne reakcje ceny i zachowań on-chain",
-         "ok", "zrobione", 85, "Częściowe potwierdzenie (notebook 07): CPI, FOMC i NFP wywołują silny, ale krótki szok zmienności (po CPI 2,4×, wygasa w 10–20 minut), silniejszy po jastrzębich niespodziankach i w bessie. Wpisy influencerów i kanałów z Telegrama i Bluesky opisują ruch ceny, a nie go wywołują."),
+         "ok", "zrobione", 85, "Częściowe potwierdzenie (notebook 07): CPI, FOMC i NFP wywołują silny, ale krótki szok zmienności (po CPI 2,4×, wygasa w 10–20 minut), silniejszy po jastrzębich niespodziankach i w bessie. Inflacja wyższa od oczekiwań rynku zakładów Kalshi obniża cenę o ok. 0,8% w 15 minut (p = 0,028), a przed publikacją cena nie reaguje. Wpisy influencerów i kanałów z Telegrama i Bluesky opisują ruch ceny, a nie go wywołują."),
         ("H4", "Rozbieżność tłumu, wielorybów i instytucji wyprzedza wzrost ryzyka",
          "ok", "zrobione", 90, "Częściowe potwierdzenie: zapowiada zmienność, nie kierunek ceny; ponad nastrojem tłumu tylko po wejściu ETF-ów; sygnał niesie głównie pozycjonowanie największych traderów Binance (notebook 09)."),
         ("H5", "Sentyment i rozbieżność sterują przejściami między reżimami",
@@ -562,8 +562,8 @@ def render(N: dict, F: dict) -> str:
         ("Indeks trzech grup", "Standaryzacja tylko na przeszłości, kierunki miar ustawione tak, by plus oznaczał optymizm; miary rozbieżności."),
         ("Silnik modeli reżimów", "Markov-switching i MS-GARCH z przejściami zależnymi od zmiennych (TVTP), filtr Hamiltona i wygładzanie Kima; napisany od zera, zgodny ze statsmodels co do wiarygodności."),
         ("Biblioteka testów prognoz", "Diebold-Mariano, Model Confidence Set, Kupiec, Christoffersen, DQ, QLIKE, strata kwantylowa."),
-        ("Turniej modeli", "Wspólny schemat nauki i testu dla 19 modeli: HAR, regresje, Elastic Net, XGBoost, LSTM (GPU), Chronos-2 bez uczenia i dostrojony, GARCH i MS-GARCH; dwa scenariusze, SHAP."),
-        ("Filtr botów", "Reguły na poziomie konta i kampanii dla 2,3 mln kont; sentyment liczony ponownie bez botów, z porównaniem wpływu na wszystkie wyniki (notebook 06)."),
+        ("Turniej modeli", "Wspólny schemat nauki i testu dla 21 modeli: HAR, regresje, Elastic Net, XGBoost, LSTM (GPU), Chronos-2 bez uczenia i dostrojony, GARCH i MS-GARCH; dwa scenariusze, SHAP."),
+        ("Filtr botów", "Reguły na poziomie konta i kampanii dla 3,2 mln kont; sentyment liczony ponownie bez botów, z porównaniem wpływu na wszystkie wyniki (notebook 06)."),
         ("Analiza wstępna", "Notebook 01: uwaga a zmienność, sentyment a zwroty, pierwszy model HMM, prognoza z wyjaśnieniem SHAP."),
         ("Kod i notebooki", f"Ok. {pl(N['code_lines'] / 1000, 1)} tys. linii w {N['code_files']} modułach; notebooki 00–10 i ten raport generowane z kodu; {pl(N['data_gb'], 1)} GB danych."),
     ]
@@ -612,7 +612,7 @@ def render(N: dict, F: dict) -> str:
     timeline = [
         ("XII 2026", ["Zrobione: filtr botów, archiwum Reddita, LLM i test przecieku, własny model sentymentu, zdarzenia (H3), makro (H7), test ETF (H6), Chronos-2", "Start prognoz na żywo i prerejestracja testu w przód H8 (22.12)"]),
         ("I 2027", ["Ręczne etykiety ok. 500 postów: który model sentymentu jest lepszy", "Aktualizacja BigQuery; decyzja o warstwie pozycjonowania dużych graczy"]),
-        ("II 2027", ["Jeśli własny model wygra na ręcznych etykietach: ponowny test H1 i H8", "Ewentualnie TimesFM"]),
+        ("II 2027", ["Jeśli własny model wygra na ręcznych etykietach: ponowny test H1 i H8", "Zaskoczenia makro i rynki zakładów w modelach ryzyka"]),
         ("III 2027", ["Wszystkie nowe źródła informacji w modelach ryzyka: ostateczny test H8", "Uwaga vs ton (H2)"]),
         ("IV 2027", ["Zamrożenie danych, ostateczne przeliczenie wszystkiego", "Testy odporności"]),
         ("V–VI 2027", ["Tekst pracy, przegląd literatury (SLR), poprawki"]),
@@ -697,6 +697,9 @@ def render(N: dict, F: dict) -> str:
 <div class="finding"><span class="mark n">4</span><span><b>Gdzie efektu nie ma</b>: w VaR i ES na 7 i 30 dni różnice są nieistotne (ogon zwrotów wielodniowych zależy od trendu), a prawdopodobieństwa krachu (spadek o ponad 10% w tydzień) nie przewiduje żaden model.</span></div>
 <div class="finding"><span class="mark y">5</span><span><b>To treść nastrojów, nie dodatkowe parametry</b>: ten sam model karmiony nastrojami przesuniętymi w czasie (500 „fałszywych tłumów”) ani razu nie dorównał po ETF-ach prawdziwym nastrojom (<span class="num">−2,1%</span> wobec mediany <span class="num">+0,7%</span>, <span class="num">p = 0,002</span>; notebook 12).</span></div>
 <div class="finding"><span class="mark q">6</span><span><b>Efekt zależy od klasy modelu</b>: nastroje dodane do GAS, ES-CAViaR i dwóch lasów kwantylowych zmieniają stratę po ETF-ach średnio o <span class="num">−0,1%</span> (<span class="num">p = 0,28</span>); pomagają tylko w GAS (<span class="num">−0,8%</span>).</span></div>
+
+<div class="finding"><span class="mark q">7</span><span><b>Efekt zależy od godziny końca doby</b>: przy 12 różnych godzinach poprawa wynosi średnio <span class="num">0,7%</span> (<span class="num">p = 0,13</span>), a istotna jest tylko o północy UTC, używanej w całej pracy (<span class="num">2,1%</span>). Znak jest wszędzie ten sam. Od sposobu liczenia zmienności wynik nie zależy (notebook 16).</span></div>
+<div class="finding"><span class="mark q">8</span><span><b>Zysk niosą pozycje i ceny, nie wpisy</b>: najwięcej wnosi premia Coinbase (<span class="num">−1,2</span> pkt proc.) i proporcja pozycji wszystkich kont na Binance (<span class="num">−0,9</span>); ton postów lekko szkodzi (<span class="num">+0,1</span>). Pozycje największych traderów z OKX nie powtarzają sygnału z Binance (<span class="num">p = 0,53</span>). Nastroje pomagają tylko przy ryzyku spadków, nie wzrostów (notebook 16).</span></div>
 
 <h3 id="grupy">Trzy grupy uczestników</h3>
 {fig("layers", "Cena BTC i indeksy trzech grup",
@@ -794,13 +797,13 @@ def render(N: dict, F: dict) -> str:
 <ol class="questions">
 <li><b>H2 — przeformułować?</b> Ton nie zmienia przejść między reżimami (notebook 10), a reżimy BTC różnią się ryzykiem, nie kierunkiem. Propozycja: „ton przewiduje kierunek ceny” — tu jest wynik (przekorny ton GDELT).</li>
 <li><b>Sygnał niezgody z jednej miary:</b> efekt niezgody (H4, H5; w H8 ponad 40% zysku) niesie pozycjonowanie największych traderów Binance. Czy przebudować warstwę wielorybów wokół pozycjonowania dużych graczy (więcej giełd, opcje), czy raczej pokazać to uczciwie jako ograniczenie?</li>
-<li><b>Jak sformułować wynik H8?</b> Najmocniejsza i pewna jest teza, że modele z bogatszą informacją (dane 5-minutowe, rynek opcji) prognozują ryzyko znacznie lepiej niż standard; wkład samych nastrojów jest mały (1–2%), istotny tylko po ETF-ach i widoczny głównie w modelu z ogonem zależnym od nastrojów. Czy taka postać hipotezy głównej — „informacja o uczestnikach rynku poprawia prognozy ryzyka, a jej rola rośnie po instytucjonalizacji rynku” — jest do przyjęcia?</li>
+<li><b>Jak sformułować wynik H8?</b> Najmocniejsza i pewna jest teza, że modele z bogatszą informacją (dane 5-minutowe, rynek opcji) prognozują ryzyko znacznie lepiej niż standard; wkład samych nastrojów jest mały (1–2%), istotny tylko po ETF-ach i widoczny głównie w modelu z ogonem zależnym od nastrojów. Czy taka postać hipotezy głównej — „informacja o uczestnikach rynku poprawia prognozy ryzyka, a jej rola rośnie po instytucjonalizacji rynku” — jest do przyjęcia? Ważne przy tej decyzji: efekt jest istotny tylko dla doby kończącej się o północy UTC (średnio dla 12 godzin 0,7%, p = 0,13).</li>
 <li><b>Miara wartości ekonomicznej:</b> zysk strategii zależy od trendu ceny, więc proponujemy jako główną miarę precyzję kontroli ryzyka i wymóg kapitałowy, a Sharpe'a pokazywać pomocniczo. Czy to właściwe?</li>
 <li><b>Które z propozycji</b> „do rozważenia” (sekcja 7) włączyć do pracy, a które pominąć?</li>
 </ol>
 </section>
 
-<footer>Raport generowany z aktualnych wyników (<span class="num">python -m src.summary.report</span>). Szczegóły i kod: notebooki praca_00 – praca_10 w repozytorium projektu.</footer>
+<footer>Raport generowany z aktualnych wyników (<span class="num">python -m src.summary.report</span>). Szczegóły i kod: notebooki praca_00 – praca_16 w repozytorium projektu.</footer>
 </main></div>
 """
 

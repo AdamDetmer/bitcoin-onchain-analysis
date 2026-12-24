@@ -14,7 +14,7 @@ Legenda: ✅ zrobione · 🟡 zrobione, ale wynik słaby lub niepełny · ❌ wy
 | H1 — tekst ponad rynkiem i F&G | 🟡 wstępnie nie | Posty nie mają mocy prognostycznej (\|t\| < 1,1); ton GDELT działa przekornie dla zwrotów (t ≈ −3,2). Do przeliczenia po uzupełnieniu Reddita. | 10 |
 | H2 — uwaga → zmienność, ton → reżim | 🟡 połowicznie | Uwaga zapowiada zmienność (Guardian t ≈ 3,5, Wikipedia, Google). Ton nie zmienia reżimów, ale przejść jest tylko 6–9. | 10 |
 | H3 — asymetryczne reakcje na zdarzenia | ✅ zrobione | Szoki po CPI, FOMC i NFP są silne i krótkie (10–20 min). **Asymetria:** zaskoczenie jastrzębie (wzrost rentowności 2Y) → −0,30% w 15 min i skok zmienności 2,0× tła; gołębie → +0,19% i 1,6× (równość nachyleń zmienności odrzucona, p < 0,001); w bessie BTC reakcja ~3× silniejsza (p = 0,015); placebo czyste. Wpisy Muska, Trumpa, Telegrama i Bluesky opisują rynek, nie go wyprzedzają. | 07 |
-| H4 — rozbieżność wyprzedza ryzyko | ✅ potwierdzona, 🔧 krucha | Rozrzut t ≈ 2,2–2,7. Sygnał niesie jedna miara (top_pos_ls), a bez niej t ≈ 0,7. | 02 |
+| H4 — rozbieżność wyprzedza ryzyko | ✅ potwierdzona, 🔧 krucha | Rozrzut t ≈ 2,2–2,7. Sygnał niesie jedna miara (top_pos_ls), a bez niej t ≈ 0,7. **24.12: ta sama miara z OKX go nie powtarza** (t ≈ −0,6, od 07.2024). | 02 |
 | H5 — rozbieżność steruje przejściami reżimów | 🟡 krucha | p = 0,004, ale bez top_pos_ls p = 0,07 (od 2021: 0,42). | 03 |
 | H6 — ETF-y zmieniły role uczestników | 🟡 słabe potwierdzenie | Chow p = 0,45; sup-Wald p ≈ 0,08–0,12. Instytucje silniej prowadzą tłum (spillover 3% → 6%). | 09 |
 | H7 — powiązania z rynkami zależą od reżimu | ❌ nie w tej postaci | Powiązania zależą od okresu (instytucjonalizacja), a nie od reżimu. Z miar niepewności działają MOVE i ICEA. | 08 |
@@ -95,6 +95,18 @@ Legenda: ✅ zrobione · 🟡 zrobione, ale wynik słaby lub niepełny · ❌ wy
 - Wszystko w **notebooku 13** (`src/risk/build_robust_notebook.py`).
 - ❌ **Pkt 9 — trzy horyzonty w jednym teście** (`src/risk/multi_horizon.py`): po ETF-ach średnio 0,0% (p = 0,49). H8 działa tylko na 1 dzień (−2,2%), nie na 7 (−0,1%) ani 30 dni (+2,3%).
 - ❌ **Pkt 13 — GARCH-MIDAS** (`src/risk/garch_midas.py`): nastroje w wolnym składniku zmienności −0,1% (p = 0,39). Kolejna klasa modeli bez efektu.
+- ❌ **Część II, pomysł 4 — napięcie między grupami** (`src/regimes/tension.py`, notebook 15; 24.12): autoenkoder na 17 miarach bez ceny; ogon zależny od nietypowości +0,05% wobec HAR + rynek (p = 0,60). Opisowo: najwyższa nietypowość na początku 2021 r. oraz w V 2022 (LUNA) i XI 2022 (FTX).
+- ❌ **Część II, pomysł 1 — drugi model ocenia sygnał** (`src/risk/meta_label.py`, notebook 15; 24.12): AUC 0,48; −2,4 pkt % rocznie wobec stałej pozycji (p = 0,65). Nastroje nie pomagają wybrać momentu (różnica AUC 0,00).
+- ⏳ **OSF (pkt 20b):** teksty do formularza w `thesis/raport/osf_do_wklejenia.md`.
+- 🟡 **Pkt 5 — Polymarket** (`src/market/polymarket.py`, `src/risk/polymarket_test.py`, notebook 10, sekcja 6; 24.12): 460 dni, 4884 kontrakty na cenę BTC od 09.2025. Gracze oceniają szanse tak trafnie jak HAR + rynek (Brier −0,8%, p = 0,16); średnia obu lepsza od modelu (−0,7%, p = 0,010, pomocniczo). Kierunku nie znają (p = 0,98). Ceny co 12 h dla całej historii, co godzinę tylko dla ostatnich ok. 2 miesięcy.
+- **Część IV, etapy 0–2 i część 3 (24.12).** Pełna tabela statusów: `pomysly_i_notatki.md`. Najważniejsze ustalenia:
+  - ⚠️ **„Premia Coinbase” to po ETF-ach w praktyce kurs USDT** (korelacja 0,99). Oczyszczona zachowuje 68% wkładu, sam USDT 80%. Nie pisać o niej jako o popycie z USA. Pierwszy przebieg użył kursu USDT z Bitfinexu, który okazał się szumem (korelacja 0,09 z Coinbase); poprawione tego samego dnia.
+  - ✅ **Sygnał wieku monet nie jest artefaktem przetasowań** (97% wkładu bez Mt. Gox, Coinbase i Binance; H8 −2,05%, p = 0,013).
+  - ⚠️ **„Wiek monet + opcje” same nie wystarczają** (+0,1% po ETF-ach). Wcześniejsze −3,0% (notebook 14) dotyczyło dodania ich do pozostałych miar. Ważne dla rozmowy o przeformułowaniu H8.
+  - ⚠️ **Rejestr testów:** po poprawce na 42 testy główne H8 nie przechodzi (q ok. 0,08), placebo H8 i H5 przechodzą.
+  - ✅ H8 bije EVT-GARCH o 8,1%; ❌ szkoda w stresie potwierdzona losowaniem epizodów (+7,5%, przedział 1,8–18,2); bezpiecznik i kombinacja łagodzą problem, ale nie dają istotnej przewagi na całym okresie.
+  - ❌ TimesFM 3.0 i Chronos-2: nastroje nie pomagają w VaR/ES (+0,03%), w prognozie zmienności TimesFM = Chronos-2.
+  - Błąd złapany przed pełnym przebiegiem emocji: odpowiedź „fear” zaczyna się od jednoliterowego tokenu i była gubiona.
 - 🟡 **Pkt 14 — conformal** (`src/risk/conformal.py`): naprawia kalibrację VaR i ES, ale nie obniża straty (+0,4%, p = 0,72). Zysk z nastrojów zostaje, gdy oba modele mają korektę (−2,1%, p = 0,015).
 - 🟡 **Pkt 18a — transfer entropy** (`src/etf/transfer_entropy.py`, notebook 09): wzrost przepływu instytucje → tłum po ETF-ach nieistotny (p = 0,09); najsilniejsze przepływy idą od ceny do nastrojów.
 - 🟡 **Pkt 19 — krzywa specyfikacji** (`src/risk/spec_curve.py`): 216 modeli × 3 daty × 4 miary = 2592 wyniki. 93% to poprawa, mediana −1,25%, p = 0,052, czyli test główny minimalnie nie przechodzi. Nasz model lepszy niż 98% z 216 wersji (łączna strata po 11.01.2024), więc −2,1% jest raczej zawyżone; rozsądny szacunek to ok. 1,2%. Bez postów wynik jest taki sam. **Do omówienia z promotorem.**
@@ -105,6 +117,20 @@ Legenda: ✅ zrobione · 🟡 zrobione, ale wynik słaby lub niepełny · ❌ wy
 - 🔧 **Zostało z listy:** 15 (nowsze modele foundation), 5 (Polymarket).
 
 ---
+
+### Pomysły z części IV i z drugiej listy (24.12)
+
+Pełna tabela wyników: `pomysly_i_notatki.md` (część IV) i `pomysly_i_notatki_2.md`. Najważniejsze:
+
+- ⚠️ **H8 zależy od godziny końca doby** (`src/risk/measure_checks.py`, notebook 16): średnio dla 12 godzin −0,7% (p = 0,13), istotnie tylko o północy UTC (−2,1%). Doba nowojorska: −0,5% (p = 0,14). Wpisane do wniosków notebooków 05, 00 i raportu. Decyzja o sformułowaniu H8 z promotorem powinna to uwzględniać.
+- ⚠️ **Pozycje największych traderów z OKX nie powtarzają sygnału z Binance** (`src/market/positioning_multi.py`, `src/risk/positioning_okx.py`): 0,0% (p = 0,53), korelacja −0,3; w H4 też bez efektu. OKX ma darmową historię tej miary od 22.03.2024, Bybit proporcje wszystkich kont od 08.2020.
+- ✅ **Shapley, 850 koalicji** (`src/risk/xper.py`): premia Coinbase −1,2 pkt, pozycje wszystkich kont na Binance −0,9; wieloryby razem 0,1, ton postów +0,1. CDD działa tylko w komplecie (−0,1).
+- ✅ **CDD w pasmach wieku z BigQuery** (`src/market/bigquery_age.py`, 468,7 GB; zużycie w grudniu ok. 931 z 1000 GB, więc do 1.01 bez dużych zapytań): młode monety niosą sygnał tak jak stare.
+- ✅ **H3 z prawdziwym zaskoczeniem** (`src/events/kalshi.py`, `kalshi_test.py`, notebook 07): CPI wyższe od oczekiwań rynku Kalshi o 1 odch. std obniża cenę o 0,81% w 15 minut (p = 0,028); placebo czyste. ❌ Płynność przed publikacją nie tłumaczy silniejszej reakcji w bessie (p = 0,82).
+- ✅ **Cztery sprawdzenia H8** (`src/risk/model_variants.py`): efekt tylko w lewym ogonie (prawy +0,4%, różnica p = 0,03); VaR i ES uczone razem usuwają szkodę w stresie, ale na całym okresie bez istotności (p = 0,15); kalibracja DVOL na przyszłości nieszkodliwa; osobny kurs USDT nic nie dodaje.
+- ✅ **Rejestr testów** (`src/summary/test_registry.py`): 71 testów głównych, 17 z p < 0,05, po BH 5, po BY 3. Tabela wyników negatywnych powstaje z rejestru (`negative_results.py`).
+- ✅ **Dokumentacja:** karta danych, karta modelu, odtwarzanie jednym poleceniem (`src/reproduce.py`; pełny przebieg od zera jeszcze nie uruchomiony), sumy kontrolne 62 plików.
+- 🔄 **Kolejka GPU:** emocje i przekonania o krachu (LLM), LSTM z 20 ziarnami, wektory postów, DAPT, udział tekstów AI, potem Farcaster.
 
 ## 3. Co zrobił Gemini
 

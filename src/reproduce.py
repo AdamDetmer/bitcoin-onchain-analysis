@@ -1,0 +1,106 @@
+"""Odtworzenie wyników pracy jednym poleceniem (pomysł IV-51). Uruchamiać z katalogu głównego repo.
+
+    python -m src.reproduce --freeze            # sumy SHA-256 danych surowych i panelu -> thesis/raport/sumy_danych.csv
+    python -m src.reproduce --check             # czy dane są dokładnie te same co przy zamrożeniu
+    python -m src.reproduce --list              # etapy i polecenia
+    python -m src.reproduce --run [--from 3] [--to 5] [--jobs 6] [--gpu]
+
+Etapy idą po kolei, bo każdy czyta wyniki poprzednich; w etapie polecenia też idą po kolei (każde samo używa wielu rdzeni). Etap z błędem
+zatrzymuje całość, a wznowienie to --from. Zadania na kartę graficzną (cache w data/processed) domyślnie pomijane: --gpu.
+Pobieranie danych to osobne polecenia (src.update_data); do odtworzenia pracy służą dane zamrożone, bo źródła zmieniają historię.
+"""
+from __future__ import annotations
+
+import argparse
+import csv
+import glob
+import hashlib
+import os
+import subprocess
+import sys
+import time
+
+SUMS = os.path.join("thesis", "raport", "sumy_danych.csv")
+FROZEN = ["data/raw/market/*.parquet", "data/raw/sentiment/*.parquet", "data/raw/events/*.parquet", "data/processed/sentiment_panel.parquet"]
+J = "{jobs}"
+# etap: (nazwa, [polecenia CPU], [polecenia GPU])
+STAGES = [
+    ("panel i kontrola przecieków", ["src.sentiment.panel", "src.sentiment.point_in_time"], ["src.sentiment.nlp score --model twitter --bot-filter"]),
+    ("reżimy", ["src.regimes.run", f"src.regimes.oos --jobs {J}", "src.regimes.tension"], []),
+    ("turniej zmienności", ["src.forecast.run --jobs 4"], ["src.forecast.deep", "src.forecast.finetune --final", "src.forecast.foundation"]),
+    ("VaR i ES", [f"src.risk.var_es --jobs {J}", "src.risk.var_es --multi", "src.risk.long_eval"], []),
+    ("H8: anatomia, placebo, odporność", ["src.risk.anatomy", f"src.risk.placebo --jobs {J}", "src.risk.spec_curve", "src.risk.eval_tools", "src.risk.multi_horizon", "src.risk.tail_control", "src.risk.stronger_base"], []),
+    ("H8: rywale i inne źródła", [f"src.risk.option_tail --jobs {J}", "src.risk.option_parts", "src.risk.literature", "src.risk.garch_midas", "src.risk.conformal", "src.risk.council", "src.risk.eth_replication", "src.risk.positioning",
+                                  "src.risk.stress_models", "src.risk.robust_checks", f"src.risk.tail_shape --jobs {J}"], []),
+    ("H8: co niesie efekt", [f"src.risk.premium_parts --jobs {J}", f"src.risk.cdd_clean --jobs {J}", f"src.risk.cdd_bands --jobs {J}", f"src.risk.swap_placebo --col cdd --jobs {J}", f"src.risk.xper --jobs {J}"], []),
+    ("H8: miara, godzina doby, nowe dane", [f"src.risk.measure_checks --jobs {J}", f"src.risk.measure_checks --hours --jobs {J}", f"src.risk.new_measures --jobs {J}", f"src.risk.gamma_exposure --jobs {J}", f"src.risk.engagement --jobs {J}",
+                                             f"src.risk.hours_options --jobs {J}", f"src.risk.model_variants --jobs {J}", f"src.risk.positioning_okx --jobs {J}", "src.live.bayes"], []),
+    ("makro, ETF-y, teksty, zdarzenia", ["src.macro.run", "src.etf.analysis", "src.etf.transfer_entropy", "src.textinfo.analysis", "src.regimes.side_checks", "src.meta_risk.asymmetry", "src.events.kalshi_test", "src.events.liquidity"], []),
+    ("rejestr testów i raport", ["src.summary.test_registry", "src.summary.time_machine", "src.summary.report"], []),
+]
+
+
+def files() -> list[str]:
+    return sorted({f.replace("\\", "/") for p in FROZEN for f in glob.glob(p)})
+
+
+def sha(path: str) -> str:
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        while b := f.read(2 ** 20):
+            h.update(b)
+    return h.hexdigest()
+
+
+def freeze() -> None:
+    with open(SUMS, "w", newline="", encoding="utf-8") as f:
+        w = csv.writer(f)
+        w.writerow(["plik", "bajty", "sha256"])
+        w.writerows([p, os.path.getsize(p), sha(p)] for p in files())
+    print(f"{len(files())} plików -> {SUMS}")
+
+
+def check() -> int:
+    old = {r["plik"]: r["sha256"] for r in csv.DictReader(open(SUMS, encoding="utf-8"))}
+    bad = [p for p, s in old.items() if not os.path.exists(p) or sha(p) != s]
+    print(f"zgodne: {len(old) - len(bad)} z {len(old)}" + ("; inne lub brakujące: " + ", ".join(bad) if bad else ""))
+    return len(bad)
+
+
+def module_file(cmd: str) -> bool:
+    p = cmd.split()[0].replace(".", os.sep)
+    return os.path.exists(p + ".py")
+
+
+def run(a) -> int:
+    env = os.environ | {"PYTHONIOENCODING": "utf-8", "OMP_NUM_THREADS": "1"}
+    for i, (name, cpu, gpu) in enumerate(STAGES, 1):
+        if not a.start <= i <= a.to:
+            continue
+        for c in (gpu if a.gpu else []) + cpu:
+            c, t0 = c.format(jobs=a.jobs), time.time()
+            print(f"[{i}/{len(STAGES)} {name}] {c}", flush=True)
+            if (code := subprocess.run([sys.executable, "-W", "ignore", "-m", *c.split()], env=env).returncode):
+                print(f"BŁĄD (kod {code}); po poprawce: --run --from {i}")
+                return code
+            print(f"   {time.time() - t0:.0f} s", flush=True)
+    return 0
+
+
+if __name__ == "__main__":
+    ap = argparse.ArgumentParser()
+    for k in ("freeze", "check", "list", "run", "gpu"):
+        ap.add_argument(f"--{k}", action="store_true")
+    ap.add_argument("--from", dest="start", type=int, default=1)
+    ap.add_argument("--to", type=int, default=len(STAGES))
+    ap.add_argument("--jobs", type=int, default=6)
+    a = ap.parse_args()
+    if a.freeze:
+        freeze()
+    elif a.check:
+        sys.exit(1 if check() else 0)
+    elif a.run:
+        sys.exit(run(a))
+    else:
+        for i, (n, c, g) in enumerate(STAGES, 1):
+            print(f"{i}. {n}\n   " + "\n   ".join([x.format(jobs=a.jobs) + ("" if module_file(x) else "   <- BRAK MODUŁU") for x in c] + [x + "   [GPU]" + ("" if module_file(x) else "   <- BRAK MODUŁU") for x in g]))

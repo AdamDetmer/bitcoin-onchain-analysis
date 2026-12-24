@@ -1,0 +1,56 @@
+# Datasheet: Bitcoin participant sentiment panel, 2014–2026
+
+Structure follows Gebru et al., *Datasheets for Datasets*.
+
+## Motivation
+
+The panel was built for a master's thesis that asks whether the sentiment of three groups of Bitcoin market participants (the crowd, large holders and institutions) helps to forecast market regimes and one-day tail risk. The three layers existed separately in public sources; this dataset aligns them on a common daily calendar and documents when each value was actually known.
+
+## What is released
+
+Daily aggregates only: one row per UTC day, 17 September 2014 to 21 December 2026 (4,478 rows, 212 columns). **No posts, usernames or links to posts are included.** Code to rebuild the text corpora from the original sources is in the repository.
+
+| Layer | Example columns | Original source |
+|---|---|---|
+| Crowd | mean tone of posts, Fear & Greed, funding rates, long/short ratios, Kimchi premium | corpora below; alternative.me; Binance, Deribit, Bitfinex |
+| Large holders | exchange net flows, Coin Days Destroyed, share of old coins spent | Coin Metrics, Google BigQuery public Bitcoin data |
+| Institutions | Coinbase premium, CME positions, GBTC premium, spot ETF flows, option skew, put/call ratio | Coinbase, CFTC, issuers and DefiLlama, Deribit |
+| Context | realized volatility, macro series, uncertainty indices, news counts | Binance, FRED, published indices, GDELT, Wikipedia |
+
+### Text corpora behind the tone columns
+
+| Corpus | Texts | Period | Source and terms |
+|---|---|---|---|
+| Tweets about Bitcoin | 21.7 million | 2010–Mar 2023, with gaps (none in 2020) | two Kaggle collections, CC0 |
+| Reddit submissions | 3.55 million | 2012–2026 | Arctic Shift archive |
+| Bluesky posts | 1.40 million | Feb 2023–2026 | official AT Protocol API |
+| Hacker News | 203 thousand | 2010–2026 | official Algolia API |
+| Crypto news headlines (CryptoVision) | 119 thousand | Aug 2017–Aug 2025 | Mendeley Data, CC BY 4.0 |
+| The Guardian | 4.8 thousand | Jun 2011–2026 | official API |
+
+## Processing
+
+- **Tone** is the probability of positive minus negative from Twitter-RoBERTa (`cardiffnlp/twitter-roberta-base-sentiment-latest`), averaged per day.
+- **Automated accounts** are removed with published rules (name, posting volume, repeated templates, round-the-clock activity, price tickers, link feeds) plus a campaign rule for copy-pasted text. Accounts flagged as automated wrote 50% of tweets, 61% of Bluesky posts and 6% of Reddit submissions. The rules were not validated against a labelled bot set.
+- **Timing.** A test on 16 random past days rebuilt the panel from data available on that day only; no variable depended on later data. Standardisation uses the previous 365 days, never the current one.
+
+## Known problems
+
+- **Tweets have gaps and end in March 2023.** There are none from 2020, and only about 100 days a year in 2021 and 2022. The two collections used different keywords and sampling, so counts are not comparable between them. Use tone and shares, not volumes.
+- **Sources enter and leave the panel.** The number of measures behind each layer therefore changes over time; `src/divergence/index.py` returns it together with the layer indices.
+- **The Coinbase premium mostly tracks the USDT/USD rate** after January 2024 (correlation 0.99). It should not be read as a clean measure of US demand.
+- **Coin Days Destroyed mixes selling with exchange reshuffling.** Known reshuffles do not drive the thesis results, but single days can be dominated by them.
+- **Days end at midnight UTC.** The main risk-forecast result is much weaker when the day ends at other hours; anyone using the panel for daily forecasting should check this.
+- **Language.** Posts were not filtered by language, while the tone model was trained on English. On Bluesky, 85% of posts with a language tag are English, and about half have no tag. Tone for other languages is unreliable.
+
+## Recommended and discouraged uses
+
+Suitable for research on volatility, tail risk, attention and market structure. Not suitable for identifying or profiling individual users, and not evidence that sentiment predicts the direction of prices: in this project it did not.
+
+## People and privacy
+
+The corpora contain public posts written by people who were not asked for consent. For that reason raw texts and account names stay out of the release, and only daily averages are shared. Hand labels, if released, will contain post identifiers and labels without text.
+
+## Maintenance
+
+File checksums are listed in `sumy_danych.csv`, and `python -m src.reproduce --check` verifies a local copy. Several providers revise history, so rebuilding from the sources may not give identical numbers.
