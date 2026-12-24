@@ -45,9 +45,9 @@ OUT = os.path.join("data", "processed", "risk", "stronger_base.json")
 STRONG = ["q_d", "q_x_har", "rsneg_d", "rsneg_w", "jump_d"]
 
 
-def intraday_features() -> pd.DataFrame:
+def intraday_features(k: pd.DataFrame | None = None) -> pd.DataFrame:
     """Miary dzienne ze świec 5-minutowych (te same zasady co src.market.binance_klines.realized_volatility)."""
-    k = pd.read_parquet("data/raw/market/btc_5m.parquet", columns=["ts", "close"])
+    k = pd.read_parquet("data/raw/market/btc_5m.parquet", columns=["ts", "close"]) if k is None else k
     s = k.set_index("ts")["close"]
     r = np.log(s).diff()
     r[s.index.to_series().diff() != pd.Timedelta(minutes=5)] = np.nan

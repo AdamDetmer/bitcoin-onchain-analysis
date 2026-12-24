@@ -27,9 +27,9 @@ CELLS = [
 
 **Cel:** średnia wariancja dzienna w kolejnych 1, 7 i 30 dniach, mierzona zmiennością zrealizowaną z 5-minutowych zwrotów (Binance). Główna miara błędu: **QLIKE** (Patton, 2011) — odporna na szum w zmienności zrealizowanej, karze zaniżanie ryzyka mocniej niż zawyżanie.
 
-**Modele:** naiwny (bieżąca zmienność) · **HAR** (Corsi, 2009 — standard w prognozie zmienności; u nas z dniem tygodnia prognozowanego dnia, bo zmienność BTC ma silny efekt weekendowy) · HAR z grupami zmiennych (OLS) · Elastic Net i XGBoost na wszystkich zmiennych · XGBoost bez naszych warstw · **LSTM** (sieć rekurencyjna, okno 30 dni, średnia z 5 sieci) · **Chronos-2** (model typu foundation, bez uczenia na naszych danych; sama historia zmienności albo z kowariantami rynku i warstw) · **Chronos-2 dostrojony** na historii BTC (sekcja 3a) · GARCH-t · MS(2)-GARCH-t · MS(2)-GARCH-t z rozrzutem w przejściach (notebook 03).
+**Modele:** naiwny (bieżąca zmienność) · **HAR** (Corsi, 2009 — standard w prognozie zmienności; u nas z dniem tygodnia prognozowanego dnia, bo zmienność BTC ma silny efekt weekendowy) · HAR z grupami zmiennych (OLS) · Elastic Net i XGBoost na wszystkich zmiennych · XGBoost bez naszych warstw · **LSTM** (sieć rekurencyjna, okno 30 dni, średnia z 5 sieci) · **Chronos-2** (model typu foundation, bez uczenia na naszych danych; sama historia zmienności albo z kowariantami rynku i warstw) · **Chronos-2 dostrojony** na historii BTC (sekcja 3a) · **TimesFM 3.0** (nowszy model Google, bez uczenia; jego dane treningowe kończą się w XI 2023) · GARCH-t · MS(2)-GARCH-t · MS(2)-GARCH-t z rozrzutem w przejściach (notebook 03).
 
-Kod LSTM i Chronos-2: `src/forecast/deep.py`, dostrojenie Chronos-2: `src/forecast/finetune.py`.
+Kod LSTM i Chronos-2: `src/forecast/deep.py`, dostrojenie Chronos-2: `src/forecast/finetune.py`, TimesFM 3.0: `src/forecast/foundation.py`.
 
 Kod: `src/forecast/` (zmienne: `features.py`, modele: `models.py`, przebieg: `run.py`)."""),
     CODE("""import json, os
@@ -71,6 +71,7 @@ ORDER = ["Naiwny", "HAR", "HAR + rynek", "HAR + warstwy", "HAR + rynek + warstwy
          "Elastic Net: wszystko", "XGBoost: HAR + rynek", "XGBoost: wszystko",
          "LSTM: HAR + rynek", "LSTM: wszystko", "Chronos-2: sama zmienność", "Chronos-2: + rynek i warstwy",
          "Chronos-2 dostrojony: sama zmienność", "Chronos-2 dostrojony: + rynek i warstwy",
+         "TimesFM 3.0: sama zmienność", "TimesFM 3.0: + rynek i warstwy",
          "GARCH-t", "MS(2)-GARCH-t", "MS(2)-GARCH-t + rozrzut (TVTP)"]
 SCHEMES = {"A": "A: uczony raz", "B": "B: uczony co miesiąc"}
 print(f"Nauka do {meta['train_end']}, test {meta['test_start']} – {meta['test_end']}; policzono {meta['policzono']}")"""),
@@ -139,7 +140,9 @@ Porównania parami: ten sam model z daną grupą zmiennych i bez niej.
          ("MS(2)-GARCH-t + rozrzut (TVTP)", "MS(2)-GARCH-t", "rozrzut w przejściach MS-GARCH"),
          ("Chronos-2 dostrojony: sama zmienność", "Chronos-2: sama zmienność", "dostrojenie Chronos-2 (sama zmienność)"),
          ("Chronos-2 dostrojony: + rynek i warstwy", "Chronos-2: + rynek i warstwy", "dostrojenie Chronos-2 (z rynkiem i warstwami)"),
-         ("Chronos-2 dostrojony: + rynek i warstwy", "HAR + rynek + warstwy", "Chronos-2 dostrojony vs model liniowy")]
+         ("Chronos-2 dostrojony: + rynek i warstwy", "HAR + rynek + warstwy", "Chronos-2 dostrojony vs model liniowy"),
+         ("TimesFM 3.0: + rynek i warstwy", "Chronos-2: + rynek i warstwy", "TimesFM 3.0 vs Chronos-2 (z rynkiem i warstwami)"),
+         ("TimesFM 3.0: + rynek i warstwy", "HAR + rynek + warstwy", "TimesFM 3.0 vs model liniowy")]
 rows = []
 for a, b, label in PAIRS:
     for s in SCHEMES:

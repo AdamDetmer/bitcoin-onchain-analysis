@@ -50,7 +50,7 @@ LAYERS = {
         ("top_pos_ls", +1, "log", "Binance: long/short największych traderów (pozycje)"),
     ],
     "instytucje": [
-        ("coinbase_premium_pct", +1, "level", "Premia Coinbase (popyt z USA)"),
+        ("coinbase_premium_pct", +1, "level", "Premia Coinbase (cena w USD vs świat, głównie kurs USDT)"),
         ("cot_assetmgr_net_pct", +1, "level", "CME: pozycja netto zarządzających aktywami"),
         ("gbtc_premium_pct", +1, "pre_etf", "Premia GBTC (do konwersji na ETF)"),
         ("etf_flow_total_musd", +1, "sum7", "Przepływy netto do spotowych ETF-ów"),

@@ -20,7 +20,8 @@ from __future__ import annotations
 import time
 
 from src.events import macro_calendar
-from src.market import (binance_futures, binance_klines, bitfinex_margin, blockchain_com, cftc_cot, coinbase_premium,
+from src.live import competitors
+from src.market import (bgeometrics, binance_futures, binance_klines, bitfinex_margin, blockchain_com, cftc_cot, coinbase_premium,
                         coinmetrics_onchain, deribit, deribit_options_sentiment, etf_flows, fear_greed, kimchi_premium,
                         macro, price, stablecoins)
 from src.sentiment import panel
@@ -33,8 +34,10 @@ STEPS = [
     ("Wikipedia", wikipedia.main),
     ("Deribit (DVOL, funding)", deribit.main),
     ("opcje Deribit (skośność, put/call)", deribit_options_sentiment.update_recent),
+    ("rywale H8 (świece 5 min, krótkie opcje)", competitors.main),
     ("margin Bitfinex", bitfinex_margin.update_recent),
     ("CoinMetrics", coinmetrics_onchain.main),
+    ("CDD (bitcoin-data.com)", bgeometrics.main),
     ("CFTC", cftc_cot.main),
     ("stablecoiny", stablecoins.main),
     ("premia Coinbase", coinbase_premium.main),

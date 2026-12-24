@@ -1,0 +1,122 @@
+"""Buduje notebook 16: co niesie efekt H8 i od czego zależy (część IV listy pomysłów).
+
+Wymaga wyników: xper, premium_parts, cdd_clean, cdd_bands, swap_placebo --col cdd, measure_checks (także --hours), hours_options, new_measures,
+engagement, memecoins, gamma_exposure, tail_shape, stress_models, seed_check, model_variants, positioning_okx, src.live.bayes (kolejność: src/reproduce.py)
+Uruchomienie z katalogu głównego repo:
+    python -m src.risk.build_inside_notebook
+"""
+import os
+
+import src.risk.build_council_notebook as B
+from src.risk.build_eth_notebook import CELLS as ETH
+
+MD, CODE = B.MD, B.CODE
+NB_PATH = os.path.join("notebooks", "praca_16_co_niesie_h8.ipynb")
+
+CELLS = [
+    MD("""# Co niesie efekt H8 i od czego on zależy
+
+Główny wynik pracy: po starcie ETF-ów (11.01.2024) model z nastrojami i niezgodą grup lepiej prognozuje jednodniowe ryzyko niż sam rynek (strata o 2,1% niższa). Ten notebook sprawdza dwie rzeczy:
+
+1. **Które dane to niosą** i czy naprawdę mierzą to, co mówi ich nazwa („popyt z USA”, „sprzedaż starych monet”).
+2. **Od czego wynik zależy**: od godziny, o której kończy się doba, od miary zmienności, od losowości uczenia, od dni stresu.
+
+**Jak czytać liczby.** Strata łączy VaR i ES na poziomach 1%, 2,5% i 5%; niższa = lepsza prognoza ryzyka. Zmianę podajemy w procentach względem modelu odniesienia „HAR + rynek”, więc **minus oznacza poprawę**. Poziome kreski to 95% przedziały.
+
+**Status:** analizy eksploracyjne. Test główny i próg decyzji każdej z nich zapisano w kodzie przed uruchomieniem."""),
+    CODE(ETH[1]["source"].split("ER = json.load")[0] + """J = lambda f: json.load(open(f"{R}/{f}.json", encoding="utf-8"))
+FULL = -2.0946106
+fmt = lambda t, p="p_jednostronne", z="zmiana_pct": [f"{a:+.2f}% (p {b:.3f})" for a, b in zip(t[z], t[p])]
+etf = lambda f, k="tests": pd.DataFrame(J(f)[k]).query("okres == 'po ETF'").set_index("wariant")
+""" + "pl_num" + ETH[1]["source"].split("pl_num", 1)[1]),
+    MD("""## 1. Sprawiedliwy podział zysku między 17 miar
+
+Usuwanie po jednej mierze nie sumuje się do całości, bo miary działają razem. Wartość Shapleya to średni wkład miary po dołożeniu jej w różnych kolejnościach (60 kolejności, model za każdym razem uczony od nowa). Wkłady sumują się dokładnie do zysku całego modelu. Kreska to dwa błędy losowania kolejności, a nie niepewność samych danych."""),
+    CODE("""from src.divergence.index import LAYERS
+NAZWY = {c: o.split(" (")[0] for v in LAYERS.values() for c, _, _, o in v} | {"snt_social": "Ton postów: tweety, Reddit, Bluesky"}
+XP = J("xper"); t = pd.DataFrame(XP["wklady"]).sort_values("wklad_pkt", ascending=False)
+KOL = {"tlum": BLUE, "wieloryby": ORANGE, "instytucje": AQUA, "media": "#8a6fd1"}
+fig, ax = plt.subplots(figsize=(9.5, 5.6)); y = np.arange(len(t))
+ax.barh(y, t["wklad_pkt"], xerr=2 * t["blad"], color=[KOL.get(w, MUTED) for w in t["warstwa"]], height=0.62, error_kw=dict(ecolor=INK2, elinewidth=1))
+ax.axvline(0, color=INK2, lw=0.8); ax.set_yticks(y, t["miara"].map(NAZWY)); ax.grid(axis="y", visible=False)
+ax.legend(handles=[plt.Rectangle((0, 0), 1, 1, color=KOL.get(w, MUTED)) for w in dict.fromkeys(t["warstwa"][::-1])], labels=[w.replace("tlum", "tłum") for w in dict.fromkeys(t["warstwa"][::-1])], frameon=False, loc="lower right", bbox_to_anchor=(1, 0.55), title="warstwa")
+ax.set_xlabel("wkład w zmianę straty (punkty procentowe), w lewo = miara poprawia prognozę"); ax.set_title("Wkład każdej miary w efekt H8, po ETF-ach"); fig.tight_layout(); plt.show()
+print(f"Puste warstwy: {XP['puste']:+.2f}%, komplet miar: {XP['komplet']:+.2f}%")
+t.groupby("warstwa")["wklad_pkt"].sum().sort_values().round(2).rename("suma wkładów warstwy (pkt %)").to_frame()"""),
+    MD("""## 2. Czy te dane mierzą to, co mówi ich nazwa?
+
+Bez wieku przenoszonych monet (CDD) albo bez premii Coinbase pełny model traci najwięcej. Podmieniamy każdą na wersję „oczyszczoną” i pytamy, jaka część jej wkładu zostaje (100% = tyle co oryginał, 0% = tyle co po usunięciu miary). **Próg ustalony z góry: co najmniej 50%.** Linia przerywana to placebo: 95% losowo przesuniętych w czasie szeregów CDD zostawia mniej niż ta wartość."""),
+    CODE("""SP = J("swap_placebo_cdd"); ks = {"premia": J("premium_parts")["zachowana_czesc"], "czyste": J("cdd_clean")["zachowana_czesc"], "wiek": J("cdd_bands")["zachowana_czesc"]}
+A = [("Premia bez kursu USDT", ks["premia"]["bez USDT"]), ("Sam kurs USDT", ks["premia"]["sam USDT"]), ("Premia w sesji USA", ks["premia"]["sesja USA"]), ("Premia poza sesją USA", ks["premia"]["poza sesją"])]
+Bb = [("CDD bez znanych przetasowań giełd", ks["czyste"]["bez znanych"]), ("CDD bez wszystkich skoków", ks["czyste"]["bez skoków"]), ("CDD bez zwykłych przeniesień", ks["wiek"]["bez przeniesień"]), ("Monety do 155 dni", ks["wiek"]["do 155 dni"]),
+     ("Monety 155–365 dni", ks["wiek"]["155-365 dni"]), ("Monety 1–2 lata", ks["wiek"]["1-2 lata"]), ("Monety 2–5 lat", ks["wiek"]["2-5 lat"]), ("Monety ponad 5 lat", ks["wiek"]["5+ lat"])]
+fig, axs = plt.subplots(1, 2, figsize=(12, 3.9), gridspec_kw={"wspace": 0.75})
+for ax, D, ttl, c in ((axs[0], A, "Premia Coinbase", ORANGE), (axs[1], Bb, "Wiek przenoszonych monet (CDD)", BLUE)):
+    y = np.arange(len(D))[::-1]; v = [100 * x for _, x in D]; ax.barh(y, v, color=c, height=0.6); ax.set_yticks(y, [n for n, _ in D]); ax.set_xlim(0, 112); ax.grid(axis="y", visible=False)
+    for i, x in zip(y, v): ax.text(x + 1.5, i, f"{x:.0f}%", va="center", color=INK, fontsize=9)
+    ax.set_title(ttl); ax.set_xlabel("zachowana część wkładu miary (%)")
+axs[1].axvline(100 * SP["p95"], color=INK, lw=1, ls="--"); axs[1].text(100 * SP["p95"] + 1, len(Bb) - 0.42, "placebo 95%", fontsize=8, color=INK2)
+plt.show()
+b = pd.concat([etf("premium_parts"), etf("cdd_clean").drop(index="pełny model"), etf("cdd_bands").drop(index=["pełny model", "bez CDD"])]); b["zmiana vs HAR + rynek"] = fmt(b); b[["zmiana vs HAR + rynek"]]"""),
+    MD("""### Pozycje największych traderów: czy druga giełda mówi to samo?
+
+Część sygnału niosą pozycje największych traderów na jednym kontrakcie Binance. OKX publikuje tę samą miarę od marca 2024 r. Podstawiamy ją w miejsce Binance i porównujemy z modelem bez pozycji traderów. Bybit podaje tylko proporcje wszystkich kont, więc zastępuje podobną miarę tłumu."""),
+    CODE("""OK = J("positioning_okx"); t = pd.DataFrame(OK["tests"]).query("okres == 'dni z OKX'"); t["wynik"] = fmt(t)
+print(f"Te same dni dla wszystkich wariantów ({t['n'].iloc[0]} dni, od {OK['od']}):"); display(t.pivot_table(index="wariant", columns="odniesienie", values="wynik", aggfunc="first", sort=False).fillna("–"))
+print("Korelacje standaryzowanych miar:"); pd.DataFrame(OK["korelacje_z"]).round(2)"""),
+    MD("""## 3. O której kończy się doba?
+
+Kryptowaluty handluje się bez przerwy, więc „dzień” jest umowny. W całej pracy doba kończy się o północy UTC, bo tak publikowane są prawie wszystkie dane. Tu przesuwamy koniec doby na 12 godzin i liczymy H8 od nowa, z tym samym zestawem miar opóźnionych tak, by nic nie pochodziło z przyszłości. **Reguła ustalona z góry:** efekt nie zależy od godziny, jeśli średnia ze wszystkich 12 godzin jest istotna."""),
+    CODE("""H = J("day_end_hours"); h = pd.DataFrame(H["tests"]).query("okres == 'po ETF'").sort_values("godzina_utc"); se = (h["zmiana_pct"] / h["t"]).abs()
+fig, ax = plt.subplots(figsize=(10.5, 3.7)); ax.errorbar(h["godzina_utc"], h["zmiana_pct"], yerr=1.96 * se, fmt="o", ms=8, color=BLUE, elinewidth=2)
+ax.axhline(0, color=INK2, lw=0.8, ls=":"); m = H["laczny"]["zmiana_pct"]; ax.axhline(m, color=ORANGE, lw=1.6); ax.text(23.2, m, f"średnia 12 godzin\\n{pl_num(m, 2)}%", color=INK, fontsize=9, va="center")
+ax.annotate("północ UTC\\n(ta praca)", (0, H["polnoc"]), xytext=(9, -26), textcoords="offset points", fontsize=9, color=INK); ax.annotate("zamknięcie giełd w USA: 20 lub 21 UTC", (20, 1.45), fontsize=9, color=INK2, ha="center")
+ax.set_xticks(range(0, 24, 2)); ax.set_xlim(-1, 27); ax.set_xlabel("godzina końca doby (UTC)"); ax.set_ylabel("zmiana straty (%)"); ax.set_title("Efekt H8 zależnie od tego, kiedy kończy się doba (w dół = lepiej)"); fig.tight_layout(); plt.show()
+print(f"Test łączny: {m:+.2f}% (p = {H['laczny']['p_jednostronne']:.3f}); mediana {H['mediana']:+.2f}%; godzin z p < 0,05: {H['godziny_p005']} z {H['godziny']}")
+o = pd.DataFrame(J("hours_options")["laczne"]); o["wynik (6 godzin)"] = fmt(o); print("Inne dane w ogonie, średnio dla 6 godzin (pomocniczo):"); o.set_index("ogon")[["wynik (6 godzin)", "p_holm"]].round(3)"""),
+    MD("""## 4. Czy wynik zależy od miary zmienności i od losowości uczenia?
+
+Zmienność dzienną da się policzyć na wiele sposobów. Podmieniamy miarę w obu porównywanych modelach. Osobno: modele uczące się losowo (XGBoost, lasy, LSTM) uruchamiamy z 20 ziarnami losowości i sprawdzamy, czy wniosek „dodatkowe dane nie pomagają” zależy od ziarna."""),
+    CODE("""g = etf("measure_checks"); nm = ["UTC, 5 min (praca)", "RV: 1 min", "RV: 15 min", "RV: 60 min", "RV: realized kernel", "RV: 60 min, Coinbase", "UTC, dane opóźnione", "Nowy Jork 16:00"]
+fig, ax = plt.subplots(figsize=(9.5, 4.4)); forest(ax, g.loc[nm], ["Co 5 min (ta praca)", "Co 1 min", "Co 15 min", "Co 60 min", "Realized kernel", "Co 60 min, cena z Coinbase", "Dane nastrojów opóźnione o dzień", "Doba nowojorska (koniec 16:00)"], "Efekt H8 przy innych miarach zmienności, po ETF-ach"); fig.tight_layout(); plt.show()
+SE = pd.DataFrame(J("seeds")["dodane_dane"]); SE["różnica (pkt %)"] = [f"{a:+.1f} ({b:+.1f} do {c:+.1f})" for a, b, c in zip(SE["mediana_pkt"], SE["min"], SE["max"])]
+print("Model z dodatkowymi danymi wobec tego samego modelu bez nich, prognoza zmienności; mediana (min do max) z 20 ziaren, plus = dodatkowe dane szkodzą:")
+SE.rename(columns={"h": "horyzont (dni)", "ziarna_gorsze": "ziarna, w których szkodzą"}).set_index("porownanie")[["horyzont (dni)", "różnica (pkt %)", "ziarna, w których szkodzą"]]"""),
+    MD("""## 5. Czy da się to jeszcze poprawić?
+
+Każdą nową daną dokładamy do modelu H8 i porównujemy z H8 bez niej. Zero oznacza, że nic nie wnosi. Po poprawce na liczbę prób żadna zmiana nie jest istotną poprawą."""),
+    CODE("""N = pd.concat([pd.DataFrame(J(f)["tests"]) for f in ("new_measures", "engagement")]).assign(k="p_jednostronne"); q = pd.DataFrame(J("gamma_exposure")["vs_pelny"]); mc = pd.DataFrame(J("memecoins")["tests"])
+D = pd.concat([N, q[q["vs"] == "H8"], mc]).sort_values("zmiana_pct", ascending=False); D["wariant"] = D["wariant"].replace({"H8, ton ważony": "Ton Reddita ważony zaangażowaniem", "H8 + gex": "H8 + gamma opcji", "H8 + nowicjusze": "H8 + udział nowicjuszy na Reddicie", "H8 + liczba nowych": "H8 + liczba nowych kont na Reddicie", "H8 + Solana": "H8 + ruch na Solanie (memecoiny)", "H8 + wszystkie": "H8 + wszystkie nowe miary naraz"}); D = D[D["wariant"].str.contains("^H8 [+]|ważony")]
+fig, ax = plt.subplots(figsize=(9.5, 0.42 * len(D) + 1.2)); y = np.arange(len(D)); ax.scatter(D["zmiana_pct"], y, s=70, color=BLUE, zorder=3); ax.hlines(y, 0, D["zmiana_pct"], color=BLUE, lw=2)
+for a, i in zip(D["zmiana_pct"], y): ax.annotate(pl_num(a, 2) + "%", (a, i), xytext=(9 if a >= 0 else -9, 0), textcoords="offset points", ha="left" if a >= 0 else "right", va="center", fontsize=9)
+ax.axvline(0, color=INK2, lw=0.8); ax.set_yticks(y, D["wariant"]); ax.grid(axis="y", visible=False); ax.margins(x=0.18); ax.set_xlabel("zmiana straty vs H8 (%), w prawo = gorzej"); ax.set_title("Nowe dane dołożone do modelu H8, po ETF-ach"); fig.tight_layout(); plt.show()
+TS = pd.DataFrame(J("tail_shape")["tests"]); TS["wynik"] = [f"{a:+.2f} (p {b:.3f})" for a, b in zip(TS["zmiana"], TS["p_jednostronne"])]
+print("Inne sposoby opisu ogona (zmiana w %, minus = lepiej; ogon-CRPS ocenia cały lewy ogon naraz):"); TS[TS["okres"] == "po ETF"].set_index(["pomysl", "model", "odniesienie", "miara"])[["wynik"]]"""),
+    MD("""## 6. Kiedy H8 szkodzi: epizody stresu
+
+Stres = dni, w których indeks strachu z opcji (DVOL) jest wyższy niż w 80% wcześniejszej historii. Sąsiednie dni stresu nie są niezależne, dlatego losujemy całe epizody, a nie pojedyncze dni."""),
+    CODE("""S = J("stress_models"); e = S["epizody"]; L = pd.DataFrame(e["lista"]); T = pd.DataFrame(S["tests"]); T["wynik"] = fmt(T)
+fig, ax = plt.subplots(figsize=(9.5, 3.4)); y = np.arange(len(L))[::-1]; ax.barh(y, L["srednia"], color=[ORANGE if v > 0 else BLUE for v in L["srednia"]], height=0.6)
+ax.axvline(0, color=INK2, lw=0.8); ax.set_yticks(y, [f"{a} – {b} ({n} dni)" for a, b, n in zip(L["od"], L["do"], L["dni"])]); ax.grid(axis="y", visible=False)
+ax.set_xlabel("o ile strata H8 jest wyższa niż HAR + rynek (% średniej straty); w prawo = H8 szkodzi"); ax.set_title("Osiem epizodów stresu 2021–2026"); fig.tight_layout(); plt.show()
+print(f"Średnio w stresie {e['zmiana_pkt']:+.1f} pkt, 95% przedział {e['ci95'][0]:.1f} do {e['ci95'][1]:.1f}, p = {e['p_dwustronne']:.3f}")
+T.pivot_table(index=["model", "odniesienie"], columns="okres", values="wynik", aggfunc="first", sort=False).fillna("–")"""),
+    MD("""### Wzrosty, uczenie VaR i ES razem, skala DVOL, osobny kurs USDT
+
+Cztery dodatkowe sprawdzenia (reguły w `src/risk/model_variants.py`). „Dni stresu” liczone są tu względem tej samej straty odniesienia co cały okres 2021–2026."""),
+    CODE("""MV = pd.DataFrame(J("model_variants")["tests"]); m = MV[MV["okres"].isin(["po ETF", "2021–2026", "dni stresu"])].copy(); m["p"] = m["p_jednostronne"].fillna(m.get("p_dwustronne"))
+m["wynik"] = fmt(m, "p"); m.pivot_table(index=["model", "odniesienie"], columns="okres", values="wynik", aggfunc="first", sort=False).fillna("–")"""),
+    MD("""## 7. Ile powiedzą nam prognozy na żywo?
+
+Łączymy dotychczasowy wynik z ostrożnym założeniem wyjściowym (efekt najpewniej bliski zeru) i pytamy, jakie jest prawdopodobieństwo, że nastroje naprawdę poprawiają prognozę ryzyka. Potem dokładamy trzy możliwe wyniki testu na żywo (do 31.05.2027)."""),
+    CODE("""BY = J("bayes"); rows = {}
+for k, n in (("12 godzin", "średnia z 12 godzin końca doby"), ("tylko północ", "tylko północ UTC")):
+    d = BY[k]; rows[(n, "dziś, po danych historycznych")] = d["po_historii"]; rows |= {(n, x): v for x, v in d["przyklady"].items() if isinstance(v, dict)}
+Q = pd.DataFrame(rows).T; pd.DataFrame({"P(H8 poprawia)": [f"{100 * v:.0f}%" for v in Q["p_poprawa"]], "P(poprawia o ponad 1%)": [f"{100 * v:.0f}%" for v in Q["p_poprawa_ponad_1pct"]], "95% przedział efektu": [f"{a:+.1f}% do {b:+.1f}%" for a, b in Q["przedzial_95"]]}, index=pd.MultiIndex.from_tuples(Q.index, names=["dane", "moment"]))"""),
+    MD("## 8. Wnioski\n\n_WNIOSKI_"),
+]
+
+if __name__ == "__main__":
+    from src.risk.inside_conclusions import TEXT
+    B.CELLS, B.NB_PATH = CELLS, NB_PATH
+    B.build(TEXT)

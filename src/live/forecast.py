@@ -84,6 +84,11 @@ def compute(X, groups, T, r) -> tuple[pd.DataFrame, pd.Timestamp]:
         q = np.quantile(w, lv)
         hs[f"VaR{lv:g}"], hs[f"ES{lv:g}"] = q, w[w <= q].mean()
     rows.append(pd.DataFrame([hs]))
+    try:                                    # rywale H8 (analizy dodatkowe) - ich błąd nie blokuje prognoz głównych
+        from src.live import competitors
+        rows += [f.assign(h=1) for f in competitors.forecasts(X, groups, T["y1"], rn, R, Rn)]
+    except Exception as exc:                # noqa: BLE001
+        print(f"Rywale H8 pominięci: {type(exc).__name__}: {str(exc)[:200]}")
     out = pd.concat(rows, ignore_index=True)
     out["origin"] = t                       # dzień, na którego koniec znamy dane
     out["date"] = R                         # pierwszy prognozowany dzień

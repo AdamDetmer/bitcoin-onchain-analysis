@@ -34,7 +34,8 @@ def predict_raw(f, lv, cov, known, dates, use_cov) -> pd.DataFrame:
     for d in dates:
         t = lv.loc[:d].iloc[-CONTEXT:]
         y.append(t.to_numpy(np.float32))
-        k.append(known.loc[t.index[0]:d + pd.Timedelta(days=H), KNOWN].to_numpy(np.float32).T)
+        days = t.index.append(pd.date_range(d + pd.Timedelta(days=1), periods=H))         # po dniach historii: panel może mieć lukę
+        k.append(known.loc[days, KNOWN].to_numpy(np.float32).T)
         if use_cov:
             z.append(cov.loc[t.index, COV].to_numpy(np.float32).T)
     res = f.predict_batch(contexts=y, horizon=H, past_only_covariates=z, past_future_covariates=k, make_positive=False)

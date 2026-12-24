@@ -48,9 +48,12 @@ SMILE = ["sm_slope", "sm_curv", "sm_term"]
 
 
 def smile(path: str) -> dict:
+    return smile_from_trades(pd.Timestamp(os.path.basename(path)[:10]), pd.read_parquet(path))
+
+
+def smile_from_trades(day: pd.Timestamp, t: pd.DataFrame) -> dict:
     from src.market.deribit_iv_history import parse_instruments
-    out = {"date": pd.Timestamp(os.path.basename(path)[:10])}
-    t = pd.read_parquet(path)
+    out = {"date": day}
     if t.empty:
         return out
     t = parse_instruments(t)

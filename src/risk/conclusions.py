@@ -18,6 +18,8 @@ TEXT = """**Wynik wstępny dla H8: częściowe potwierdzenie.** Modele ryzyka ko
 
 8. **Dużych spadków nastroje nie zapowiadają.** Spadek o ponad 10% w tydzień jest praktycznie nieprzewidywalny (AUC 0,4–0,6); sama częstość historyczna wypada lepiej od regresji z rynkiem, a warstwy nie pomagają. Spadek o ponad 5% w ciągu dnia da się przewidzieć zmiennymi rynkowymi (AUC ok. 0,7), bo duże ruchy przychodzą przy wysokiej zmienności — ale warstwy nic tu nie dodają. Spójne z H4: nastroje grup mówią o skali ryzyka, nie o kierunku, a krach to kierunek i wielkość jednocześnie.
 
+9. **Najważniejsze zastrzeżenie: wynik zależy od godziny, o której kończy się doba.** Cała praca używa doby kończącej się o północy UTC (standard danych, wybrany przed testami). Po przesunięciu końca doby na 12 różnych godzin model z nastrojami jest po ETF-ach lepszy za każdym razem, ale średnio tylko o 0,7% (p = 0,13), a istotnie jedynie o północy. W dobie nowojorskiej poprawa wynosi 0,5% (p = 0,14). Wynik nie zależy za to od miary zmienności: przy pięciu innych poprawa wynosi 1,5–2,1% (p < 0,03). Szczegóły: notebook 16.
+
 **Ograniczenia.** Jeden rynek i jeden okres po ETF-ach (ok. 3 lata); prognozy jednodniowe zakładają zerowy oczekiwany zwrot; ES w modelach z filtrowaną symulacją historyczną pochodzi z reszt w próbie uczącej.
 
 **Dalej (w ramach H8):**

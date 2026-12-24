@@ -81,14 +81,15 @@ def main() -> None:
     if REF in set(D["model"]) and D["date"].nunique() >= 20:
         lines += ["## Test Diebolda-Mariano na stracie FZ0 2,5% (ujemna zmiana = lepiej niż odniesienie)", ""]
         L = pd.DataFrame({m: fz0_loss(g.set_index("date")["r"], g.set_index("date")["VaR0.025"],
-                                      g.set_index("date")["ES0.025"], 0.025) for m, g in D.groupby("model")}).dropna()
+                                      g.set_index("date")["ES0.025"], 0.025) for m, g in D.groupby("model")})
         for base in (REF, "Symulacja historyczna (500 dni)"):
             if base not in L:
                 continue
             for m in L.columns:
-                if m != base:
-                    dm = diebold_mariano(L[m], L[base])
-                    lines.append(f"- {m} vs {base}: {100 * (L[m].mean() / L[base].mean() - 1):+.1f}% (p {dm['p']:.3f})")
+                J = L[[m, base]].dropna() if m != base else L.iloc[:0]        # parami: modele dopisane 24.12 mają mniej dni
+                if len(J) >= 20:
+                    dm = diebold_mariano(J[m], J[base])
+                    lines.append(f"- {m} vs {base}: {100 * (J[m].mean() / J[base].mean() - 1):+.1f}% (p {dm['p']:.3f}, n = {len(J)})")
         lines.append("")
     else:
         lines += ["Testy porównawcze po zebraniu co najmniej 20 dni.", ""]
