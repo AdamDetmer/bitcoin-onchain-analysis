@@ -11,6 +11,12 @@ zamknięciu giełdy w USA (wieczorem czasu europejskiego), a Farside publikuje j
 zwykle następnego dnia. W prognozach używaj ich z opóźnieniem co najmniej 1 dnia.
 W dni bez sesji (weekendy, święta w USA) przepływu nie ma - zostaje brak danych.
 
+Źródło zapasowe: Farside blokuje serwery GitHub Actions (HTTP 403). Wtedy nowe dni (po ostatnim dniu
+w pliku) bierzemy z publicznego JSON-a DefiLlama (etfs.llama.fi/flows, dane z Farside; tylko suma, bez
+rozbicia na fundusze). Zgodność na 738 wspólnych dniach (01.2024-12.2026): korelacja 1,0, jedna różnica
+4,2 mln USD; DefiLlama pomija święta w USA, które Farside wpisuje jako 0 - w indeksie warstw (suma 7 dni,
+brak = 0) to bez znaczenia.
+
 Uruchomienie z katalogu głównego repo:
     python -m src.market.etf_flows
 """
@@ -21,6 +27,7 @@ import pandas as pd
 import requests
 
 URL = "https://farside.co.uk/bitcoin-etf-flow-all-data/"
+LLAMA_URL = "https://etfs.llama.fi/flows"
 OUT_PATH = os.path.join("data", "raw", "market", "etf_flows_daily.parquet")
 MAIN_TICKERS = ["IBIT", "FBTC", "GBTC", "ARKB", "BITB"]
 
@@ -53,8 +60,37 @@ def fetch_etf_flows() -> pd.DataFrame:
     return out
 
 
+def fetch_llama_total() -> pd.DataFrame:
+    """Suma dziennych przepływów do spotowych ETF-ów na BTC (mln USD) z DefiLlama."""
+    resp = requests.get(LLAMA_URL, timeout=60)
+    resp.raise_for_status()
+    d = pd.DataFrame(resp.json())
+    d = d[d["gecko_id"] == "bitcoin"]
+    out = pd.DataFrame({"date": pd.to_datetime(d["day"]).dt.tz_localize(None).dt.normalize(),
+                        "etf_flow_total_musd": d["total_flow_usd"].astype(float) / 1e6})
+    return out.dropna().drop_duplicates("date").sort_values("date").reset_index(drop=True)
+
+
+def extend_with_llama(old: pd.DataFrame) -> tuple[pd.DataFrame, list[str]]:
+    """Dopisuje do pliku z Farside dni późniejsze niż ostatni (tylko suma; fundusze = brak)."""
+    new = fetch_llama_total()
+    new = new[new["date"] > old["date"].max()]
+    df = pd.concat([old, new], ignore_index=True).sort_values("date").reset_index(drop=True)
+    df["etf_flow_cum_musd"] = df["etf_flow_total_musd"].fillna(0).cumsum()
+    return df, [f"{d:%Y-%m-%d}" for d in new["date"]]
+
+
 def main() -> None:
-    df = fetch_etf_flows()
+    try:
+        df = fetch_etf_flows()
+    except Exception as exc:                    # np. 403 z serwerów GitHuba
+        if not os.path.exists(OUT_PATH):
+            raise
+        print(f"Farside niedostępne ({type(exc).__name__}: {str(exc)[:120]}) - nowe dni z DefiLlama")
+        old = pd.read_parquet(OUT_PATH)
+        old["date"] = pd.to_datetime(old["date"])
+        df, added = extend_with_llama(old)
+        print(f"DefiLlama: dopisane dni {', '.join(added) if added else 'brak (plik aktualny)'}")
     os.makedirs(os.path.dirname(OUT_PATH), exist_ok=True)
     df.to_parquet(OUT_PATH, index=False)
     print(f"Zapisano {len(df)} dni sesji ({df['date'].min():%Y-%m-%d} - {df['date'].max():%Y-%m-%d}) -> {OUT_PATH}")

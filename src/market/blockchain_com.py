@@ -57,8 +57,17 @@ def fetch_chart(chart: str) -> pd.Series:
 
 def fetch_blockchain_com() -> pd.DataFrame:
     cols = {}
+    old = pd.read_parquet(OUT_PATH).set_index("date") if os.path.exists(OUT_PATH) else None
     for chart, (name, how) in CHARTS.items():
-        s = fetch_chart(chart)
+        try:
+            s = fetch_chart(chart)
+        except RuntimeError as exc:
+            # jeden niedziałający wykres (np. utxo-count od 12.2026) nie blokuje odświeżenia pozostałych
+            if old is None or name not in old:
+                raise
+            print(f"Uwaga: {exc} - zostają poprzednie wartości (do {old[name].last_valid_index():%Y-%m-%d})")
+            cols[name] = old[name].dropna()
+            continue
         s = s.groupby(s.index.normalize()).agg(how)
         cols[name] = s
         print(f"{chart}: {len(s)} dni ({s.index.min():%Y-%m-%d} - {s.index.max():%Y-%m-%d})")

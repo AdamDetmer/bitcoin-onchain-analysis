@@ -66,10 +66,12 @@ def fetch_side_month(side: str, month: pd.Period) -> pd.Series:
 
 def fetch_margin(start: str, end: str) -> pd.DataFrame:
     os.makedirs(CACHE_DIR, exist_ok=True)
-    current = pd.Period(date.today(), freq="M")
+    current = pd.Period(pd.Timestamp.now(tz="UTC").tz_localize(None), freq="M")
     for month in pd.period_range(start, end, freq="M"):
         path = os.path.join(CACHE_DIR, f"{month}.parquet")
-        if os.path.exists(path) and month < current:
+        # miesiąc zamknięty i kompletny w cache -> pomijamy; pobrany w trakcie miesiąca -> dociągamy
+        if os.path.exists(path) and month < current and \
+                pd.read_parquet(path, columns=["date"])["date"].max() >= month.end_time.normalize():
             continue
         t0 = time.time()
         longs, shorts = fetch_side_month("long", month), fetch_side_month("short", month)
@@ -83,6 +85,15 @@ def fetch_margin(start: str, end: str) -> pd.DataFrame:
     df = df.drop_duplicates("date").sort_values("date").reset_index(drop=True)
     df["margin_long_share"] = df["margin_longs_btc"] / (df["margin_longs_btc"] + df["margin_shorts_btc"])
     return df
+
+
+def update_recent() -> None:
+    """Tryb na żywo (GitHub Actions, bez argumentów wiersza poleceń): dociąga bieżący i niekompletne
+    miesiące; kompletne miesiące z cache zostają bez pobierania."""
+    end = f"{pd.Timestamp.now(tz='UTC'):%Y-%m}"
+    df = fetch_margin("2016-11", end)
+    df.to_parquet(OUT_PATH, index=False)
+    print(f"Zapisano {len(df)} dni ({df['date'].min():%Y-%m-%d} - {df['date'].max():%Y-%m-%d}) -> {OUT_PATH}")
 
 
 def main() -> None:

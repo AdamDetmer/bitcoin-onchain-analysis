@@ -60,10 +60,8 @@ def fetch_upbit(start: str = "2017-09-25") -> pd.DataFrame:
 
 
 def fetch_usdkrw() -> pd.Series:
-    resp = requests.get(FRED, params={"id": "DEXKOUS"}, timeout=60)
-    resp.raise_for_status()
-    fx = pd.read_csv(io.StringIO(resp.text), parse_dates=["observation_date"], na_values=".")
-    s = fx.set_index("observation_date")["DEXKOUS"].dropna()
+    from src.market.macro import _fred_series      # API z kluczem FRED_API_KEY (CSV bez klucza zwraca 403)
+    s = _fred_series("DEXKOUS")
     days = pd.date_range(s.index.min(), pd.Timestamp.today().normalize(), freq="D")
     return s.reindex(days).ffill().rename("usd_krw")      # weekendy i święta: ostatni znany kurs
 

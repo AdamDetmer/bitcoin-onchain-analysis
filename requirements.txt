@@ -34,6 +34,7 @@ xgboost==3.2.0
 torch==2.5.1         # GPU: wersja +cu121 z https://download.pytorch.org/whl/cu121 (NLP, LSTM)
 transformers==5.9.0  # modele sentymentu (FinBERT, Twitter-RoBERTa)
 chronos-forecasting==2.3.2   # Chronos-2 - model typu foundation do szeregów czasowych
+peft==0.22.0   # LoRA - dostrajanie Chronos-2 (src/forecast/finetune.py)
 shap==0.51.0
 
 # wykresy i notebooki
@@ -42,3 +43,5 @@ nbformat==5.11.1
 nbclient==0.11.0
 nbconvert==7.17.2
 ipykernel==7.2.0
+telethon==1.42.0   # oficjalne API Telegrama - archiwum i nasłuch kanałów (src/events/telegram_channels.py)
+opentimestamps==0.5.0   # kotwica prognoz w blockchainie Bitcoina (src/live/anchor.py)

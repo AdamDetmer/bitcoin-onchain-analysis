@@ -3,7 +3,7 @@
 - Yahoo Finance: S&P 500, Nasdaq, VIX (strach na akcjach), MOVE (strach na obligacjach),
   indeks dolara DXY, złoto, ropa WTI, rentowność 10-letnich obligacji USA,
   akcje "krypto-proxy": Coinbase (COIN, od 2021) i MicroStrategy/Strategy (MSTR).
-- FRED (bez klucza): EPU - dzienny indeks niepewności polityki gospodarczej
+- FRED (klucz opcjonalny: FRED_API_KEY w .env, inaczej plik CSV): EPU - dzienny indeks niepewności polityki gospodarczej
   (Baker, Bloom, Davis), stopa Fed, nachylenie krzywej 10Y-2Y, oczekiwana inflacja,
   spread obligacji korporacyjnych Baa (apetyt na ryzyko).
 - GPR - dzienny indeks ryzyka geopolitycznego (Caldara, Iacoviello).
@@ -60,16 +60,54 @@ def fetch_yahoo() -> pd.DataFrame:
     return pd.DataFrame(cols)
 
 
+FRED_API = "https://api.stlouisfed.org/fred/series/observations"
+
+
+def _fred_key() -> str | None:
+    if os.environ.get("FRED_API_KEY"):
+        return os.environ["FRED_API_KEY"]
+    if os.path.exists(".env"):
+        for line in open(".env", encoding="utf-8"):
+            if line.strip().startswith("FRED_API_KEY="):
+                return line.split("=", 1)[1].strip().strip('"').strip("'") or None
+    return None
+
+
+def _fred_series(sid: str) -> pd.Series:
+    """Szereg z FRED: oficjalne API (jeśli jest darmowy klucz FRED_API_KEY w .env), inaczej plik CSV."""
+    key = _fred_key()
+    if key:
+        resp = requests.get(FRED_API, params={"series_id": sid, "api_key": key, "file_type": "json",
+                                              "observation_start": START}, timeout=120)
+        resp.raise_for_status()
+        obs = pd.DataFrame(resp.json()["observations"])
+        s = pd.to_numeric(obs["value"], errors="coerce")
+        s.index = pd.to_datetime(obs["date"])
+        return s.dropna()
+    resp = requests.get(FRED_URL, params={"id": sid, "cosd": START}, timeout=120)
+    resp.raise_for_status()
+    df = pd.read_csv(io.StringIO(resp.text))
+    s = pd.to_numeric(df[sid], errors="coerce")
+    s.index = pd.to_datetime(df["observation_date"])
+    return s.dropna()
+
+
 def fetch_fred() -> pd.DataFrame:
+    """Przy błędzie pobierania (np. 403 z FRED bez klucza) zostawia ostatnie zapisane wartości szeregu,
+    żeby jedno niedostępne źródło nie zatrzymało odświeżania pozostałych danych makro."""
+    old = pd.read_parquet(OUT_PATH).set_index("date") if os.path.exists(OUT_PATH) else pd.DataFrame()
     cols = {}
     for sid, name in FRED.items():
-        resp = requests.get(FRED_URL, params={"id": sid, "cosd": START}, timeout=120)
-        resp.raise_for_status()
-        df = pd.read_csv(io.StringIO(resp.text))
-        s = pd.to_numeric(df[sid], errors="coerce")
-        s.index = pd.to_datetime(df["observation_date"])
-        cols[name] = s.dropna()
-        print(f"FRED {sid} -> {name}: {s.notna().sum()} obserwacji")
+        try:
+            s = _fred_series(sid)
+            print(f"FRED {sid} -> {name}: {len(s)} obserwacji")
+        except Exception as exc:                      # noqa: BLE001
+            if name not in old.columns:
+                raise
+            s = old[name].dropna()
+            s = s[~s.index.duplicated()]
+            print(f"FRED {sid}: błąd pobierania ({type(exc).__name__}), zostają dane do {s.index.max():%Y-%m-%d}")
+        cols[name] = s
     return pd.DataFrame(cols)
 
 

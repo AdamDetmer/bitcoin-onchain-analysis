@@ -19,3 +19,18 @@ Thumbs.db
 # Klucze API i hasła
 secrets.yml
 .env
+
+# sesje Telegrama (odpowiednik hasła)
+*.session
+*.session-journal
+
+# log codziennych prognoz na żywo (prognozy i łańcuch hashy w reports/live/ SĄ commitowane)
+reports/live/run.log
+
+# wagi dostrojonych modeli (ok. 480 MB każdy; limit pliku na GitHubie to 100 MB) - do odtworzenia skryptami
+models/crypto_sentiment/**/*.safetensors
+
+# arkusz i aplikacja do ręcznych etykiet zawierają treść cudzych postów; do repo idzie tylko etykiety_reczne.csv (numer i etykieta)
+data/labels/*.xlsx
+data/labels/*.html
+data/labels/etykiety_z_aplikacji.csv

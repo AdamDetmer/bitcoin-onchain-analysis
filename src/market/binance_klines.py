@@ -10,13 +10,23 @@ Miesięczne paczki (data/spot/monthly/klines/...) dla zamkniętych miesięcy, dz
 Pobrane zipy są trzymane w data/raw/market/binance_5m/, więc ponowne uruchomienie dociąga tylko
 brakujące pliki.
 
+Archiwum publikuje paczkę dnia D dopiero ok. 02:40 UTC dnia D+1, a prognoza na żywo (src/live) rusza
+zaraz po północy UTC. Dni zamknięte, których nie ma jeszcze w archiwum, uzupełniamy więc tymi samymi
+świecami z publicznego API Binance (REST /api/v3/klines; najpierw data-api.binance.vision - serwer
+tylko z danymi rynkowymi). Świece z API nie są zapisywane do zipów; gdy pojawi się paczka dzienna,
+zastępuje je. Tryb --recent (prognozy na żywo, GitHub Actions) przelicza RV tylko dla ostatnich dni
+i dopisuje ją do istniejącego pliku RV - bez pobierania całej historii świec.
+
 Wynik:
     data/raw/market/btc_5m.parquet                 - świece (ts UTC, ohlc, wolumen, liczba transakcji)
     data/raw/market/btc_realized_vol_daily.parquet - date, rv, rv_bv (bipower), n_obs (zastępuje
                                                      plik z price_hourly; te same nazwy kolumn rv)
 Uruchomienie z katalogu głównego repo:
     python -m src.market.binance_klines
+    python -m src.market.binance_klines --recent     # tylko ostatnie dni (prognozy na żywo)
 """
+from __future__ import annotations
+
 import io
 import os
 import zipfile
@@ -33,6 +43,8 @@ OUT_5M = os.path.join("data", "raw", "market", "btc_5m.parquet")
 OUT_RV = os.path.join("data", "raw", "market", "btc_realized_vol_daily.parquet")
 COLS = ["open_time", "open", "high", "low", "close", "volume_btc", "close_time", "volume_usdt", "trades",
         "taker_buy_btc", "taker_buy_usdt", "ignore"]
+REST_HOSTS = ("https://data-api.binance.vision", "https://api.binance.com", "https://api1.binance.com",
+              "https://api4.binance.com")
 MIN_OBS = 270          # min. 5-minutowych zwrotów w dobie (z 288), inaczej RV = brak
 
 
@@ -83,6 +95,71 @@ def _read(path: str) -> pd.DataFrame:
     return df[keep].astype({c: float for c in keep[1:]})
 
 
+def _rest_day(day: pd.Timestamp) -> pd.DataFrame:
+    """Świece 5m dnia UTC z publicznego API (288 świec, dwa zapytania po maks. 1000 nie są potrzebne)."""
+    start = int(day.timestamp() * 1000)
+    end = int((day + pd.Timedelta(days=1)).timestamp() * 1000) - 1
+    last_err = None
+    for host in REST_HOSTS:
+        try:
+            r = requests.get(f"{host}/api/v3/klines", params={"symbol": SYMBOL, "interval": INTERVAL,
+                             "startTime": start, "endTime": end, "limit": 1000}, timeout=30)
+            if r.status_code != 200:
+                last_err = f"{host}: HTTP {r.status_code}"
+                continue
+            df = pd.DataFrame(r.json(), columns=COLS)
+            df["ts"] = pd.to_datetime(df["open_time"].astype("int64"), unit="ms")
+            keep = ["ts", "open", "high", "low", "close", "volume_btc", "volume_usdt", "trades"]
+            return df[keep].astype({c: float for c in keep[1:]})
+        except requests.RequestException as exc:
+            last_err = f"{host}: {type(exc).__name__}"
+    raise RuntimeError(f"API Binance niedostępne dla {day:%Y-%m-%d} ({last_err})")
+
+
+def _archive_day(day: pd.Timestamp) -> pd.DataFrame | None:
+    """Świece dnia z paczki dziennej archiwum (None, jeśli jeszcze jej nie ma)."""
+    os.makedirs(ZIP_DIR, exist_ok=True)
+    name = f"{SYMBOL}-{INTERVAL}-{day:%Y-%m-%d}.zip"
+    p = os.path.join(ZIP_DIR, name)
+    return _read(p) if _get(f"{BASE}/daily/klines/{SYMBOL}/{INTERVAL}/{name}", p) else None
+
+
+def _fill_recent(k: pd.DataFrame) -> tuple[pd.DataFrame, list[str]]:
+    """Dokłada świece z API dla zamkniętych dni UTC po ostatniej pełnej dobie w k."""
+    yesterday = pd.Timestamp.now(tz="UTC").tz_localize(None).normalize() - pd.Timedelta(days=1)
+    last = k["ts"].max().normalize() if len(k) else yesterday
+    if len(k) and (k["ts"] >= last).sum() < 288:            # ostatnia doba niepełna -> uzupełniamy ją też
+        last -= pd.Timedelta(days=1)
+    days = pd.date_range(last + pd.Timedelta(days=1), yesterday, freq="D")
+    extra = [_rest_day(d) for d in days]
+    if extra:
+        k = pd.concat([k] + extra).drop_duplicates("ts").sort_values("ts").reset_index(drop=True)
+    return k, [f"{d:%Y-%m-%d}" for d in days]
+
+
+def update_recent(days_back: int = 3) -> None:
+    """Tryb na żywo: RV dla ostatnich dni (archiwum dzienne, a gdy go brak - API) dopisana do pliku RV."""
+    rv_old = pd.read_parquet(OUT_RV)
+    yesterday = pd.Timestamp.now(tz="UTC").tz_localize(None).normalize() - pd.Timedelta(days=1)
+    first = min(rv_old.loc[rv_old["rv"].notna(), "date"].max() + pd.Timedelta(days=1),
+                yesterday - pd.Timedelta(days=days_back - 1))
+    days = pd.date_range(first - pd.Timedelta(days=1), yesterday, freq="D")   # dzień wcześniej: zwrot 00:00
+    frames, src = [], {}
+    for d in days:
+        a = _archive_day(d)
+        if a is not None and len(a) >= MIN_OBS:
+            frames.append(a); src[d] = "archiwum"
+        else:
+            frames.append(_rest_day(d)); src[d] = "API"
+    k = pd.concat(frames).drop_duplicates("ts").sort_values("ts").reset_index(drop=True)
+    new = realized_volatility(k)
+    new = new[new["date"] >= first]
+    rv = pd.concat([rv_old[rv_old["date"] < first], new]).sort_values("date").reset_index(drop=True)
+    rv.to_parquet(OUT_RV, index=False)
+    print("RV (tryb na żywo): " + ", ".join(f"{d:%Y-%m-%d} {src[d]}" for d in days if d >= first) +
+          f" -> {OUT_RV}, ostatni dzień {rv.loc[rv['rv'].notna(), 'date'].max():%Y-%m-%d}")
+
+
 def realized_volatility(k: pd.DataFrame) -> pd.DataFrame:
     """RV = pierwiastek z sumy kwadratów 5-min log-zwrotów w dobie UTC (zwroty tylko między kolejnymi
     świecami, więc luka w danych nie daje sztucznego skoku). rv_bv - wariant odporny na skoki
@@ -107,6 +184,12 @@ def realized_volatility(k: pd.DataFrame) -> pd.DataFrame:
 def main() -> None:
     paths = download()
     k = pd.concat([_read(p) for p in sorted(paths)]).drop_duplicates("ts").sort_values("ts").reset_index(drop=True)
+    try:
+        k, api_days = _fill_recent(k)
+        if api_days:
+            print(f"Dni spoza archiwum uzupełnione z API Binance: {', '.join(api_days)}")
+    except RuntimeError as exc:
+        print(f"Uwaga: {exc}")
     k.to_parquet(OUT_5M, index=False)
     expected = pd.date_range(k["ts"].min(), k["ts"].max(), freq="5min")
     print(f"Świece 5m: {len(k):,} ({k['ts'].min()} - {k['ts'].max()}), brakuje {len(expected.difference(k['ts'])):,} "
@@ -117,4 +200,5 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    main()
+    import sys
+    update_recent() if "--recent" in sys.argv else main()

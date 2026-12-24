@@ -14,6 +14,7 @@ Delta liczona wzorem Blacka-Scholesa z iv i ceny indeksu z chwili transakcji (r 
 Uruchomienie z katalogu głównego repo (dociągnięcie 2022-2026: ok. 6-7 godzin):
     python -m src.market.deribit_options_sentiment
     python -m src.market.deribit_options_sentiment --offline   # tylko z cache, bez pobierania
+    python -m src.market.deribit_options_sentiment --recent    # tylko brakujące dni (prognozy na żywo)
 """
 import argparse
 import os
@@ -82,10 +83,40 @@ def build(offline: bool) -> pd.DataFrame:
     return df
 
 
+def update_recent(days_back: int = 2) -> None:
+    """Tryb na żywo (GitHub Actions): dopisuje brakujące dni do wczoraj (UTC) do istniejącego pliku miar,
+    bez przeliczania historii. Transakcje z cache, jeśli jest (komputer), inaczej z API; zapis do cache
+    tylko wtedy, gdy katalog cache istnieje (w Actions go nie ma - kilka GB)."""
+    old = pd.read_parquet(OUT_PATH)
+    old["date"] = pd.to_datetime(old["date"])
+    yesterday = pd.Timestamp.now(tz="UTC").tz_localize(None).normalize() - pd.Timedelta(days=1)
+    first = min(old["date"].max() + pd.Timedelta(days=1), yesterday - pd.Timedelta(days=days_back - 1))
+    rows = []
+    for day in pd.date_range(first, yesterday, freq="D"):
+        path = os.path.join(CACHE_DIR, f"{day:%Y-%m-%d}.parquet")
+        if os.path.exists(path) and day < yesterday:
+            trades = pd.read_parquet(path)
+        else:
+            trades = fetch_day_trades(day)
+            if os.path.isdir(CACHE_DIR):
+                trades.to_parquet(path, index=False)
+        rows.append({"date": day, **daily_measures(trades)})
+    new = pd.DataFrame(rows)
+    new["pc_ratio_log"] = np.log(new["pc_ratio_amount"])
+    df = pd.concat([old[old["date"] < first], new], ignore_index=True).sort_values("date").reset_index(drop=True)
+    df.to_parquet(OUT_PATH, index=False)
+    print("Opcje Deribit (tryb na żywo): " + ", ".join(f"{r['date']:%Y-%m-%d} ({r['option_trades']} transakcji)"
+                                                       for r in rows) + f" -> {OUT_PATH}")
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="Put/call i skośność opcji BTC z transakcji Deribit")
     parser.add_argument("--offline", action="store_true", help="licz tylko z dni w cache")
+    parser.add_argument("--recent", action="store_true", help="tylko brakujące dni do wczoraj")
     args = parser.parse_args()
+    if args.recent:
+        update_recent()
+        return
     df = build(args.offline)
     os.makedirs(os.path.dirname(OUT_PATH), exist_ok=True)
     df.to_parquet(OUT_PATH, index=False)

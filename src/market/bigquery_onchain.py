@@ -17,8 +17,11 @@ Dziennie (dzień UTC bloku, bez transakcji coinbase):
   Monety z czasów, gdy BTC nie miał ceny (przed 18.07.2010), są pomijane w SOPR.
 
 Koszt: pełna historia ok. 420 GB z darmowego limitu 1 TB miesięcznie, dlatego nie ma tego w
-update_data. Kolejne uruchomienia liczą tylko ostatnie 2 miesiące (ok. 110 GB - połączenie
-z tabelą wszystkich transakcji jest konieczne, bo wydawana moneta mogła powstać dowolnie dawno).
+update_data. Kolejne uruchomienia dopisują dni od początku miesiąca ostatniej obserwacji (ok. 115 GB -
+połączenie z tabelą wszystkich transakcji jest konieczne, bo wydawana moneta mogła powstać dowolnie dawno).
+Dopisywanie idzie w dwóch krokach: świeże wydatki do tabeli roboczej, potem daty powstania monet. W jednym
+zapytaniu BigQuery nalicza sumę kolumn ze wszystkich użyć tabeli transactions, czyli także listę wejść z całej
+historii (468 GB zamiast 115 GB; sprawdzone 23.12.2026).
 
 Wymaga: python -m src.market.bigquery --login (jednorazowo) oraz python -m src.market.price
 Uruchomienie z katalogu głównego repo:
@@ -38,6 +41,7 @@ PRICE_DAILY = os.path.join("data", "raw", "market", "btc_price_daily.parquet")
 OUT_PATH = os.path.join("data", "raw", "market", "bigquery_onchain_daily.parquet")
 WORK_DATASET = "work"                 # zbiór roboczy w projekcie użytkownika (sandbox: tabele żyją 60 dni)
 MAX_GB_FULL = 500
+MAX_GB_UPDATE = 130
 LTH_DAYS = 155
 
 SQL = """
@@ -134,6 +138,45 @@ def build_sql(price_table: str, since: str | None) -> str:
     return SQL.format(ds=DATASET, price=price_table, lth=LTH_DAYS, since_filter=f, since_filter_whales=fw)
 
 
+def split_sql(price_table: str, since: str, spent_table: str) -> tuple[str, str]:
+    """To samo co build_sql, ale CTE `spent` jest osobnym zapytaniem (zapis do tabeli roboczej)."""
+    sql = build_sql(price_table, since)
+    i, j = sql.index("spent AS ("), sql.index("aged AS (")
+    w = sql.index("whales AS (")
+    spent = sql[i + len("spent AS ("):j].strip().rstrip(",").rstrip(")")
+    age = f"{sql[:i]}{sql[j:w].rstrip().rstrip(',')}\nSELECT * FROM coin_age ORDER BY day".replace("FROM spent AS s", f"FROM `{spent_table}` AS s")
+    return spent, age
+
+
+def whales_sql(since: str) -> str:
+    sql = build_sql("-", since)
+    w, e = sql.index("whales AS (") + len("whales AS ("), sql.index("SELECT * FROM whales FULL")
+    return sql[w:e].strip().rstrip(")")
+
+
+def dry_gb(bq: bigquery.Client, sql: str) -> float:
+    return bq.query(sql, job_config=bigquery.QueryJobConfig(dry_run=True, use_query_cache=False)).total_bytes_processed / 1e9
+
+
+def update(bq: bigquery.Client, price_table: str, since: str, dry: bool) -> pd.DataFrame | None:
+    spent_table = f"{bq.project}.{WORK_DATASET}.spent_recent"
+    spent, age = split_sql(price_table, since, spent_table)
+    created = f"SELECT `hash`, block_timestamp FROM `{DATASET}.transactions`"
+    gb = {"świeże wydatki": dry_gb(bq, spent), "duże transakcje": dry_gb(bq, whales_sql(since)), "daty powstania monet": dry_gb(bq, created)}
+    print(f"Od {since}: " + ", ".join(f"{k} {v:.1f} GB" for k, v in gb.items()) + f"; razem ok. {sum(gb.values()):.0f} GB + tabela robocza")
+    if dry:
+        return None
+    if sum(gb.values()) > MAX_GB_UPDATE:
+        raise RuntimeError(f"Ponad limit {MAX_GB_UPDATE} GB - przerwane")
+    bq.delete_table(spent_table, not_found_ok=True)
+    query(bq, spent, max_gb=MAX_GB_UPDATE, destination=spent_table)
+    try:
+        coin = query(bq, age, max_gb=MAX_GB_UPDATE).to_dataframe()
+    finally:
+        bq.delete_table(spent_table, not_found_ok=True)
+    return query(bq, whales_sql(since), max_gb=MAX_GB_UPDATE).to_dataframe().merge(coin, on="day", how="outer")
+
+
 def derived(df: pd.DataFrame) -> pd.DataFrame:
     df = df.copy()
     df["date"] = pd.to_datetime(df.pop("day"))
@@ -153,9 +196,12 @@ def main() -> None:
     args = parser.parse_args()
 
     old = None if args.full or not os.path.exists(OUT_PATH) else pd.read_parquet(OUT_PATH)
-    since = None if old is None else f"{(old['date'].max() - pd.DateOffset(months=2)):%Y-%m-01}"
+    since = None if old is None else f"{old['date'].max():%Y-%m-01}"
     bq = client()
     price_table = upload_prices(bq)
+    if since and args.dry:
+        update(bq, price_table, since, dry=True)
+        return
     sql = build_sql(price_table, since)
     if args.dry:
         job = bq.query(sql, job_config=bigquery.QueryJobConfig(dry_run=True, use_query_cache=False))
@@ -164,7 +210,7 @@ def main() -> None:
         return
 
     print(f"Liczę {'od ' + since if since else 'pełną historię'} (kilka-kilkanaście minut)...")
-    new = derived(query(bq, sql, max_gb=MAX_GB_FULL).to_dataframe())
+    new = derived(update(bq, price_table, since, dry=False) if since else query(bq, sql, max_gb=MAX_GB_FULL).to_dataframe())
     if old is not None:
         new = pd.concat([old[old["date"] < pd.Timestamp(since)], new]).drop_duplicates("date", keep="last")
     new = new[new["date"] < pd.Timestamp.today().normalize()]       # bieżący dzień jest niepełny
