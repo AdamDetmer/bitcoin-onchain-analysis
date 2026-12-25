@@ -40,7 +40,7 @@ PERSIST_MAX = 0.9995
 
 @njit(cache=True)
 def _logpdf(e2: float, h: float, nu: float) -> float:
-    if nu <= 0.0:        # rozkład normalny
+    if nu <= 0.0 or nu > 1e6:        # rozkład normalny; dla bardzo dużych nu różnica lgamma to już sam błąd zaokrąglenia
         return -0.5 * (math.log(2.0 * math.pi * h) + e2 / h)
     s = (nu - 2.0) * h
     return (math.lgamma(0.5 * (nu + 1.0)) - math.lgamma(0.5 * nu) - 0.5 * math.log(math.pi * s)

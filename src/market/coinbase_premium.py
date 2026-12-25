@@ -6,7 +6,10 @@ z reszty rynku. Liczymy ją godzinowo i uśredniamy do dni, żeby nie zależeć
 od momentu zamknięcia świecy na każdej giełdzie.
 
 Uwaga: porównujemy USD z USDT, więc premia zawiera też odchylenie kursu USDT
-od dolara (zwykle ułamki procenta) - w analizach można to kontrolować.
+od dolara. Po starcie ETF-ów to odchylenie jest prawie całą premią: korelacja
+dzienna premii z kursem USDT/USD (Coinbase) wynosi 0,99, a premia po przeliczeniu
+na dolary waha się ok. 6 razy słabiej (src.risk.premium_parts, 24.12.2026). Nie
+opisywać tej miary jako samego "popytu z USA".
 
 Wymaga wcześniej: python -m src.market.price_hourly (Binance godzinowo).
 Uruchomienie z katalogu głównego repo (ok. 10-15 min, wznawialne):
