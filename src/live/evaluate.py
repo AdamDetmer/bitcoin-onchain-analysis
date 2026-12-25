@@ -28,6 +28,9 @@ COST = 0.001
 MAIN_MODEL = "HAR + rynek + warstwy, ogon zależny od niezgody"
 MAIN_START, MAIN_END = "2026-12-23", "2027-05-31"
 LEVELS = (0.01, 0.025, 0.05)
+# osobny test H8 v2 (PREREJESTRACJA_H8v2.md); nie wpływa na test główny powyżej
+V2, V2_REF = "H8 v2 (H8 + opcje, bez nastrojów w stresie)", "H8 v2: odniesienie bez nastrojów"
+V2_START, V2_END = "2026-12-25", "2028-12-31"
 
 
 def kupiec(hits: np.ndarray, level: float) -> float:
@@ -78,6 +81,7 @@ def main() -> None:
     T = pd.DataFrame(rows).set_index("model")
     lines += ["## Prognozy jednodniowe", "", T.to_markdown(floatfmt=".4f"), ""]
     lines += main_test(D, diebold_mariano, fz0_loss)
+    lines += v2_test(D, diebold_mariano, fz0_loss)
     if REF in set(D["model"]) and D["date"].nunique() >= 20:
         lines += ["## Test Diebolda-Mariano na stracie FZ0 2,5% (ujemna zmiana = lepiej niż odniesienie)", ""]
         L = pd.DataFrame({m: fz0_loss(g.set_index("date")["r"], g.set_index("date")["VaR0.025"],
@@ -120,6 +124,26 @@ def main_test(D: pd.DataFrame, diebold_mariano, fz0_loss) -> list[str]:
                   f"(95% CI: {100 * (d.mean() - 1.96 * abs(se)):+.2f}% … {100 * (d.mean() + 1.96 * abs(se)):+.2f}% straty odniesienia); "
                   f"DM = {dm['DM']:.2f}, p jednostronne = {p_one:.3f}, n = {len(J)}",
                   "- odniesienie z danych historycznych (po ETF-ach, 2024–2026): −2,1%", ""]
+
+
+
+def v2_test(D: pd.DataFrame, diebold_mariano, fz0_loss) -> list[str]:
+    """H8 v2 względem tej samej kombinacji bez nastrojów; ta sama strata i test co w teście głównym."""
+    W = D[(D["date"] >= V2_START) & (D["date"] <= V2_END) & D["model"].isin([V2, V2_REF])]
+    n = W.groupby("date")["model"].nunique()
+    W = W[W["date"].isin(n[n == 2].index)]
+    out = [f"## Test osobny: {V2}", "", f"Okres oceny do {V2_END}; dni z wynikiem: {W['date'].nunique()}.", ""]
+    if W["date"].nunique() < 20:
+        return out + ["Test po zebraniu co najmniej 20 dni.", ""]
+    g = {m: W[W["model"] == m].set_index("date").sort_index() for m in (V2, V2_REF)}
+    L = {m: {lv: fz0_loss(x["r"], x[f"VaR{lv:g}"], x[f"ES{lv:g}"], lv) for lv in LEVELS} for m, x in g.items()}
+    J = pd.DataFrame({m: sum(L[m][lv] / L[V2_REF][lv].mean() for lv in LEVELS) / len(LEVELS) for m in g}).dropna()
+    dm = diebold_mariano(J[V2], J[V2_REF])
+    p_one = dm["p"] / 2 if dm["DM"] < 0 else 1 - dm["p"] / 2
+    if W["date"].max() < pd.Timestamp(V2_END):
+        out += ["**PODGLĄD, NIE WYNIK.** Test liczymy raz, po zakończeniu okresu oceny.", ""]
+    return out + [f"- zmiana łącznej straty: {100 * (J[V2].mean() / J[V2_REF].mean() - 1):+.2f}%; DM = {dm['DM']:.2f}, p jednostronne = {p_one:.3f}, n = {len(J)}",
+                  "- odniesienie z danych historycznych (po ETF-ach, 2024–2026): −1,7%", ""]
 
 
 if __name__ == "__main__":

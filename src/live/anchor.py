@@ -6,7 +6,7 @@ przed wydobyciem danego bloku. Wysyłany jest tylko 32-bajtowy hash, nigdy progn
 
 Co kotwiczymy:
 - chain_hash ostatniego wpisu ledger.jsonl (obejmuje cały łańcuch prognoz do tego dnia) -> reports/live/ots/RRRR-MM-DD.ots
-- SHA-256 pliku PREREJESTRACJA.md, każda jego wersja osobno (końce linii LF) -> reports/live/ots/prerejestracja_<8 znaków>.ots
+- SHA-256 plików PREREJESTRACJA.md i PREREJESTRACJA_H8v2.md, każda wersja osobno (końce linii LF) -> reports/live/ots/prerejestracja_<8 znaków>.ots
 Dowód jest najpierw "oczekujący"; po wejściu do bloku (zwykle kilka godzin) kolejny przebieg go uzupełnia.
 
 Wymaga: pip install opentimestamps==0.5.0 (tylko ten moduł; reszta projektu go nie potrzebuje)
@@ -30,7 +30,7 @@ from opentimestamps.core.serialize import StreamDeserializationContext, StreamSe
 from opentimestamps.core.timestamp import DetachedTimestampFile, Timestamp
 
 LEDGER = os.path.join("reports", "live", "ledger.jsonl")
-PREREG = "PREREJESTRACJA.md"
+PREREG, PREREG_V2 = "PREREJESTRACJA.md", "PREREJESTRACJA_H8v2.md"
 OTS = os.path.join("reports", "live", "ots")
 CALENDARS = ("https://alice.btc.calendar.opentimestamps.org", "https://bob.btc.calendar.opentimestamps.org",
              "https://finney.calendar.eternitywall.com")
@@ -43,9 +43,8 @@ def _entries() -> dict[str, bytes]:
         return {e["date"]: bytes.fromhex(e["chain_hash"]) for e in map(json.loads, filter(str.strip, fh))}
 
 
-def _prereg_digest() -> bytes:
-    with open(PREREG, "rb") as fh:
-        return hashlib.sha256(fh.read().replace(b"\r\n", b"\n")).digest()
+def _prereg_digests() -> list[bytes]:
+    return [hashlib.sha256(open(p, "rb").read().replace(b"\r\n", b"\n")).digest() for p in (PREREG, PREREG_V2) if os.path.exists(p)]
 
 
 def _load(path: str) -> DetachedTimestampFile:
@@ -104,12 +103,12 @@ def upgrade(path: str) -> None:
 
 def verify() -> bool:
     want = {f"{day}.ots": h for day, h in _entries().items()}
-    prereg = _prereg_digest()
+    prereg = _prereg_digests()
     ok = True
     for path in sorted(glob.glob(os.path.join(OTS, "*.ots"))):
         name, d = os.path.basename(path), _load(path)
         if name.startswith("prerejestracja_"):
-            note = "obecna wersja" if d.file_digest == prereg else "wcześniejsza wersja (treść w historii gita)"
+            note = "obecna wersja" if d.file_digest in prereg else "wcześniejsza wersja (treść w historii gita)"
         elif want.get(name) == d.file_digest:
             note = "zgodny z ledger.jsonl"
         else:
@@ -133,10 +132,9 @@ def main() -> None:
     if ap.parse_args().verify:
         raise SystemExit(0 if verify() else 1)
     day, digest = list(_entries().items())[-1]
-    prereg = _prereg_digest()
     for path in sorted(glob.glob(os.path.join(OTS, "*.ots"))):
         upgrade(path)
-    for name, h in ((f"{day}.ots", digest), (f"prerejestracja_{prereg.hex()[:8]}.ots", prereg)):
+    for name, h in ((f"{day}.ots", digest), *((f"prerejestracja_{h.hex()[:8]}.ots", h) for h in _prereg_digests())):
         if not os.path.exists(os.path.join(OTS, name)):
             stamp(os.path.join(OTS, name), h)
 

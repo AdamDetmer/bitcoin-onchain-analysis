@@ -8,6 +8,7 @@ oceny na żywo, bo na danych historycznych (notebook 13) pierwszy dorównuje H8,
   - CDD_OPT: HAR + rynek z ogonem zależnym tylko od CDD, skośności opcji i put/call (uproszczona wersja
     notebooka 14). Na danych historycznych po ETF-ach nie daje zysku (+0,1%, src.risk.option_parts): zostaje jako kontrola, że CDD i opcje
     same, bez pozostałych miar, nie wystarczają.
+  - H8 v2 i jej odniesienie bez nastrojów (src.live.h8v2, osobna prerejestracja PREREJESTRACJA_H8v2.md), dopisane 25.12.2026.
 Wszystkie tylko dla horyzontu 1 dnia, kod taki jak w src.risk.option_tail i src.risk.stronger_base.
 Błąd tutaj nie blokuje prognoz głównych: wtedy tych modeli po prostu nie ma we wpisie z danego dnia.
 
@@ -85,6 +86,11 @@ def forecasts(X: pd.DataFrame, groups: dict, y1: pd.Series, rn: pd.Series, R: pd
             out += V._vol_step(X, groups, y1, rn, R, Rn)
         finally:
             V._vol_specs, V.TAIL_MODELS, V.CORE = old
+    try:                                    # H8 v2 osobno: jej błąd nie usuwa pozostałych rywali
+        from src.live import h8v2
+        out += h8v2.forecasts(X[list(dict.fromkeys(base + core))], groups, y1, rn, R, Rn)
+    except Exception as exc:                # noqa: BLE001
+        print(f"H8 v2 pominięta: {type(exc).__name__}: {str(exc)[:200]}")
     num = [c for c in out[0] if c[:2] in ("Va", "ES")] if out else []
     return [f[np.isfinite(f[num]).all(axis=1)] for f in out]
 
