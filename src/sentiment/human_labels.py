@@ -20,6 +20,10 @@ USTALONE PRZED ETYKIETOWANIEM (22.12.2026):
 Ograniczenie: pytanie w arkuszu (czego autor spodziewa się po cenie) jest takie samo jak w instrukcji dla LLM,
 więc sprzyja uczniowi względem modelu tonu; ale właśnie to nastawienie ma mierzyć warstwa tłumu. Jeden oceniający.
 
+ZMIANA PRZED OCENĄ WYNIKÓW (25.12.2026): aplikacja pokazuje pod postem tłumaczenie na polski, na prośbę oceniającego. Tłumaczył Claude, a nie
+żaden z ocenianych modeli (przekład Qwena mógłby przechylić etykiety na jego korzyść), bez wglądu w ich wyniki. O etykiecie decyduje oryginał;
+tłumaczenie można ukryć. Powtórzone posty mają to samo tłumaczenie. Próba, miary i progi bez zmian.
+
 Uruchomienie z katalogu głównego repo:
     python -m src.sentiment.human_labels make        # tworzy arkusz (nie nadpisuje istniejącego)
     python -m src.sentiment.human_labels app         # ten sam zestaw jako aplikacja HTML (działa lokalnie, bez sieci)
@@ -41,6 +45,7 @@ SHEET = os.path.join(DIR, "etykiety_reczne.xlsx")
 SAFE = os.path.join(DIR, "etykiety_reczne.csv")                    # same numery i etykiety, bez treści - do repo
 APP = os.path.join(DIR, "etykiety_aplikacja.html")
 APP_CSV = os.path.join(DIR, "etykiety_z_aplikacji.csv")            # plik pobrany z aplikacji
+PL = os.path.join(DIR, "tlumaczenia_pl.json")                       # numer pierwszego wystąpienia postu -> tłumaczenie (cudze posty, nie do repo)
 KEY = os.path.join(OUT_DIR, "human_labels_key.parquet")
 SCORES = os.path.join(OUT_DIR, "distill_test_scores.parquet")
 CORPORA, N_DIFF, N_SAME, N_REP, SEED = ("reddit", "bluesky"), 150, 100, 20, 7
@@ -205,13 +210,15 @@ def app() -> None:
     assert s["nr"].tolist() == list(range(1, len(s) + 1))
     posts = [re.sub(r"\s*\n\s*", "\n", t).strip() for t in s["text"]]
     lab = read_labels(SHEET).dropna().astype(int) if os.path.exists(SHEET) else pd.Series(dtype=int)
+    pl = {int(k): v for k, v in json.load(open(PL, encoding="utf-8")).items()} if os.path.exists(PL) else {}
+    first = s.groupby("key")["nr"].transform("min")
     d = {"id": hashlib.sha256("\0".join(posts).encode()).hexdigest()[:10], "file": os.path.basename(APP_CSV),
-         "posts": posts, "labels": {str(k): int(v) for k, v in lab.items()}}
+         "posts": posts, "pl": [pl.get(int(n), "") for n in first], "labels": {str(k): int(v) for k, v in lab.items()}}
     html = open(os.path.join(os.path.dirname(__file__), "label_app.html"), encoding="utf-8").read()
     html = html.replace("__DATA__", json.dumps(d, ensure_ascii=False).replace("<", "\\u003c"))
     with open(APP, "w", encoding="utf-8") as f:
         f.write(html)
-    print(f"{len(posts)} postów, {len(lab)} ocen z arkusza -> {APP}")
+    print(f"{len(posts)} postów, {sum(map(bool, d['pl']))} z tłumaczeniem, {len(lab)} ocen z arkusza -> {APP}")
 
 
 # --- ocena ------------------------------------------------------------------------------------

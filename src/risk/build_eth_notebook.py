@@ -11,14 +11,14 @@ import src.risk.build_council_notebook as B
 MD, CODE = B.MD, B.CODE
 NB_PATH = os.path.join("notebooks", "praca_14_ethereum.ipynb")
 
-TEXT = """**W skrócie:** H8 nie powtarza się na Ethereum. Ten test nie obala jednak H8 dla Bitcoina, bo na tym samym okrojonym zestawie miar efekt znika także na BTC. Dowiedzieliśmy się za to, skąd się bierze: z wieku monet na blockchainie i z rynku opcji, używanych razem.
+TEXT = """**W skrócie:** H8 nie powtarza się na Ethereum. Ten test nie obala jednak H8 dla Bitcoina, bo na tym samym okrojonym zestawie miar efekt znika także na BTC. Dowiedzieliśmy się za to, bez czego nie działa: bez wieku monet na blockchainie i danych z rynku opcji, używanych razem.
 
 1. **Test główny: nie powtarza się.** Po starcie ETF-ów na ETH (23.07.2024) nastroje pogarszają prognozę VaR i ES o 1,0% (p = 0,90 dla poprawy). Zysk nie rośnie też po wejściu ETF-ów (różnica +0,3 pkt, p = 0,58). __PLACEBO__
-2. **Kontrola na BTC tłumaczy dlaczego.** Z samymi miarami dostępnymi dla ETH model nie działa również na Bitcoinie (+0,4% po 11.01.2024). Pełny zestaw w tym samym oknie daje −3,4% (p = 0,008). Problemem są więc brakujące miary, a nie tylko inna kryptowaluta.
-3. **Efekt niosą wiek monet i opcje razem** (analiza dodana po wynikach). Po dodaniu obu grup zysk na BTC wraca do −3,0% (p = 0,016). Sam wiek monet daje −1,6% (p = 0,10), same opcje −0,4%, premia GBTC nic.
-4. **Nastroje z Bitcoina przeniesione na ETH** mają właściwy znak: −1,0% po starcie ETF-ów na ETH (p = 0,17), a wcześniej +1,1%. To za mało na potwierdzenie.
+2. **Kontrola na BTC tłumaczy dlaczego.** Z samymi miarami dostępnymi dla ETH model nie działa również na Bitcoinie (+0,5% po 11.01.2024). Pełny zestaw w tym samym oknie daje −3,3% (p = 0,006). Problemem są więc brakujące miary, a nie tylko inna kryptowaluta.
+3. **Efekt niosą wiek monet i opcje razem** (analiza dodana po wynikach). Po dodaniu obu grup zysk na BTC wraca do −3,2% (p = 0,010). Sam wiek monet daje −1,5% (p = 0,10), same opcje −0,3%, premia GBTC nic.
+4. **Nastroje z Bitcoina przeniesione na ETH** mają właściwy znak: −1,4% po starcie ETF-ów na ETH (p = 0,11), a wcześniej +1,1%. To za mało na potwierdzenie.
 
-**Co to znaczy dla H8.** Zysk nie pochodzi z „nastrojów” w potocznym sensie. Pochodzi z dwóch konkretnych informacji: czy długoterminowi posiadacze ruszają stare monety i jak drogo rynek opcji wycenia ochronę przed spadkiem. Dźwignia, funding, premie giełdowe i posty bez nich nie wystarczają. To doprecyzowuje hipotezę i pasuje do notebooka 12, w którym najwięcej ważyło CDD, oraz do notebooka 13, w którym rynek opcji był najmocniejszym rywalem.
+**Co to znaczy dla H8.** Zysk nie pochodzi z „nastrojów” w potocznym sensie. Bez wieku monet i opcji pozostałe miary (dźwignia, funding, premie giełdowe, posty) nie wystarczają. Późniejsze sprawdzenia w notebooku 16 każą jednak czytać ten rozkład ostrożnie: sprawiedliwy podział zysku daje najwięcej premii Coinbase i pozycjom na Binance, a wiek monet liczy się tylko w komplecie z innymi miarami. Nie potwierdziło się też, że niesie go sprzedaż długoterminowych posiadaczy. Miary działają więc razem i zysku nie da się przypisać jednej z nich.
 
 **Ograniczenia.** Uczciwego testu na ETH nie da się zrobić na darmowych danych: ETH działa na kontach, a nie na monetach o znanym wieku, więc CDD nie ma tam prostego odpowiednika. Same opcje ETH (6–7 godzin pobierania) nie wystarczyłyby, bo i na BTC nie wystarczają. Pozycje największych traderów ETH są dopiero od 2023 r. Rozkład na miary powstał po obejrzeniu wyników, więc wymaga potwierdzenia na nowych danych, na przykład w teście na żywo.
 
@@ -57,7 +57,7 @@ d"""),
 Do zestawu wspólnego z ETH dokładamy grupy miar, których dla ETH nie ma. Tylko BTC."""),
     CODE("""order = list(dict.fromkeys(DC["zestaw"])); names = {"wspólny z ETH": "tylko miary wspólne z ETH", "pełny": "pełny zestaw"}
 g = DC[DC["okres"] == "po ETF na BTC"].set_index("zestaw").loc[order]
-fig, ax = plt.subplots(figsize=(9.5, 4.2)); forest(ax, g, [names.get(o, o) for o in order], "BTC po 11.01.2024, 1075 dni (95% przedział)"); fig.tight_layout(); plt.show()
+fig, ax = plt.subplots(figsize=(9.5, 4.2)); forest(ax, g, [names.get(o, o) for o in order], "BTC po 11.01.2024, 1076 dni (95% przedział)"); fig.tight_layout(); plt.show()
 DC["wynik"] = [f"{z:+.2f}% (p {p:.3f})" for z, p in zip(DC["zmiana_pct"], DC["p_jednostronne"])]
 DC.pivot(index="zestaw", columns="okres", values="wynik").loc[order]"""),
     MD("## 3. Wnioski\n\n_WNIOSKI_"),

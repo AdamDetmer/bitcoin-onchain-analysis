@@ -4,22 +4,41 @@ Dokument uzupełniający [pomysly_i_notatki.md](pomysly_i_notatki.md) (stan proj
 
 ## Stan realizacji (24.12.2026)
 
+> **Wieczorem 24.12 cała praca została przeliczona na poprawionych cenach i prawdziwych datach raportów CFTC.** Skróty wyników w tabeli są w większości sprzed tej zmiany; poprawione są te wiersze, w których zmienił się wniosek. Aktualne liczby: notebooki i `thesis/raport/rejestr_testow.csv`.
+
 ✅ zrobione i coś wyjaśniło · 🟡 wynik mieszany · ❌ wynik negatywny · 🔄 w toku · ⏳ czeka
 
 | Nr | Pomysł | Stan | Wynik w skrócie | Gdzie |
 |---|---|---|---|---|
 | 1 | VaR i ES uczone razem | 🟡 | w stresie przestaje szkodzić (−1,4% wobec +2,2%), cały okres −0,4% (p = 0,15) | `src/risk/model_variants.py` |
 | 2 | Ryzyko stablecoinów osobno | ❌ | osobny kurs USDT nic nie zmienia (0,0%); odchylenie i podaż też nie | jak wyżej |
+| 3 | Opcje poprawione o CDD i premię Coinbase | 🟡 | po ETF-ach −1,4% wobec samych opcji, p = 0,057: tuż za progiem; średnia z H8 lepsza od średniej opcji i HAR (−1,7%, p = 0,008, pomocniczo) | `src/risk/entropy_pooling.py`, notebook 17 |
 | 4 | Prawy ogon | ✅ | nastroje pomagają tylko przy ryzyku spadków; przy wzrostach +0,4% (p = 0,68), różnica istotna (p = 0,03) | jak wyżej |
 | 5 | Silniejsza baza HAR | ✅ | zrobione wcześniej (część III, pkt 12): H8 nadal −1,7% (p = 0,018) | `src/risk/stronger_base.py` |
+| 6 | Krótsze okna prognozy | ❌ | w oknach 8-godzinnych nastroje nie pomagają (+0,8%, p = 0,85); przy okazji wyszły **błędy w cenach Yahoo**, poprawione 24.12 w całej pracy (`src/market/corrections.py`) | `src/risk/intraday_windows.py`, `price_source.py` |
+| 7 | Kiedy kupić opcję put | ❌ | alarm H8 nie jest istotnie lepszy od alarmu rynku (+1,2 pkt, p = 0,17); ochrona kosztuje więcej, niż daje | `src/risk/put_hedge.py`, notebook 17 |
 | 10 | Pozycje z kilku giełd | ❌ | **OKX nie powtarza sygnału z Binance** (0,0%, p = 0,53; korelacja −0,3) | `src/risk/positioning_okx.py` |
+| 14 | Zamiennik udziału starych monet na żywo | ✅ | CDD podzielone przez wolumen z blockchain.com: korelacja rang 0,88 od 2024 r.; H8 z zamiennikiem −1,8% (p = 0,010) wobec −2,0% | `src/risk/lth_proxy.py` |
+| 16 | Solana | 🟡 | nastroje z Bitcoina: −1,2% (p = 0,15), lepsze od przesuniętych w czasie (p = 0,015); własne nastroje SOL po ETF-ach −1,3% (p = 0,04 po poprawce), ale bez 5 najlepszych dni zysk znika; MSTR, COIN i GLD pominięte, bo brak darmowych danych o opcjach | `src/risk/sol_replication.py`, notebook 17 |
+| 17 | Dźwignia rynku | ❌ | trzy miary nic nie dodają do H8 (p od 0,45 do 0,98) ani do reżimów (p = 0,83) | `src/risk/leverage.py`, notebook 17 |
+| 21 | Przeciek w LLM na kilku modelach | 🟡 | nie rozstrzyga: po dacie wiedzy zgodność z Fear & Greed nie spada istotnie (p = 0,36), ale kontrola metody nie wyszła (p = 0,27), bo małe modele nie znają nowszych cen | `src/llm/cutoffs.py`, notebook 11 |
 | 28 | Płynność a reakcja w bessie | ❌ | tłumaczy tylko 2% dodatkowej reakcji (p = 0,82) | `src/events/liquidity.py` |
-| 35 | Test punktu w czasie, kalibracja DVOL | 🟡 | przeciek skali nieszkodliwy (H8 −2,0%, p = 0,013); kontroli opóźnień publikacji jeszcze nie ma | `src/risk/model_variants.py` |
-| 47 | Poprawka przy zależnych testach | ✅ | po Benjaminim-Yekutielim zostają 3 z 71 testów | `src/summary/test_registry.py` |
+| 29 | LLM czyta wiadomości; kto pierwszy | ❌ | treść nie zapowiada zwrotu w 15 minut (p = 0,87); cena rusza się zgodnie z nią już przed wiadomością (p < 0,001); pierwszy jest zwykle Walter Bloomberg (84% wspólnych wiadomości, ok. 6 min przed Watcher Guru) | `src/meta_risk/llm_direction.py`, `who_first.py`, notebook 17 |
+| 34 | Uwaga na X | ❌ | udział $BTC na X nie zapowiada zmienności (t = 0,2); Wikipedia nie wyprzedza X (p = 0,74), raczej odwrotnie | `src/textinfo/x_attention.py`, notebook 10 |
+| 35 | Test punktu w czasie, kalibracja DVOL, opóźnienia publikacji | ✅ | przeciek skali nieszkodliwy (H8 −2,0%, p = 0,013); raporty CFTC wchodziły do 47 dni za wcześnie, ale z prawdziwymi datami H8 zostaje (−2,5%, p = 0,015) | `src/risk/model_variants.py`, `publication_lags.py` |
+| 41 | Uzupełnianie dowodów OpenTimestamps | ✅ | zrobione wcześniej: każdy przebieg uzupełnia stare dowody | `src/live/anchor.py` |
+| 43 | Skąd Sharpe 18 w modelach godzinowych | ✅ | błędy oceny wystarczają, by zwykły model miał Sharpe w setkach; po ich usunięciu średnia transakcja to −0,08% (p = 0,76), a AUC kierunku 0,51 | `src/risk/leakage_ablation.py`, notebook 17 |
+| 49 | Granice pracy | ✅ | propozycja: rdzeń, aneks, poza pracą; decyzja po stronie autora i promotora | `thesis/raport/granice_pracy.md` |
+| 50 | Pytania recenzenta | ✅ | 17 pytań z odpowiedziami na naszych liczbach | `thesis/raport/pytania_recenzenta.md` |
+| 45 | Liczby do LaTeXa z wyników | ✅ | 28 makr generowanych jednym poleceniem | `src/summary/export_latex.py` |
+| 46 | Studia kryzysów | ✅ | 12 najgorszych dni od 2021 r.: VaR 1% przebity 6 razy (HAR + rynek), 8 (H8), 10 (GARCH-t), 11 (historia); niezgoda podwyższona dzień wcześniej w 11 z 12 | `src/risk/crises.py`, notebook 16 |
+| 47 | Poprawka przy zależnych testach | ✅ | po Benjaminim-Yekutielim zostają 3 z 92 testów | `src/summary/test_registry.py` |
 | 8, 9, 11, 13, 15, 22, 23, 25, 27, 31, 32, 33, 40, 42 | Pokrywają się z częścią IV | — | stan i wyniki w `pomysly_i_notatki.md` | — |
-| 12, 19, 20, 24, 26 | Pokrywają się z częścią IV, w toku | 🔄 | 12 czeka na `SEC_USER_AGENT`, reszta w kolejce GPU | — |
+| 12, 19, 20, 24, 26 | Pokrywają się z częścią IV | — | 12 czeka na `SEC_USER_AGENT`, reszta zrobiona | — |
 | 18, 48 | Etykiety dwóch osób, przebudowa tez | ⏳ | po stronie autora i promotora | — |
-| 3, 6, 7, 14, 16, 17, 21, 29, 30, 34, 36, 37, 38, 39, 41, 43, 44, 45, 46, 49, 50 | Pozostałe | ⏳ | w kolejności priorytetów z końca pliku | — |
+| 30 | Automatyczne dociąganie wpisów z Bluesky i Telegrama | ✅ | krok w odświeżaniu danych; bez sesji Telegrama pomija go i idzie dalej | `src/events/posts_refresh.py` |
+| 36, 37, 39 | Prognozy na żywo | ⏳ | wymagają zmian w repozytorium prognoz, więc najpierw decyzja autora | — |
+| 38, 44 | Zbiór z Mendeley, pełny przegląd literatury | ⏳ | 38 czeka na ręczne pobranie pliku, 44 odłożone przez autora | — |
 
 ---
 

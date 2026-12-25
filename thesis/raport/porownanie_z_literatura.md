@@ -47,6 +47,8 @@ Zasady zapisane w kodzie przed uruchomieniem. Prognozy poza próbą 2021–2026,
 
 Trzy z czterech modeli (GAS, ES-CAViaR, zwykły las) są po ETF-ach istotnie gorsze od HAR + rynek (+5,7% do +9,2%). Wyjątkiem jest las na standaryzowanych zwrotach: −1,5% na całym okresie (p dwustronne 0,015, bez korekty na liczbę porównań), po ETF-ach −1,4% (p 0,12), i to **bez nastrojów**.
 
+> **Uwaga (24.12.2026):** liczby w tym pliku są sprzed poprawienia cen Yahoo i dat raportów CFTC. Po przeliczeniu test z punktu 2 już nie przechodzi (−1,7%, p = 0,055), a nastroje w czterech modelach z literatury dają średnio −0,2% (p = 0,12). Aktualne tabele: notebook 12.
+
 **2. Czy w H8 wystarczyłby ogon zależny od samego rynku?** (`src/risk/tail_control.py`) — **test główny na korzyść nastrojów, ale na granicy.** Dodanie nastrojów do ogona opartego na czterech zmiennych rynkowych: −1,97% po ETF-ach (p jednostronne 0,028; dwustronne ok. 0,056). Sam ogon z rynku nie poprawia HAR + rynek (+1,0%, n.i.). Zastrzeżenia: przed ETF-ami te same nastroje pogarszają wynik (+1,7%), na całym okresie zmiana wynosi 0, a model H8 po ETF-ach nie różni się istotnie od lasu bez nastrojów (−0,7%, p 0,22).
 
 **3. Czy pomaga średnia HAR i modelu foundation?** — tak dla samego HAR (QLIKE −5% do −16%; p dwustronne 0,01–0,06), nie dla HAR + rynek (−2,3% do +2,2%, wszystkie n.i.). Chronos-2 wnosi to, co i tak jest w zmiennych rynkowych.

@@ -1,6 +1,6 @@
 # Dziennik prac i plan dalej
 
-Stan na 20.12.2026. Plik roboczy: co zrobiliśmy, co zrobił Gemini, co wyszło słabo i nad czym trzeba jeszcze popracować. Aktualizować po każdym większym kroku.
+Stan na 24.12.2026 (tabela hipotez po przeliczeniu na poprawionych cenach). Plik roboczy: co zrobiliśmy, co zrobił Gemini, co wyszło słabo i nad czym trzeba jeszcze popracować. Aktualizować po każdym większym kroku.
 
 Legenda: ✅ zrobione · 🟡 zrobione, ale wynik słaby lub niepełny · ❌ wynik negatywny · ⏳ w toku · 🔧 do poprawy
 
@@ -10,13 +10,13 @@ Legenda: ✅ zrobione · 🟡 zrobione, ale wynik słaby lub niepełny · ❌ wy
 
 | Hipoteza | Stan | Wynik w jednym zdaniu | Notebook |
 |---|---|---|---|
-| **H8 (główna)** — modele ryzyka z sentymentem i reżimem lepsze poza próbą | 🟡 słabe potwierdzenie, tylko po ETF-ach | Dane 5-min i rynek opcji: −4–17% straty VaR–ES względem standardu. Dłuższa ocena 2021–2026 (`src/risk/long_eval.py`): w całym okresie nastroje i reżimy nic nie dają; po ETF-ach łączna strata VaR–ES niższa o 1,2–2,1% (p surowe 0,003–0,03, **po poprawce Romano-Wolfa p = 0,024–0,069**; po przeliczeniu na pełnym Reddicie 22.12). W turnieju zmienności warstwy przy 30 dniach pomagają tylko po ETF-ach (−10%), przed ETF-ami szkodzą (+26%). Test w przód (prognozy na żywo) od 21.12.2026. | 05 |
-| H1 — tekst ponad rynkiem i F&G | 🟡 wstępnie nie | Posty nie mają mocy prognostycznej (\|t\| < 1,1); ton GDELT działa przekornie dla zwrotów (t ≈ −3,2). Do przeliczenia po uzupełnieniu Reddita. | 10 |
-| H2 — uwaga → zmienność, ton → reżim | 🟡 połowicznie | Uwaga zapowiada zmienność (Guardian t ≈ 3,5, Wikipedia, Google). Ton nie zmienia reżimów, ale przejść jest tylko 6–9. | 10 |
+| **H8 (główna)** — modele ryzyka z sentymentem i reżimem lepsze poza próbą | 🟡 słabe potwierdzenie, tylko po ETF-ach | Dane 5-min i rynek opcji: −4–17% straty VaR–ES względem standardu. Dłuższa ocena 2021–2026 (`src/risk/long_eval.py`): w całym okresie nastroje i reżimy nic nie dają; po ETF-ach łączna strata VaR–ES niższa o 1,2–2,1% (model główny: p = 0,006, **po poprawce Romano-Wolfa 0,025**; typowy z 2592 wariantów ok. 1,2%, a średnio dla 12 godzin końca doby 0,7% z p = 0,10). W turnieju zmienności warstwy przy 30 dniach pomagają tylko po ETF-ach (−10%), przed ETF-ami szkodzą (+26%). Test w przód (prognozy na żywo) od 21.12.2026. | 05 |
+| H1 — tekst ponad rynkiem i F&G | 🟡 wstępnie nie | Posty nie mają mocy prognostycznej (\|t\| < 1,1); ton GDELT działa przekornie dla zwrotów (t ≈ −3,2). Pełny Reddit tego nie zmienił. | 10 |
+| H2 — uwaga → zmienność, ton → reżim | 🟡 połowicznie | Uwaga zapowiada zmienność (Guardian t ≈ 3,5, Wikipedia, Google). Ton nie zmienia reżimów, ale przejść jest tylko 5–8. | 10 |
 | H3 — asymetryczne reakcje na zdarzenia | ✅ zrobione | Szoki po CPI, FOMC i NFP są silne i krótkie (10–20 min). **Asymetria:** zaskoczenie jastrzębie (wzrost rentowności 2Y) → −0,30% w 15 min i skok zmienności 2,0× tła; gołębie → +0,19% i 1,6× (równość nachyleń zmienności odrzucona, p < 0,001); w bessie BTC reakcja ~3× silniejsza (p = 0,015); placebo czyste. Wpisy Muska, Trumpa, Telegrama i Bluesky opisują rynek, nie go wyprzedzają. | 07 |
 | H4 — rozbieżność wyprzedza ryzyko | ✅ potwierdzona, 🔧 krucha | Rozrzut t ≈ 2,2–2,7. Sygnał niesie jedna miara (top_pos_ls), a bez niej t ≈ 0,7. **24.12: ta sama miara z OKX go nie powtarza** (t ≈ −0,6, od 07.2024). | 02 |
-| H5 — rozbieżność steruje przejściami reżimów | 🟡 krucha | p = 0,004, ale bez top_pos_ls p = 0,07 (od 2021: 0,42). | 03 |
-| H6 — ETF-y zmieniły role uczestników | 🟡 słabe potwierdzenie | Chow p = 0,45; sup-Wald p ≈ 0,08–0,12. Instytucje silniej prowadzą tłum (spillover 3% → 6%). | 09 |
+| H5 — rozbieżność steruje przejściami reżimów | 🟡 w próbie tak, poza próbą tylko po ETF-ach | p = 0,001; bez top_pos_ls p = 0,02 (od 2021: 0,28). Poza próbą: cały okres p = 0,83, po ETF-ach błąd zmienności −4,6% (p = 0,002). | 03 |
+| H6 — ETF-y zmieniły role uczestników | 🟡 słabe potwierdzenie | Chow p = 0,53; sup-Wald p ≈ 0,10–0,17. Instytucje silniej prowadzą tłum (spillover 4% → 8%). | 09 |
 | H7 — powiązania z rynkami zależą od reżimu | ❌ nie w tej postaci | Powiązania zależą od okresu (instytucjonalizacja), a nie od reżimu. Z miar niepewności działają MOVE i ICEA. | 08 |
 
 ---
@@ -128,9 +128,37 @@ Pełna tabela wyników: `pomysly_i_notatki.md` (część IV) i `pomysly_i_notatk
 - ✅ **CDD w pasmach wieku z BigQuery** (`src/market/bigquery_age.py`, 468,7 GB; zużycie w grudniu ok. 931 z 1000 GB, więc do 1.01 bez dużych zapytań): młode monety niosą sygnał tak jak stare.
 - ✅ **H3 z prawdziwym zaskoczeniem** (`src/events/kalshi.py`, `kalshi_test.py`, notebook 07): CPI wyższe od oczekiwań rynku Kalshi o 1 odch. std obniża cenę o 0,81% w 15 minut (p = 0,028); placebo czyste. ❌ Płynność przed publikacją nie tłumaczy silniejszej reakcji w bessie (p = 0,82).
 - ✅ **Cztery sprawdzenia H8** (`src/risk/model_variants.py`): efekt tylko w lewym ogonie (prawy +0,4%, różnica p = 0,03); VaR i ES uczone razem usuwają szkodę w stresie, ale na całym okresie bez istotności (p = 0,15); kalibracja DVOL na przyszłości nieszkodliwa; osobny kurs USDT nic nie dodaje.
-- ✅ **Rejestr testów** (`src/summary/test_registry.py`): 71 testów głównych, 17 z p < 0,05, po BH 5, po BY 3. Tabela wyników negatywnych powstaje z rejestru (`negative_results.py`).
+- ✅ **Rejestr testów** (`src/summary/test_registry.py`): 92 testy główne, 21 z p < 0,05, po BH 5, po BY 3 (stan końcowy z 25.12). Test główny H8 tuż za granicą (q ≈ 0,062). Tabela wyników negatywnych powstaje z rejestru (`negative_results.py`).
 - ✅ **Dokumentacja:** karta danych, karta modelu, odtwarzanie jednym poleceniem (`src/reproduce.py`; pełny przebieg od zera jeszcze nie uruchomiony), sumy kontrolne 62 plików.
-- 🔄 **Kolejka GPU:** emocje i przekonania o krachu (LLM), LSTM z 20 ziarnami, wektory postów, DAPT, udział tekstów AI, potem Farcaster.
+- ⚠️ **Błędy w cenach Yahoo** (`src/risk/price_source.py`, `price_recheck.py`, notebook 16): 175 dni od 2018 r. z ceną niezgodną z Binance i Coinbase, 171 z nich sprzed 2024 r. H8 po ETF-ach: Yahoo −2,1% (p = 0,011), poprawione dni −1,7% (p = 0,026), wszystko z Binance −1,1% (p = 0,073; test główny niezaliczony). H4 i H5 bez zmian. Autor zdecydował o poprawieniu cen w całej pracy (niżej).
+- ✅ **Prawdziwe daty publikacji** (`src/risk/publication_lags.py`): raporty CFTC po zamknięciach rządu USA wchodziły do panelu do 47 dni za wcześnie. Po poprawce H8 −2,5% (p = 0,015); razem z ceną z Binance −1,7% (p = 0,036, pomocniczo).
+- ❌ **Okna 8-godzinne** (`src/risk/intraday_windows.py`): +0,8% (p = 0,85). ❌ **Uwaga na X** (`src/textinfo/x_attention.py`, notebook 10): nie zapowiada zmienności (t = 0,2).
+- ✅ **Najgorsze dni** (`src/risk/crises.py`): VaR 1% przebity w 6 z 12 epizodów (HAR + rynek), 8 (H8), 10 (GARCH-t), 11 (symulacja historyczna).
+- ✅ **Do obrony:** `thesis/raport/pytania_recenzenta.md`; liczby do LaTeXa z `src/summary/export_latex.py`.
+- ✅ **Kolejka GPU zrobiona (24.12):** emocje i przekonania o krachu (❌), LSTM z 20 ziarnami, wektory postów (❌), DAPT (❌ — trzecie podejście do własnego modelu sentymentu odrzucone według kryterium), udział tekstów AI (prawie nie widać), Farcaster (❌ — ton nie zapowiada zwrotu, p = 0,57, a liczba wpisów zmienności, p = 0,24).
+
+### Druga lista pomysłów: notebook 17 (24.12)
+
+- ❌ **Opcje poprawione o wiek monet i premię Coinbase** (`src/risk/entropy_pooling.py`): −1,4% (p = 0,057), tuż za progiem.
+- ❌ **Kupowanie opcji put na alarm H8** (`put_hedge.py`): +1,2 pkt wobec alarmu rynku (p = 0,17). ❌ **Dźwignia** (`leverage.py`): nic nie dodaje do H8 ani H5.
+- 🟡 **Solana** (`sol_replication.py`): nastroje z Bitcoina −1,2% (p = 0,15); własne −1,3% (p = 0,041 po poprawce Holma), ale wynik jest kruchy.
+- ✅ **Skąd wysoki Sharpe modeli godzinowych** (`leakage_ablation.py`): wystarczą błędy oceny; po ich usunięciu −0,08% na transakcję (p = 0,76).
+- ❌ **Treść wiadomości oceniona przez LLM** (`src/meta_risk/llm_direction.py`, 13 485 wiadomości): nie zapowiada zwrotu w 15 minut (p = 0,87). Cena rusza się zgodnie z treścią przed wiadomością (p < 0,001). `who_first.py`: Walter Bloomberg pierwszy w 84% wspólnych wiadomości.
+- 🟡 **Przeciek w LLM na czterech modelach** (`src/llm/cutoffs.py`, notebook 11): nie rozstrzyga. Zgodność z Fear & Greed po dacie wiedzy nie spada istotnie (p = 0,36), ale kontrola metody nie wyszła (p = 0,27), bo małe modele nie znają cen z lat przed deklarowaną datą.
+- 🔧 Notebook 01 przeliczony na poprawionych cenach; opisy poprawione (poprawa prognozy zmienności w XGBoost z 4% na 0,3%).
+
+### H8 w wersji 2 (24–25.12, za zgodą autora)
+- Osobny model w prognozach na żywo, obok wersji 1: średnia H8 i opcji z poglądem, bez nastrojów w stresie, z zamiennikiem udziału starych monet. Reguły zamrożone przed policzeniem (`src/live/h8v2.py`), osobna prerejestracja (`thesis/raport/preregistracja_h8v2.md`), test główny raz, po 31.12.2028.
+- Historia (tylko orientacyjnie, składniki wybrane po wynikach): po ETF-ach −1,68% wobec tej samej średniej bez nastrojów (p = 0,009) i −0,36% wobec wersji 1 (p = 0,21). Do rejestru testów głównych jej nie wpisujemy, bo nie jest to niezależny test.
+
+### Poprawione ceny i daty CFTC, przeliczenie całości (24.12, za zgodą autora)
+
+- ✅ **`src/market/corrections.py`:** 188 zamknięć Yahoo zastąpionych ceną z Coinbase skorygowaną o zwykłą różnicę, 1 brakujący dzień z Binance, prawdziwe daty publikacji raportów CFTC. Reguła nie korzysta z wyników modeli. Test na żywo zostaje na Yahoo, zgodnie z prerejestracją.
+- ✅ **Przeliczone wszystko** oprócz dostrajania Chronos-2 (kilka godzin; cel pochodzi z Binance, nie z Yahoo).
+- **Zmienione werdykty:** H8 na cenach z Binance p 0,073 → 0,022; nastroje ponad opcje 0,058 → 0,024; cały lewy ogon 0,052 → 0,025; nastroje ponad rynek w samym ogonie 0,028 → **0,055 (już nie przechodzi)**. H8 główna: −2,1% → −2,0%, p 0,011 → 0,006.
+- **H5 słabsza poza próbą:** cały okres p 0,01 → 0,83, przewaga tylko po ETF-ach (−4,6%, p = 0,002).
+- 🔧 **Błąd numeryczny w `src/regimes/markov.py`:** przy ogromnej liczbie stopni swobody rozkład t dawał fałszywą wiarygodność (3 ze 120 estymacji w ocenie poza próbą). Poprawione, modele reżimów i wszystko, co z nich korzysta, przeliczone. Model z niezgodą się nie zmienił.
+
 
 ## 3. Co zrobił Gemini
 
@@ -182,7 +210,7 @@ Kolejność według wagi dla obrony pracy.
 | ✅ 22.12 | GPU: `src.forecast.deep`, `src.forecast.finetune --final`, notebooki 04, 01, 00 i raport dla promotora | zrobione 20:18 |
 | ✅ 22.12 | Własny model sentymentu douczony na etykietach LLM (destylacja), podział czasowy, test rynkowy | punkt obowiązkowy; zrobione, model odrzucony według kryterium |
 | I 2027 | Ręczne etykiety ok. 500 postów z naszych korpusów (Ty): RoBERTa, uczeń i LLM na tych samych tekstach | jedyna miara jakości sentymentu niezależna od rynku |
-| po pobraniu Reddita | Boty i sentyment dla Reddita, panel, przeliczenie całego łańcucha (02, 03, 04, 05, 08–11, raport) | spójne źródło postów 2016–2026 |
+| ✅ 24.12 | Poprawione ceny i daty CFTC, przeliczenie całości | błędy w Yahoo |
 | I 2027 | **Decyzja z promotorem: warstwa pozycjonowania dużych graczy** — przebudowa albo ograniczenie | największa słabość wyniku |
 | I 2027 | H3: etykiety LLM dla wpisów (kierunek wiadomości) zamiast reguł słownikowych | doprecyzowanie H3 |
 | II 2027 | H8 ostatecznie: nowe źródła sentymentu w VaR/ES, test główny + poprawka na wielokrotne porównania | hipoteza główna |
@@ -194,6 +222,8 @@ Kolejność według wagi dla obrony pracy.
 ---
 
 ## 6. Do zacommitowania (robisz sam)
+
+**Stan na 25.12.2026:** wcześniejsze punkty są zacommitowane; nowe to poprawione ceny, druga lista pomysłów, H8 w wersji 2 i teksty. Katalogu `models/` nie commitujemy (da się odtworzyć).
 
 1. `src/divergence/index.py` (poprawka danych) + notebooki 02, 03, `src/divergence/conclusions.py`, `src/regimes/conclusions.py`
 2. `src/etf/` + notebook 09

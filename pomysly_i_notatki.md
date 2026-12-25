@@ -10,11 +10,13 @@ Zbiór uwag metodologicznych (pod kątem rzetelności i unikania złudnych wynik
 
 ### Część IV: 51 pomysłów (stan na 24.12.2026)
 
+> **Wieczorem 24.12 cała praca została przeliczona na poprawionych cenach i prawdziwych datach raportów CFTC.** Skróty wyników w tabeli są w większości sprzed tej zmiany; poprawione są te wiersze, w których zmienił się wniosek. Aktualne liczby: notebooki i `thesis/raport/rejestr_testow.csv`.
+
 | Nr | Pomysł | Stan | Wynik w skrócie | Gdzie |
 |---|---|---|---|---|
 | 27 | Konkurenci w teście na żywo | 🔄 | cztery modele i nowe źródło CDD działają w teście; czeka na wypchnięcie repo prognoz przez autora | `src/live/competitors.py`, `src/market/bgeometrics.py` |
 | 25 | Test „punktu w czasie” | ✅ | 16 losowych dni: żadna zmienna nie zależy od przyszłości; podłożony przeciek wykrywa | `src/sentiment/point_in_time.py` |
-| 20 | Rejestr testów i FDR | ✅ | 71 testów głównych: 17 z p < 0,05, po poprawce BH zostaje 5, po ostrzejszej BY 3; test główny H8 nie przechodzi (q ok. 0,11), placebo H8 i H5 przechodzą BH | `src/summary/test_registry.py`, `thesis/raport/rejestr_testow.csv` |
+| 20 | Rejestr testów i FDR | ✅ | 92 testy główne: 21 z p < 0,05, po poprawce BH zostaje 5, po ostrzejszej BY 3; test główny H8 jest tuż za granicą (q ok. 0,062), placebo H8 i H5 przechodzą BH | `src/summary/test_registry.py`, `thesis/raport/rejestr_testow.csv` |
 | 4 | Premia Coinbase bez USDT | ✅ | po ETF-ach surowa premia to w praktyce kurs USDT (korelacja 0,99); po oczyszczeniu zostaje 68% jej wkładu i H8 −1,7% (p = 0,02), ale sam kurs USDT daje 80%, więc „popyt z USA” niepotwierdzony | `src/risk/premium_parts.py` |
 | 5 | Premia w sesji USA i poza nią | 🟡 | obie wersje tak samo dobre (63% i 62% wkładu), nic nie rozstrzyga | jak wyżej |
 | 1 | CDD bez przetasowań | ✅ | sygnał nie jest artefaktem: bez znanych przetasowań 97% wkładu, bez wszystkich skoków 94%, bez zwykłych przeniesień 64% | `src/risk/cdd_clean.py`, `src/risk/cdd_bands.py` |
@@ -33,22 +35,23 @@ Zbiór uwag metodologicznych (pod kątem rzetelności i unikania złudnych wynik
 | 18 | Test trójstrefowy | ✅ | po ETF-ach strefa zielona na wszystkich poziomach, cały okres żółta | jak wyżej |
 | 26 | Procykliczność depozytu | 🟡 | H8 jak HAR + rynek (szczyt do dołka 7,2 wobec 6,7); GARCH-t dużo stabilniejszy (2,7) | jak wyżej |
 | 9 | Wygasanie opcji | ❌ | przekroczenia VaR nie skupiają się w dni wygasania (8,5% wobec 5,6%, p = 0,29) | jak wyżej |
-| 38, 39, 43 | Emocje, przekonania o krachu, temat posta | 🔄 | jeden przebieg LLM na GPU, 65 tys. postów | `src/llm/emotions.py` |
+| 38, 39, 43 | Emocje, przekonania o krachu, temat posta | ❌ | strach i krach w ogonie: +1,3% (p = 0,95); posty tylko o BTC też nie pomagają | `src/llm/emotions.py` |
 | 12 | Hawkes-POT | ❌ | duże straty nie wywołują kolejnych ponad prognozę zmienności (−0,4%, p = 0,28) | `src/risk/tail_shape.py` |
-| 16 | Cały lewy ogon (CRPS, cenzurowana wiarygodność) | 🟡 | ogon-CRPS −0,9%, tuż za granicą (p = 0,052) | jak wyżej |
+| 16 | Cały lewy ogon (CRPS, cenzurowana wiarygodność) | ✅ | ogon-CRPS −1,0% (p = 0,025; przed poprawieniem cen 0,052) | jak wyżej |
 | 22 | Doba nowojorska i inne godziny | ✅ | **najważniejsze ograniczenie H8**: średnio dla 12 godzin końca doby −0,7% (p = 0,13), istotne tylko o północy UTC; w dobie nowojorskiej −0,5% (p = 0,14) | `src/risk/measure_checks.py`, notebook 16 |
 | 21 | Inne miary zmienności | ✅ | wynik nie zależy od miary: −1,5 do −2,1%, zawsze p < 0,03 | jak wyżej |
-| 24 | 20 ziaren losowości | 🔄 | wniosek „dodatkowe dane nie pomagają” trzyma się w 19–20 z 20 ziaren (XGBoost) i 20 z 20 (las); LSTM w kolejce GPU | `src/risk/seed_check.py` |
+| 24 | 20 ziaren losowości | ✅ | wniosek „dodatkowe dane nie pomagają” trzyma się w 12, 20 i 20 z 20 ziaren (XGBoost: 1, 7, 30 dni), 20, 20 i 17 z 20 (LSTM) i 20 z 20 (las) | `src/risk/seed_check.py` |
 | 19 | Prior bayesowski | ✅ | szansa, że nastroje poprawiają prognozę: 73%; że o ponad 1%: 18% | `src/live/bayes.py` |
 | 6, 29, 31, 35 | Premia ETF-ów, bazis CME, płynność, Fed | ❌ | nic nie poprawia H8 (+0,1 do +2,0%); bazis CME zapowiada za to tygodniowe napływy do ETF-ów (p = 0,015) | `src/risk/new_measures.py` |
 | 8 | Gamma opcji | ❌ | ujemna gamma nie wskazuje dni, w których H8 przegrywa (p = 0,16) | `src/risk/gamma_exposure.py` |
 | 30 | Premia spółek skarbcowych (MSTR) | ⏳ | SEC wymaga adresu kontaktowego: `SEC_USER_AGENT` w `.env`, po stronie autora | — |
-| 36 | Udział tekstów pisanych przez AI | 🔄 | w kolejce GPU | `src/text/ai_share.py` |
+| 36 | Udział tekstów pisanych przez AI | ✅ | prawie nie widać: od 2024 r. 1,16% podejrzanych postów przy 1% fałszywych alarmów (p = 0,12); najwięcej w 04–12.2023 (2,3%) | `src/text/ai_share.py` |
 | 37 | Zaangażowanie i nowicjusze | ❌ | ton ważony głosami +0,3%, udział nowicjuszy −0,3% (nieistotnie) | `src/risk/engagement.py` |
 | 40 | Zmienność z tekstów (NVIX) | ❌ | działa tylko w okresie nauki, wstecz korelacja 0,22 | `src/text/text_iv.py` |
-| 41, 42 | Wektory tekstu, DAPT | 🔄 | w kolejce GPU | `src/text/post_vectors.py`, `src/sentiment/dapt.py` |
+| 41 | Wektory tekstu | ❌ | zmienność na 7 dni: 0,0% (p = 0,73); 88% tonu da się odczytać z wektorów | `src/text/post_vectors.py` |
+| 42 | DAPT | ❌ | trzecie podejście do własnego modelu sentymentu: StockTwits AUC 0,773 wobec 0,701, ale zgodność z Fear & Greed lepsza tylko w 1 z 4 korpusów; odrzucony | `src/sentiment/dapt.py` |
 | 32 | Zaskoczenia makro z rynku Kalshi | ✅ | **CPI wyższe od oczekiwań o 1 odch. std obniża cenę BTC o 0,8% w 15 minut (p = 0,028)**, przed publikacją cena nie reaguje | `src/events/kalshi_test.py`, notebook 07 |
-| 33 | Farcaster | 🔄 | pobieranie w tle (ok. 3 godz.), potem ocena tonu na GPU | `src/text/farcaster.py` |
+| 33 | Farcaster | ❌ | 1,08 mln ocenionych wpisów, 783 dni; ton nie zapowiada zwrotu (p = 0,57), liczba wpisów nie zapowiada zmienności (p = 0,24) | `src/text/farcaster.py`, `src/textinfo/farcaster_test.py`, notebook 10 |
 | 34 | Memecoiny | ❌ | nie odciągają tłumu od Bitcoina: aktywność rośnie razem (+0,55); do H8 nic nie wnoszą | `src/risk/memecoins.py` |
 | 45 | Model skoków | ❌ | tylko 5 przejść; H5 niepotwierdzona (p = 0,67) | `src/regimes/side_checks.py` |
 | 46 | Punkty zmiany | ❌ | H2 negatywna także przy 86 punktach zmiany (p = 0,60 i 0,49) | jak wyżej |

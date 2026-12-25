@@ -16,7 +16,7 @@ NB_PATH = os.path.join("notebooks", "praca_16_co_niesie_h8.ipynb")
 CELLS = [
     MD("""# Co niesie efekt H8 i od czego on zależy
 
-Główny wynik pracy: po starcie ETF-ów (11.01.2024) model z nastrojami i niezgodą grup lepiej prognozuje jednodniowe ryzyko niż sam rynek (strata o 2,1% niższa). Ten notebook sprawdza dwie rzeczy:
+Główny wynik pracy: po starcie ETF-ów (11.01.2024) model z nastrojami i niezgodą grup lepiej prognozuje jednodniowe ryzyko niż sam rynek (strata o 2,0% niższa). Ten notebook sprawdza dwie rzeczy:
 
 1. **Które dane to niosą** i czy naprawdę mierzą to, co mówi ich nazwa („popyt z USA”, „sprzedaż starych monet”).
 2. **Od czego wynik zależy**: od godziny, o której kończy się doba, od miary zmienności, od losowości uczenia, od dni stresu.
@@ -74,6 +74,27 @@ ax.annotate("północ UTC\\n(ta praca)", (0, H["polnoc"]), xytext=(9, -26), text
 ax.set_xticks(range(0, 24, 2)); ax.set_xlim(-1, 27); ax.set_xlabel("godzina końca doby (UTC)"); ax.set_ylabel("zmiana straty (%)"); ax.set_title("Efekt H8 zależnie od tego, kiedy kończy się doba (w dół = lepiej)"); fig.tight_layout(); plt.show()
 print(f"Test łączny: {m:+.2f}% (p = {H['laczny']['p_jednostronne']:.3f}); mediana {H['mediana']:+.2f}%; godzin z p < 0,05: {H['godziny_p005']} z {H['godziny']}")
 o = pd.DataFrame(J("hours_options")["laczne"]); o["wynik (6 godzin)"] = fmt(o); print("Inne dane w ogonie, średnio dla 6 godzin (pomocniczo):"); o.set_index("ogon")[["wynik (6 godzin)", "p_holm"]].round(3)"""),
+    MD("""### Krótsze okna: czy nastroje działają w ciągu dnia?
+
+Dzielimy dobę na trzy okna po 8 godzin i prognozujemy ryzyko każdego z nich danymi znanymi o północy. Osobno: zostawiamy dane z północy bez zmian i przesuwamy tylko początek prognozowanych 24 godzin. **Reguła ustalona z góry:** główny test to średnia z trzech okien ośmiogodzinnych."""),
+    CODE("""IW = pd.DataFrame(J("intraday_windows")["tests"]); w = IW[IW["okres"] == "po ETF"].copy(); w["wynik"] = fmt(w)
+w["rodzaj"] = w["czesc"].map({"A": "okna 8-godzinne", "B": "24 godziny od danej pory, dane z północy"}); w.set_index(["rodzaj", "okno"])[["wynik"]]"""),
+    MD("""### Czy wynik zależy od źródła ceny?
+
+Ceny zamknięcia pochodzą z Yahoo, które w pojedyncze dni się myli: 14.12.2021 podaje zmianę −0,3%, a Binance i Coinbase zgodnie +3,45%. Za błąd uznajemy dzień, w którym Yahoo różni się od Binance o ponad 0,5 pkt proc., a obie giełdy zgadzają się co do 0,2 pkt. Od 24.12.2026 cała praca używa cen z poprawionymi zamknięciami (`src/market/corrections.py`). **Reguła ustalona przed testem:** główny wariant to wszystkie zmienne cenowe z Binance. Test dodaliśmy po znalezieniu błędów. Tabela pokazuje drugie podejście; pierwsze, jeszcze przed poprawkami w panelu, dało −1,1% (p = 0,073), czyli wynik niezaliczony."""),
+    CODE("""PS = J("price_source"); p = pd.DataFrame(PS["tests"]); bl = pd.Series(PS["bledne_dni"]); g2 = p[p["okres"] == "po ETF"].set_index("wariant")
+fig, ax = plt.subplots(1, 2, figsize=(11.5, 3.4), gridspec_kw={"width_ratios": [1, 1.5]}); ax[0].bar(bl.index, bl.values, color=BLUE, width=0.7)
+for i, v in enumerate(bl.values): ax[0].text(i, v + 0.8, str(v), ha="center", fontsize=9, color=INK)
+ax[0].grid(axis="x", visible=False); ax[0].set_ylabel("liczba dni w roku"); ax[0].set_title("Dni z błędną ceną w Yahoo")
+nm = ["cena poprawiona (praca)", "Yahoo z błędami (dawniej)", "zwrot z Coinbase", "Binance (wszystkie zmienne z ceny)"]
+forest(ax[1], g2.loc[nm], ["Cena poprawiona (ta praca)", "Yahoo z błędami", "Zwrot z Coinbase", "Wszystko z Binance (test główny)"], "Efekt H8 po ETF-ach zależnie od źródła ceny"); fig.tight_layout(); plt.show()
+p["wynik"] = fmt(p); display(p.pivot_table(index="wariant", columns="okres", values="wynik", aggfunc="first", sort=False))
+PR = J("price_recheck"); print("H4 i H5 na cenach z błędami i na poprawionych:")
+print(f"  H5 (niezgoda a zmiana reżimu): p = {PR['h5']['Yahoo']['p']:.4f} -> {PR['h5']['poprawiona']['p']:.4f}"); print(f"  H4 (niezgoda a zmienność 30 dni): t = {PR['h4']['Yahoo']['t']:.2f} -> {PR['h4']['poprawiona']['t']:.2f}")"""),
+    MD("""### Czy model nie znał danych przed ich publikacją?
+
+Dawna wersja panelu zakładała, że raport CFTC wychodzi zawsze w piątek. Po zamknięciu rządu USA (2018/19 i X–XI 2025) i po ataku na firmę ION (2023) raporty wychodziły nawet 47 dni później. Dane z blockchaina i przepływy ETF za dany dzień są z kolei znane dopiero po północy. Prawdziwe daty CFTC są już w całej pracy; tu opóźniamy też pozostałe dane. **Reguła ustalona z góry:** główny jest wariant z wszystkimi prawdziwymi datami."""),
+    CODE("""PL = pd.DataFrame(J("publication_lags")["tests"]); PL["wynik"] = fmt(PL); PL.pivot_table(index="wariant", columns="okres", values="wynik", aggfunc="first", sort=False)"""),
     MD("""## 4. Czy wynik zależy od miary zmienności i od losowości uczenia?
 
 Zmienność dzienną da się policzyć na wiele sposobów. Podmieniamy miarę w obu porównywanych modelach. Osobno: modele uczące się losowo (XGBoost, lasy, LSTM) uruchamiamy z 20 ziarnami losowości i sprawdzamy, czy wniosek „dodatkowe dane nie pomagają” zależy od ziarna."""),
@@ -92,6 +113,12 @@ for a, i in zip(D["zmiana_pct"], y): ax.annotate(pl_num(a, 2) + "%", (a, i), xyt
 ax.axvline(0, color=INK2, lw=0.8); ax.set_yticks(y, D["wariant"]); ax.grid(axis="y", visible=False); ax.margins(x=0.18); ax.set_xlabel("zmiana straty vs H8 (%), w prawo = gorzej"); ax.set_title("Nowe dane dołożone do modelu H8, po ETF-ach"); fig.tight_layout(); plt.show()
 TS = pd.DataFrame(J("tail_shape")["tests"]); TS["wynik"] = [f"{a:+.2f} (p {b:.3f})" for a, b in zip(TS["zmiana"], TS["p_jednostronne"])]
 print("Inne sposoby opisu ogona (zmiana w %, minus = lepiej; ogon-CRPS ocenia cały lewy ogon naraz):"); TS[TS["okres"] == "po ETF"].set_index(["pomysl", "model", "odniesienie", "miara"])[["wynik"]]"""),
+    MD("""### Czy z tekstów da się wyczytać więcej niż ton?
+
+Dwie próby na postach z Reddita. (1) LLM ocenił 65 tys. postów pod kątem strachu i tego, czy autor spodziewa się krachu. Te miary zastępują nastroje w modelu ryzyka. (2) Zamiast skali „pozytywny–negatywny” używamy całych wektorów znaczenia postów do prognozy zmienności. Reguły ustalono przed uruchomieniem (`src/llm/emotions.py`, `src/text/post_vectors.py`)."""),
+    CODE("""EM = json.load(open("data/processed/llm/emotions.json", encoding="utf-8")); t = pd.DataFrame(EM["tests"]); t["wynik"] = fmt(t); print("Ogon zależny od emocji zamiast nastrojów grup, zmiana straty wobec HAR + rynek:")
+display(t.pivot_table(index="wariant", columns="okres", values="wynik", aggfunc="first", sort=False)); PV = pd.DataFrame(json.load(open("data/processed/nlp/post_vectors.json", encoding="utf-8"))["tests"]); PV["wynik"] = fmt(PV)
+print("Wektory postów dodane do prognozy zmienności, zmiana błędu:"); PV.rename(columns={"h": "horyzont (dni)"}).pivot_table(index="horyzont (dni)", columns="okres", values="wynik", aggfunc="first", sort=False)"""),
     MD("""## 6. Kiedy H8 szkodzi: epizody stresu
 
 Stres = dni, w których indeks strachu z opcji (DVOL) jest wyższy niż w 80% wcześniejszej historii. Sąsiednie dni stresu nie są niezależne, dlatego losujemy całe epizody, a nie pojedyncze dni."""),
@@ -101,6 +128,12 @@ ax.axvline(0, color=INK2, lw=0.8); ax.set_yticks(y, [f"{a} – {b} ({n} dni)" fo
 ax.set_xlabel("o ile strata H8 jest wyższa niż HAR + rynek (% średniej straty); w prawo = H8 szkodzi"); ax.set_title("Osiem epizodów stresu 2021–2026"); fig.tight_layout(); plt.show()
 print(f"Średnio w stresie {e['zmiana_pkt']:+.1f} pkt, 95% przedział {e['ci95'][0]:.1f} do {e['ci95'][1]:.1f}, p = {e['p_dwustronne']:.3f}")
 T.pivot_table(index=["model", "odniesienie"], columns="okres", values="wynik", aggfunc="first", sort=False).fillna("–")"""),
+    MD("""### Najgorsze dni: co modele mówiły dzień wcześniej?
+
+Bierzemy 15 największych spadków dziennych od 2021 r. i łączymy sąsiednie dni, co daje 12 epizodów. VaR 1% to spadek, który powinien być przekroczony raz na sto dni. Niezgoda to miejsce w rankingu dni z lat 2021–2026 (50 = dzień typowy, 100 = największa niezgoda). To opis, a nie test: dni wybrano dlatego, że były złe."""),
+    CODE("""CR = J("crises"); c = pd.DataFrame(CR["epizody"]); b = lambda v, z: f"{pl_num(v, 1)}" + (" ✗" if z < v else "")
+t = pd.DataFrame({"dzień": c["dzien"], "zdarzenie": c["zdarzenie"], "zwrot (%)": [pl_num(v, 1) for v in c["zwrot"]]} | {n: [b(v, z) for v, z in zip(c["VaR1 " + n], c["zwrot"])] for n in ("HAR + rynek", "H8", "GARCH-t", "historia 500 dni")} | {"niezgoda dzień wcześniej": c["dzień przed: div_rozrzut"].round(0).astype(int)})
+print("✗ = spadek głębszy niż VaR 1%. Przekroczenia na 12 epizodów:", ", ".join(f"{k} {v}" for k, v in CR["przekroczenia"].items())); t.set_index("dzień")"""),
     MD("""### Wzrosty, uczenie VaR i ES razem, skala DVOL, osobny kurs USDT
 
 Cztery dodatkowe sprawdzenia (reguły w `src/risk/model_variants.py`). „Dni stresu” liczone są tu względem tej samej straty odniesienia co cały okres 2021–2026."""),

@@ -1,0 +1,62 @@
+# Trudne pytania recenzenta i odpowiedzi
+
+Przygotowanie do obrony. Stan na 24.12.2026. Liczby pochodzą z `rejestr_testow.csv` i notebooków 03, 05, 07 i 12–17; po każdym przeliczeniu trzeba je sprawdzić. „Poprawa” oznacza niższą łączną stratę prognoz VaR i ES wobec modelu z samymi danymi rynkowymi (HAR + rynek), na jeden dzień, po wejściu ETF-ów (od 11.01.2024).
+
+## O główny wynik
+
+**1. Jak duży jest efekt i czy jest pewny?**
+Poprawa wynosi 2,0% (p = 0,006), a na cenach wyłącznie z Binance 1,6% (p = 0,02). Typowy wariant analizy daje jednak tylko ok. 1,2%, a średnio dla różnych godzin końca doby 0,7% (p = 0,10). Efekt jest więc mały i zależy od ustawień. Bronimy tezy „nastroje i pozycje niosą trochę informacji o ryzyku spadku”, a nie „mamy lepszy model ryzyka”.
+
+**2. Zrobiliście 92 testy główne. Ile zostaje po poprawce na wielokrotne testowanie?**
+Istotnych przy 5% jest 21. Po poprawce Benjaminiego-Hochberga zostaje 5, po ostrzejszej Benjaminiego-Yekutielego 3. Główny test H8 poprawki nie przechodzi, choć jest tuż przy granicy (q ≈ 0,062). Przechodzą ją: wpływ publikacji CPI na zmienność, spadek ceny po jastrzębich danych, przewaga H8 nad EVT-GARCH, H5 (niezgoda grup a przejścia reżimów) i placebo dla H8 (prawdziwe nastroje są lepsze od przesuniętych w czasie). Tuż za granicą jest też wynik na niekorzyść: H8 szkodzi w dniach stresu (q ≈ 0,051). Wszystkie testy, także nieudane, są w rejestrze i w `wyniki_negatywne.md`.
+
+**3. Poprawiliście dane w trakcie pracy. Czy nie po to, żeby wynik wyszedł?**
+Nie. Błędy w cenach Yahoo (175 dni od 2018 r., prawie wszystkie sprzed 2023 r.) znaleźliśmy sami, porównując je z Binance i Coinbase, a reguła poprawiania nie korzysta z wyników modeli. Na danych z błędami efekt jest większy (2,3%), a nie mniejszy, więc poprawka go osłabiła. Przeliczyliśmy całość, a nie tylko H8. Trzeba jednak powiedzieć wprost: test na cenach z samej Binance przed poprawkami nie przeszedł (1,1%, p = 0,07), a po nich przeszedł (1,6%, p = 0,02). Podajemy oba wyniki. Test na żywo zostaje na niezmienionych cenach Yahoo, zgodnie z prerejestracją.
+
+**4. Dlaczego efekt jest największy akurat o północy UTC?**
+To jedno z głównych ograniczeń. Średnio dla 12 godzin końca doby poprawa wynosi 0,7% (p = 0,10), a dla doby nowojorskiej 0,6% (p = 0,11). Północ przyjęliśmy przed testami, bo tak publikowane są dane. Część różnicy bierze się ze źródła ceny: na samej Binance północ daje 1,6%, a nie 2,0%. Pełnego wyjaśnienia nie mamy.
+
+**5. Czy to nie jest po prostu większa liczba parametrów?**
+Nie. Ten sam model karmiony nastrojami przesuniętymi w czasie (500 prób) ani razu nie wypadł tak dobrze jak prawdziwy (p = 0,002), a typowo pogarszał prognozę o 0,6%.
+
+**6. Ile wersji modelu sprawdziliście, zanim wybraliście tę?**
+Policzyliśmy 2592 warianty analizy. Poprawę daje 92% z nich, ale typowa wynosi 1,2% (p = 0,052). Nasz wariant należy do najlepszych, więc jego wynik jest raczej zawyżony.
+
+## O to, co niesie efekt
+
+**7. Tytuł mówi o nastrojach. Czy pomagają nastroje z tekstów?**
+W prognozie ryzyka nie: ton postów lekko ją pogarsza (+0,1 pkt proc.). Zysk niosą głównie premia Coinbase (−1,1) i proporcja pozycji długich do krótkich na Binance (−0,9). Są to ślady zachowań i pozycji, a nie treść wpisów.
+
+**8. Czy premia Coinbase to naprawdę popyt instytucji z USA?**
+Po wejściu ETF-ów to głównie kurs USDT do dolara: model z samym kursem w miejscu premii daje 1,9%, prawie tyle co pełny (2,0%). Nie nazywamy jej więc popytem instytucji. Kurs USDT dodany jako osobny czynnik nie poprawia modelu istotnie (−0,4%, p = 0,17).
+
+**9. Po co wieloryby, skoro nic nie wnoszą?**
+Warstwa wielorybów jako całość daje 0,0 pkt proc., czyli nic. To też jest wynik: dane on-chain, często polecane w branży, nie poprawiają prognozy jednodniowego ryzyka. Pozycje największych traderów z Binance nie powtarzają się na OKX (p = 0,47).
+
+**10. Czy rynek opcji nie wie już tego wszystkiego?**
+W dużej części tak. Ryzyko odczytane z samych cen opcji daje równie dobrą prognozę, a wkład nastrojów ponad opcje jest mały i kruchy: −1,4% (p = 0,024), ale przed poprawieniem cen p = 0,058.
+
+## O ogólność
+
+**11. Dlaczego efekt znika na Ethereum i w innych modelach?**
+Na Ethereum wynik to +1,0% (brak poprawy). Brakuje tam pięciu miar, m.in. wieku monet, a na tak okrojonym zestawie efekt znika także na Bitcoinie, więc ten test nie rozstrzyga. Na Solanie nastroje zmierzone na Bitcoinie dają −1,2% (p = 0,15), a własne nastroje SOL po starcie ETF-ów −1,3% (p = 0,04 po poprawce na dwa testy). Tego drugiego wyniku nie uznajemy za potwierdzenie, bo bez 5 najlepszych z 420 dni znika. W GAS, ES-CAViaR i lasach kwantylowych średnia zmiana to −0,2% (p = 0,12). Przekonujący efekt mamy więc dla jednej kryptowaluty i jednej klasy modeli. Nie twierdzimy, że jest ogólny.
+
+**12. Kiedy model zawodzi?**
+W dniach stresu, gdy zmienność z opcji jest wysoka (124 dni w ośmiu epizodach). Wtedy nastroje szkodzą. Nie pomagają też przy ryzyku wzrostów (+0,2%), w oknach 8-godzinnych (+0,6%) ani w horyzoncie 7 i 30 dni.
+
+**13. Czy na tym da się zarobić?**
+Nie pokazaliśmy tego. Nastroje nie przewidują kierunku ceny, a różnica w zysku skorygowanym o ryzyko jest nieodróżnialna od zera.
+
+## O metodę i dane
+
+**14. Czy nie ma przecieku z przyszłości?**
+Panel odtworzony dla 16 losowych dni wyłącznie z danych znanych tego dnia dał te same wartości. Jeden przeciek znaleźliśmy: skala indeksu strachu sprzed 2021 r. była dopasowana na późniejszych danych. Bez niego wynik się nie zmienia (−1,9%, p = 0,01). Drugi: raporty CFTC po zamknięciach rządu USA wchodziły do panelu do 47 dni za wcześnie; panel jest już poprawiony. Z prawdziwymi datami publikacji wszystkich danych efekt zostaje (−2,5%, p = 0,004), podobnie po opóźnieniu wszystkich danych nastrojów o dzień (−1,6%, p = 0,03).
+
+**15. Czy LLM nie „pamięta” historii Bitcoina?**
+Pamięta. Pytany o ceny zna je do ok. kwietnia 2024 r., dlatego jego ocenę podajemy osobno przed tą datą i po niej. Na etykietach LLM nie opieramy głównego wyniku.
+
+**16. Czy test na żywo rozstrzygnie sprawę?**
+Raczej nie. Trwa od 23.12.2026 do 31.05.2027, czyli 160 dni, a jego moc to tylko 31% dla efektu 2,0% i 9% dla o połowę mniejszego. Jego wartość polega na tym, że reguła jest zapisana z góry, a prognoz nie da się zmienić po fakcie. Jeśli wyjdzie nieistotny, nie obali to H8, a jeśli istotny, będzie pojedynczym potwierdzeniem.
+
+**17. Co jest najmocniejszym wynikiem pracy?**
+Trzy rzeczy. Niezgoda między grupami zmienia prawdopodobieństwo przejścia między spokojnym a burzliwym reżimem (H5, p = 0,001, odporne na poprawkę BH i źródło ceny; poza próbą widoczne tylko po wejściu ETF-ów). Bitcoin reaguje w ciągu 15 minut na dane makro z USA (H3): po danych wskazujących na wyższe stopy procentowe traci średnio 0,3% (p < 0,001). Trzeci wynik to rzetelna granica: pokazujemy, jak mała część popularnych wskaźników nastrojów przetrwała uczciwy test.

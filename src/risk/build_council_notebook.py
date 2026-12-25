@@ -184,7 +184,7 @@ print(f"Dni z niższą stratą: {100 * K5['udzial_dni_lepszych']:.0f}%. Z zysku 
     CODE("""M = pd.DataFrame(A["power"])
 fig, ax = plt.subplots(figsize=(9, 3.6))
 for e, c in [("historyczny", BLUE), ("połowa historycznego", ORANGE), ("brak efektu", INK2)]:
-    m = M[M["efekt"] == e]; ax.plot(m["dni"], 100 * m["moc"], color=c, lw=2, marker="o", ms=6, label={"historyczny": "efekt jak w historii (−2,1%)", "połowa historycznego": "połowa efektu", "brak efektu": "brak efektu (fałszywy alarm)"}[e])
+    m = M[M["efekt"] == e]; ax.plot(m["dni"], 100 * m["moc"], color=c, lw=2, marker="o", ms=6, label={"historyczny": "efekt jak w historii (−2,0%)", "połowa historycznego": "połowa efektu", "brak efektu": "brak efektu (fałszywy alarm)"}[e])
 ax.axvline(160, color=INK2, lw=0.8, ls=":"); ax.text(160, 98, " plan: 160 dni", color=INK2, fontsize=8.5, va="top"); ax.axhline(80, color=MUTED, lw=1, ls="--")
 ax.set_ylim(0, 116); ax.set_yticks(range(0, 101, 20)); ax.set_title("Szansa, że test na żywo wykryje efekt (%)"); ax.set_xlabel("liczba dni testu"); ax.legend(frameon=False, loc="upper left", ncol=3)
 fig.tight_layout(); plt.show()

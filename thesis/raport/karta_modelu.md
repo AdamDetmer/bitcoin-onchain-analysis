@@ -54,6 +54,8 @@ On a shared subset of 6,000 posts the teacher reaches 0.802 and this model 0.771
 
 The acceptance rule, fixed before training, required a better result on human labels *and* in most corpora. The first condition was met, the second was not (1 of 4), so the model was rejected for the thesis.
 
+A later attempt pre-trained the base model further on unlabelled crypto posts before the same distillation (`src/sentiment/dapt.py`, December 2026). It reached an AUC of 0.773 on human labels but again beat the base model in only one of the four corpora, so the same rule rejected it.
+
 ## Limitations
 
 - It inherits the teacher's mistakes; no hand-labelled test set from the training corpora exists yet.
