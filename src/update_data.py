@@ -14,8 +14,8 @@ Długie pobierania uruchamiaj osobno, najlepiej w tle:
 Uruchomienie z katalogu głównego repo:
     python -m src.update_data
 """
-from src.events import crypto_events, macro_calendar
-from src.market import (binance_futures, binance_klines, blockchain_com, cftc_cot, coinbase_premium, coinmetrics_onchain, deribit,
+from src.events import crypto_events, macro_calendar, posts_refresh
+from src.market import (binance_futures, binance_klines, blockchain_com, cftc_cot, coinbase_premium, coinmetrics_onchain, corrections, deribit,
                         etf_flows, fear_greed, gbtc_premium, kimchi_premium, macro, price, price_hourly, stablecoins)
 from src.sentiment import panel, quality
 from src.text import fomc, guardian, uncertainty_indices, wikipedia
@@ -31,6 +31,7 @@ STEPS = [
     ("CFTC: pozycje instytucji na CME", cftc_cot.main),
     ("stablecoiny (DefiLlama)", stablecoins.main),
     ("premia Coinbase", coinbase_premium.main),   # po pierwszym pobraniu odświeża tylko bieżący miesiąc
+    ("poprawki: błędne ceny Yahoo, daty publikacji CFTC", corrections.main),   # przed kimchi premium i panelem
     ("przepływy ETF (Farside)", etf_flows.main),
     ("kimchi premium (Upbit)", kimchi_premium.main),
     ("komunikaty FOMC", fomc.main),               # pobiera tylko nowe komunikaty
@@ -42,6 +43,7 @@ STEPS = [
     ("indeksy niepewności (UCRY, ICEA, TEU)", uncertainty_indices.main),
     ("premia GBTC", gbtc_premium.main),
     ("The Guardian", guardian.main),             # dociąga tylko nowe artykuły (wymaga GUARDIAN_API_KEY)
+    ("wpisy z Bluesky i Telegrama (H3)", posts_refresh.main),   # Telegram tylko z zapisaną sesją
     ("panel dzienny", panel.main),
     ("raport jakości danych", quality.main),
 ]

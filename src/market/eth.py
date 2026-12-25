@@ -30,12 +30,12 @@ import pandas as pd
 import requests
 
 DIR = os.path.join("data", "raw", "market", "eth")
-START = "2020-06"
+START, COIN = "2020-06", "ETH"          # src.market.sol podstawia tu SOL
 
 
 def klines() -> pd.DataFrame:
     import src.market.binance_klines as m
-    m.SYMBOL, m.START, m.ZIP_DIR = "ETHUSDT", pd.Timestamp(START), os.path.join(DIR, "5m_zip")
+    m.SYMBOL, m.START, m.ZIP_DIR = COIN + "USDT", pd.Timestamp(START), os.path.join(DIR, "5m_zip")
     k = pd.concat([m._read(p) for p in m.download()]).drop_duplicates("ts").sort_values("ts").reset_index(drop=True)
     k["hour"] = k["ts"].dt.floor("h")
     k.groupby("hour")["close"].last().rename("close").rename_axis("ts").reset_index().to_parquet(os.path.join(DIR, "hourly.parquet"), index=False)
@@ -71,7 +71,7 @@ def funding() -> pd.DataFrame:
 
 def binance_funding() -> pd.DataFrame:
     import src.market.binance_futures as m
-    m.SYMBOL = "ETHUSDT"
+    m.SYMBOL = COIN + "USDT"
     now = pd.Period(pd.Timestamp.now(tz="UTC").tz_localize(None), freq="M")
     return pd.concat([m.funding_month(x) for x in pd.period_range(START, now, freq="M")], ignore_index=True)
 
@@ -84,7 +84,7 @@ def margin() -> pd.DataFrame:
         pts, start = [], int(pd.Timestamp("2021-02-22").timestamp() * 1000)
         while True:
             for _ in range(5):
-                r = requests.get(f"https://api-pub.bitfinex.com/v2/stats1/pos.size:1h:tETHUSD:{side}/hist", params={"start": start, "limit": 10000, "sort": 1}, timeout=60)
+                r = requests.get(f"https://api-pub.bitfinex.com/v2/stats1/pos.size:1h:t{COIN}USD:{side}/hist", params={"start": start, "limit": 10000, "sort": 1}, timeout=60)
                 if r.status_code != 429:
                     break
                 time.sleep(int(r.headers.get("Retry-After") or 300) + 5)
@@ -105,7 +105,7 @@ def coinbase() -> pd.DataFrame:
     import src.market.coinbase_premium as m
     while not os.path.exists(os.path.join(DIR, "klines.parquet")):          # premia liczona względem ceny z Binance
         time.sleep(2)
-    m.API, m.CACHE_DIR, m.BINANCE_HOURLY = m.API.replace("BTC-USD", "ETH-USD"), os.path.join(DIR, "coinbase_cache"), os.path.join(DIR, "hourly.parquet")
+    m.API, m.CACHE_DIR, m.BINANCE_HOURLY = m.API.replace("BTC-USD", COIN + "-USD"), os.path.join(DIR, "coinbase_cache"), os.path.join(DIR, "hourly.parquet")
     return m.premium_daily(m.fetch_coinbase(START))[["date", "coinbase_premium_pct"]]
 
 
@@ -113,7 +113,7 @@ def upbit() -> pd.DataFrame:
     rows, to = [], None
     while True:
         for a in range(1, 7):
-            r = requests.get("https://api.upbit.com/v1/candles/days", params={"market": "KRW-ETH", "count": 200, **({"to": to} if to else {})}, timeout=60)
+            r = requests.get("https://api.upbit.com/v1/candles/days", params={"market": "KRW-" + COIN, "count": 200, **({"to": to} if to else {})}, timeout=60)
             if r.status_code != 429:
                 break
             time.sleep(3 * a)
