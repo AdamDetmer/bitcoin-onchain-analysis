@@ -35,7 +35,7 @@ def rec(f: str, key: str | None = "tests", p: str = "p_jednostronne", **where):
     def get():
         d = J(f) if key is None else J(f)[key]
         r = next(x for x in d if all(x.get(k) == v for k, v in where.items()))
-        eff = r.get("zmiana_pct", r.get("roznica_pct_rocznie", r.get("roznica")))
+        eff = r.get("zmiana_pct", r.get("roznica_pct_rocznie", r.get("roznica", r.get("beta"))))
         return r[p], eff
     return get
 
@@ -114,6 +114,9 @@ PRIMARY = [
     ("H8", "VaR i ES uczone razem, z wygaszaniem w stresie, 2021-2026", 1, rec("risk/model_variants.json", czesc="laczny", test="główny")),
     ("H8", "Kurs USDT jako osobny czynnik", 1, rec("risk/model_variants.json", czesc="stablecoiny", test="główny")),
     ("H8", "H8 bez kalibracji DVOL na późniejszych danych", 1, rec("risk/model_variants.json", czesc="dvol", test="główny")),
+    ("H8", "H8 na cenach z Binance", 1, rec("risk/price_source.json", test="główny")),
+    ("H8", "H8 z prawdziwymi datami publikacji danych", 1, rec("risk/publication_lags.json", test="główny")),
+    ("H8", "H8 w oknach 8-godzinnych", 1, rec("risk/intraday_windows.json", test="główny")),
     ("H8", "H8 w dobie nowojorskiej (koniec o 16:00)", 1, rec("risk/measure_checks.json", wariant="Nowy Jork 16:00", **ETF)),
     ("H8", "H8 średnio dla 12 godzin końca doby", 1, lambda: (lambda r: (r["p_jednostronne"], r["zmiana_pct"]))(J("risk/day_end_hours.json")["laczny"])),
     ("H8", "H8 lepsza w całym lewym ogonie (ogon-CRPS)", 1, lambda: (lambda r: (r["p_jednostronne"], r["zmiana"]))(next(x for x in J("risk/tail_shape.json")["tests"] if x["pomysl"] == "IV-16" and x["test"] == "główny"))),
@@ -129,6 +132,19 @@ PRIMARY = [
     ("H8", "Ton Reddita ważony zaangażowaniem", 1, rec("risk/engagement.json", wariant="H8, ton ważony")),
     ("H8", "Napływ nowicjuszy na Reddicie", 1, rec("risk/engagement.json", wariant="H8 + nowicjusze")),
     ("H8", "H8 + obrót na Solanie (memecoiny)", 1, rec("risk/memecoins.json", wariant="H8 + Solana")),
+    ("H8", "H8 + dźwignia (otwarte pozycje do rezerw giełd)", 1, rec("risk/leverage.json", wariant="H8 + dźwignia")),
+    ("H8", "H8 + otwarte pozycje do obrotu", 1, rec("risk/leverage.json", wariant="H8 + pozycje do obrotu")),
+    ("H8", "H8 + koszt dźwigni (funding ponad SOFR)", 1, rec("risk/leverage.json", wariant="H8 + koszt dźwigni")),
+    ("H5", "Dźwignia steruje przejściami reżimów", 2, lambda: (J("risk/leverage.json")["h5"]["p"], J("risk/leverage.json")["h5"]["LR"])),
+    ("H8", "Ceny opcji poprawione o CDD i premię Coinbase", 1, rec("risk/entropy_pooling.json", test="główny", okres="po ETF")),
+    ("H8", "Alarm H8 dla zakupu opcji put", 1, rec("risk/put_hedge.json", test="główny")),
+    ("H8", "Nastroje z Bitcoina a ryzyko Solany", 1, rec("risk/sol_replication.json", test="główny A")),
+    ("H8", "H8 na Solanie z własnymi nastrojami", 1, rec("risk/sol_replication.json", test="główny B")),
+    ("Kierunek", "Model godzinowy zarabia po usunięciu błędów oceny", 1, lambda: (lambda r: (r["p_jednostronne"], r["sredni_zwrot_pct"]))(J("risk/leakage_ablation.json")["test_glowny"])),
+    ("H3", "Treść wiadomości (LLM) zapowiada zwrot w 15 minut", 1, lambda: (lambda r: (r["p_jednostronne"], r["beta_pct"]))(next(x for x in J("events/llm_direction.json")["tests"] if x["test"] == "główny"))),
+    ("Tekst", "Przeciek w LLM: modele o różnych datach wiedzy", 1, lambda: (lambda r: (r["p_jednostronne"], r["b"]))(next(x for x in J("llm/cutoffs.json")["tests"] if x["test"] == "główny"))),
+    ("H2", "Udział $BTC we wzmiankach na X zapowiada zmienność (7 dni)", 2, lambda: (lambda r: (r["p"], r["beta"]))(next(x for x in J("textinfo/x_attention.json")["zmiennosc"] if x["test"]))),
+    ("H2", "Wikipedia wyprzedza wzmianki na X", 2, lambda: (lambda r: (r["p"], r["suma_wsp"]))(next(x for x in J("textinfo/x_attention.json")["kolejnosc"] if x.get("test")))),
     ("Tekst", "Memecoiny odciągają tłum od Bitcoina", 1, lambda: (lambda r: (r["p_jednostronne_ujemna"], r["korelacja"]))(next(x for x in J("risk/memecoins.json")["korelacje"] if x["memecoiny"] == "solana" and x["z"] == "posty"))),
     ("Tekst", "Zmienność odczytana z tekstów sprzed 2021 r. (na wzór NVIX)", 2, rec("nlp/text_iv.json", p="p_dwustronne", test="główny")),
     ("H6", "Bazis CME zapowiada napływy do ETF-ów", 2, lambda: (lambda r: (r["p_dwustronne"], r["beta"]))(J("risk/new_measures.json")["naplywy"]["wspolczynniki"][0])),
@@ -138,6 +154,11 @@ PRIMARY = [
     ("Zmienność", "TimesFM 3.0 vs HAR + rynek + warstwy (1 dzień)", 2, rec("forecast/timesfm_tests.json", None, "p", h=1, odniesienie="HAR + rynek + warstwy")),
     ("Tekst", "Przeciek przyszłości w modelu językowym (ChronoBERT)", 1, rec("llm/chronobert.json", p="p_przeciek", cel="zwrot t+1", lata="2020-2023")),
     ("Tekst", "Tematy narracji przewidują zmienność", 1, rec("nlp/narratives.json", h=7, okres="2021–2025")),
+    ("H8", "Strach i przekonanie o krachu z LLM zamiast nastrojów", 1, rec("llm/emotions.json", wariant="strach + krach", okres="po ETF")),
+    ("Tekst", "Wektory postów przewidują zmienność (7 dni)", 1, rec("nlp/post_vectors.json", test="główny")),
+    ("Tekst", "Udział postów pisanych przez AI od 2024 r. ponad 1%", 1, lambda: (lambda r: (r["p_ponad_1pct"], r["udzial_pct"]))(next(x for x in J("nlp/ai_share.json")["udzialy"] if x.get("test")))),
+    ("H1", "Ton Farcastera zapowiada zwrot w 7 dni", 2, rec("textinfo/farcaster.json", p="p", test="główny H1")),
+    ("H2", "Liczba wpisów na Farcasterze zapowiada zmienność (7 dni)", 2, rec("textinfo/farcaster.json", p="p", test="główny H2")),
     ("Kierunek", "Polymarket vs model (Brier)", 2, rec("risk/polymarket.json", p="p", test="główny")),
     ("Kierunek", "Drugi model oceniający sygnał trendu", 1, rec("risk/meta_label.json", test="główny")),
 ]

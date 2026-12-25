@@ -24,6 +24,7 @@ WHY = {
     "Nastroje w modelach z literatury": (PCT, "Zysk nie przenosi się na GAS, ES-CAViaR i lasy kwantylowe."),
     "Powtórzenie na Ethereum": (PCT, "Efekt nie powtarza się na drugiej kryptowalucie."),
     "Pozycje traderów z ETH i COIN-M vs bez pozycji": (PCT, "Pozycje traderów nic nie wnoszą."),
+    "Nastroje ponad rynek w samym ogonie": (PCT, "Gdy ogon może zależeć od samego rynku, dodatkowy zysk z niezgody jest tuż za granicą istotności."),
     "Nastroje ponad rynek opcji": (PCT, "Po uwzględnieniu opcji zysk maleje i jest na granicy istotności."),
     "Więcej miar z opcji (premia, struktura, butterfly)": (PCT, "Skośność i put/call wystarczają."),
     "Niezgoda wewnątrz tłumu": (PCT, "Liczy się niezgoda między grupami, nie między postami."),
@@ -38,7 +39,11 @@ WHY = {
     "Kombinacja H8 i HAR + rynek z uczeniem wag, 2021-2026": (PCT, "Uczenie wag nie jest lepsze od zwykłej średniej."),
     "Przewaga H8 inna w dni robocze niż w weekend": ("pkt %", "Efekt nie jest związany z godzinami pracy instytucji."),
     "Więcej przekroczeń VaR w dni wygasania opcji": ("", "Wygasanie opcji nie psuje prognoz."),
-    "H8 w dobie nowojorskiej (koniec o 16:00)": (PCT, "Ważne ograniczenie: przy innym końcu doby efekt jest cztery razy mniejszy."),
+    "H8 w dobie nowojorskiej (koniec o 16:00)": (PCT, "Ważne ograniczenie: przy innym końcu doby efekt jest ok. trzy razy mniejszy."),
+    "H8 na cenach z Binance": (PCT, "Ważne ograniczenie: część efektu brała się z błędów w cenach Yahoo; na cenach z giełdy zostaje około połowy."),
+    "Strach i przekonanie o krachu z LLM zamiast nastrojów": (PCT, "Emocje odczytane z postów nie mówią nic o ryzyku; także bardziej szczegółowe pytania do LLM nie ratują tekstów."),
+    "Wektory postów przewidują zmienność (7 dni)": (PCT, "W treści postów nie ma informacji o zmienności, którą pominęłaby zwykła skala nastroju."),
+    "H8 w oknach 8-godzinnych": (PCT, "Nastroje nie pomagają w prognozie na kilka godzin."),
     "H8 średnio dla 12 godzin końca doby": (PCT, "Ważne ograniczenie: efekt zależy od godziny, istotny jest tylko o północy UTC."),
     "H8 lepsza w całym lewym ogonie (ogon-CRPS)": (PCT, "Kierunek ten sam, wynik tuż za granicą istotności."),
     "Samowzbudzające się straty (Hawkes-POT) vs HAR + rynek": (PCT, "Duże straty nie wywołują kolejnych ponad to, co wie prognoza zmienności."),
@@ -52,6 +57,16 @@ WHY = {
     "Ton Reddita ważony zaangażowaniem": (PCT, "Ważenie głosami nie poprawia tonu."),
     "Napływ nowicjuszy na Reddicie": (PCT, "Zysk za mały, by go odróżnić od przypadku."),
     "H8 + obrót na Solanie (memecoiny)": (PCT, "Aktywność memecoinów nic nie wnosi do ryzyka Bitcoina."),
+    "Udział $BTC we wzmiankach na X zapowiada zmienność (7 dni)": ("", "W latach 2024–2026 uwaga na X nie ostrzega przed zmiennością; Wikipedia i Google w tych samych dniach też nie."),
+    "Wikipedia wyprzedza wzmianki na X": ("", "Nie widać, by wyszukiwanie wyprzedzało dyskusję; pomocniczo kolejność jest odwrotna."),
+    "H8 + dźwignia (otwarte pozycje do rezerw giełd)": (PCT, "Dźwignia rynku nie poprawia prognozy ryzyka ponad H8."),
+    "H8 + otwarte pozycje do obrotu": (PCT, "Druga miara dźwigni też nic nie dodaje."),
+    "H8 + koszt dźwigni (funding ponad SOFR)": (PCT, "Koszt dźwigni zapowiada zmienność w skali tygodnia, ale silnie pokrywa się z nastrojem tłumu (korelacja 0,77) i nie poprawia VaR na jutro."),
+    "Dźwignia steruje przejściami reżimów": ("LR", "Poziom dźwigni nie zapowiada zmiany reżimu."),
+    "Ceny opcji poprawione o CDD i premię Coinbase": (PCT, "Kierunek zgodny z hipotezą, wynik tuż za granicą istotności; warto sprawdzić na nowych danych."),
+    "Alarm H8 dla zakupu opcji put": ("pkt % rocznie", "Lepsza prognoza ryzyka nie przekłada się na opłacalne zabezpieczenie: opcje kosztują więcej, niż dają."),
+    "Nastroje z Bitcoina a ryzyko Solany": (PCT, "Znak właściwy i wynik lepszy niż dla nastrojów przesuniętych w czasie, ale za słaby wobec samego rynku."),
+    "Model godzinowy zarabia po usunięciu błędów oceny": ("% na transakcję", "Wysoki Sharpe modeli godzinowych można uzyskać samymi błędami oceny; po ich usunięciu zysku nie ma."),
     "Memecoiny odciągają tłum od Bitcoina": ("", "Jest odwrotnie: ruch na memecoinach i liczba postów o Bitcoinie rosną razem."),
     "Zmienność odczytana z tekstów sprzed 2021 r. (na wzór NVIX)": ("", "Miara działa tylko w okresie nauki, więc ją odrzucamy."),
     "Płytszy rynek przed publikacją wzmacnia reakcję": ("", "Silniejszej reakcji w bessie nie tłumaczy płynność rynku."),
@@ -66,7 +81,12 @@ WHY = {
     "TimesFM 3.0 vs HAR + rynek + warstwy (1 dzień)": (PCT, "Duży model nie jest lepszy od prostej regresji."),
     "Przeciek przyszłości w modelu językowym (ChronoBERT)": ("", "Dobra wiadomość: nie widać, by model językowy znał przyszłość."),
     "Tematy narracji przewidują zmienność": ("", "Tematy postów idą za zmiennością, a nie przed nią."),
+    "Udział postów pisanych przez AI od 2024 r. ponad 1%": ("% postów", "Dobra wiadomość: warstwa tłumu to nadal głównie ludzie, o ile detektor radzi sobie z nowszymi modelami."),
+    "Ton Farcastera zapowiada zwrot w 7 dni": ("", "Także tłum krypto-natywny nie zna kierunku ceny."),
+    "Liczba wpisów na Farcasterze zapowiada zmienność (7 dni)": ("", "Krótka próba po ETF-ach; uwaga na Farcasterze nic nie dodaje do rynku."),
     "Polymarket vs model (Brier)": (PCT, "Gracze i model trafiają tak samo dobrze."),
+    "Treść wiadomości (LLM) zapowiada zwrot w 15 minut": (PCT, "Cena rusza się zgodnie z treścią przed wiadomością, a nie po niej."),
+    "Przeciek w LLM: modele o różnych datach wiedzy": ("", "Test nie rozstrzyga: kontrola metody nie wyszła, bo małe modele nie znają cen sprzed swojej daty wiedzy."),
     "Drugi model oceniający sygnał trendu": ("pkt % rocznie", "Nastroje nie mówią, kiedy zaufać sygnałowi kupna."),
 }
 # rzeczy oceniane progiem ustalonym z góry, a nie jedną wartością p (szczegóły: notebooki 04 i 11)
@@ -74,6 +94,7 @@ OTHER = [
     ("Dostrojenie Chronos-2 na naszych danych", "poprawa ma się utrzymać po 2024 r.", "brak trwałej poprawy względem wersji bez dostrajania"),
     ("Własny model sentymentu, podejście 1 (StockTwits)", "lepszy na naszych korpusach", "StockTwits AUC 0,90 wobec 0,70, ale na własnych korpusach nie lepszy"),
     ("Własny model sentymentu, podejście 2 (uczony od LLM)", "lepszy na StockTwits i w większości korpusów", "AUC 0,765 wobec 0,701, lecz lepszy tylko w 1 z 4 korpusów; odrzucony"),
+    ("Własny model sentymentu, podejście 3 (nauka na nieopisanych tekstach krypto, DAPT)", "lepszy na StockTwits i w większości korpusów", "AUC 0,773 wobec 0,701, lecz lepszy tylko w 1 z 4 korpusów; odrzucony"),
     ("Zmienność odczytana z tekstów (na wzór NVIX)", "odtwarza zmienność sprzed okresu nauki", "korelacja 0,22 przed okresem nauki i −0,44 po nim; miara odrzucona"),
 ]
 
@@ -88,7 +109,7 @@ def main() -> None:
     L = ["# Wyniki negatywne", "",
          f"Pytania z testem ustalonym przed policzeniem, w których wynik nie jest istotny: **{len(N)} z {len(R)}** testów głównych. Po poprawce na liczbę testów "
          f"(Benjamini–Hochberg, 5%) istotnych zostaje {int(R['po_BH'].sum())}, a po ostrzejszej, ważnej przy dowolnej zależności testów (Benjamini–Yekutieli), {int(R['po_BY'].sum())}. Tabelę tworzy `src/summary/negative_results.py` z rejestru testów.", "",
-         "Przy H8 efekt to zmiana straty prognozy VaR/ES; minus oznacza poprawę. „Nieistotny” nie znaczy „zerowy”: testy mają ograniczoną moc, szczególnie po ETF-ach (1075 dni).", ""]
+         "Przy H8 efekt to zmiana straty prognozy VaR/ES; minus oznacza poprawę. „Nieistotny” nie znaczy „zerowy”: testy mają ograniczoną moc, szczególnie po ETF-ach (1076 dni).", ""]
     for h, g in N.groupby("hipoteza", sort=False):
         L += [f"## {h}", "", "| Pytanie | Efekt | p | Co z tego wynika |", "|---|---|---|---|"]
         for r in g.itertuples():

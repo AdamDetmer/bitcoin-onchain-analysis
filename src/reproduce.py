@@ -25,18 +25,20 @@ FROZEN = ["data/raw/market/*.parquet", "data/raw/sentiment/*.parquet", "data/raw
 J = "{jobs}"
 # etap: (nazwa, [polecenia CPU], [polecenia GPU])
 STAGES = [
-    ("panel i kontrola przecieków", ["src.sentiment.panel", "src.sentiment.point_in_time"], ["src.sentiment.nlp score --model twitter --bot-filter"]),
-    ("reżimy", ["src.regimes.run", f"src.regimes.oos --jobs {J}", "src.regimes.tension"], []),
+    ("dane poprawione, panel i kontrola przecieków", ["src.market.corrections", "src.sentiment.panel", "src.sentiment.point_in_time"], ["src.sentiment.nlp score --model twitter --bot-filter"]),
+    ("reżimy", ["src.regimes.run", f"src.regimes.oos --jobs {J}", "src.regimes.tension", "src.regimes.robust_top"], []),
     ("turniej zmienności", ["src.forecast.run --jobs 4"], ["src.forecast.deep", "src.forecast.finetune --final", "src.forecast.foundation"]),
     ("VaR i ES", [f"src.risk.var_es --jobs {J}", "src.risk.var_es --multi", "src.risk.long_eval"], []),
-    ("H8: anatomia, placebo, odporność", ["src.risk.anatomy", f"src.risk.placebo --jobs {J}", "src.risk.spec_curve", "src.risk.eval_tools", "src.risk.multi_horizon", "src.risk.tail_control", "src.risk.stronger_base"], []),
-    ("H8: rywale i inne źródła", [f"src.risk.option_tail --jobs {J}", "src.risk.option_parts", "src.risk.literature", "src.risk.garch_midas", "src.risk.conformal", "src.risk.council", "src.risk.eth_replication", "src.risk.positioning",
-                                  "src.risk.stress_models", "src.risk.robust_checks", f"src.risk.tail_shape --jobs {J}"], []),
+    ("H8: anatomia, placebo, odporność", ["src.risk.anatomy", f"src.risk.placebo --jobs {J}", "src.risk.spec_curve", "src.risk.eval_tools", "src.risk.multi_horizon", "src.risk.tail_control", "src.risk.stronger_base", "src.risk.robust_layers", "src.risk.sequential", f"src.risk.seed_check --part xgb --jobs {J}", f"src.risk.seed_check --part forest --jobs {J}"], ["src.risk.seed_check --part lstm"]),
+    ("H8: rywale i inne źródła", [f"src.risk.option_tail --jobs {J}", "src.risk.option_parts", "src.risk.literature", "src.risk.garch_midas", "src.risk.conformal", "src.risk.council", "src.risk.eth_replication", "src.risk.eth_decomposition", "src.risk.positioning",
+                                  "src.risk.stress_models", "src.risk.robust_checks", f"src.risk.tail_shape --jobs {J}", "src.risk.meta_label", "src.risk.polymarket_test", "src.risk.crash", "src.risk.foundation_var --evaluate", "src.risk.entropy_pooling", "src.risk.put_hedge", "src.risk.sol_replication --placebo 200", "src.risk.leakage_ablation"],
+     ["src.risk.foundation_var --model chronos", "src.risk.foundation_var --model timesfm"]),
     ("H8: co niesie efekt", [f"src.risk.premium_parts --jobs {J}", f"src.risk.cdd_clean --jobs {J}", f"src.risk.cdd_bands --jobs {J}", f"src.risk.swap_placebo --col cdd --jobs {J}", f"src.risk.xper --jobs {J}"], []),
-    ("H8: miara, godzina doby, nowe dane", [f"src.risk.measure_checks --jobs {J}", f"src.risk.measure_checks --hours --jobs {J}", f"src.risk.new_measures --jobs {J}", f"src.risk.gamma_exposure --jobs {J}", f"src.risk.engagement --jobs {J}",
-                                             f"src.risk.hours_options --jobs {J}", f"src.risk.model_variants --jobs {J}", f"src.risk.positioning_okx --jobs {J}", "src.live.bayes"], []),
-    ("makro, ETF-y, teksty, zdarzenia", ["src.macro.run", "src.etf.analysis", "src.etf.transfer_entropy", "src.textinfo.analysis", "src.regimes.side_checks", "src.meta_risk.asymmetry", "src.events.kalshi_test", "src.events.liquidity"], []),
-    ("rejestr testów i raport", ["src.summary.test_registry", "src.summary.time_machine", "src.summary.report"], []),
+    ("H8: miara, godzina doby, nowe dane", [f"src.risk.measure_checks --jobs {J}", f"src.risk.measure_checks --hours --jobs {J}", f"src.risk.new_measures --jobs {J}", f"src.risk.gamma_exposure --jobs {J}", f"src.risk.engagement --jobs {J}", f"src.risk.memecoins --jobs {J}", "src.risk.leverage", "src.risk.lth_proxy", "src.live.h8v2",
+                                             f"src.risk.hours_options --jobs {J}", f"src.risk.model_variants --jobs {J}", f"src.risk.positioning_okx --jobs {J}", f"src.risk.intraday_windows --jobs {J}", "src.risk.price_source --jobs 4", "src.risk.crises", "src.risk.publication_lags", f"src.risk.price_recheck --jobs {J}", "src.live.bayes"], []),
+    ("makro, ETF-y, teksty, zdarzenia", ["src.macro.run", "src.etf.analysis", "src.etf.transfer_entropy", "src.textinfo.analysis", "src.textinfo.x_attention", "src.textinfo.farcaster_test", "src.text.ai_share", "src.llm.emotions --evaluate", "src.text.post_vectors", "src.text.text_iv", "src.text.narratives", "src.regimes.side_checks", "src.meta_risk.asymmetry", "src.events.kalshi_test", "src.events.liquidity", "src.meta_risk.llm_direction", "src.meta_risk.who_first", "src.llm.cutoffs"],
+     ["src.text.ai_share --score", "src.text.farcaster --score", "src.meta_risk.llm_direction --score", "src.llm.cutoffs --score"]),
+    ("rejestr testów i raport", ["src.summary.test_registry", "src.summary.negative_results", "src.summary.export_latex", "src.summary.time_machine", "src.summary.report"], []),
 ]
 
 
