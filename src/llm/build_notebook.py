@@ -1,6 +1,6 @@
 """Buduje notebook 11: LLM jako klasyfikator sentymentu, test przecieku i sprawdzenie filtra botów.
 
-Wymaga: python -m src.llm.sample, python -m src.llm.classify, python -m src.llm.analysis, python -m src.llm.chronobert (GPU)
+Wymaga: python -m src.llm.sample, python -m src.llm.classify, python -m src.llm.analysis, python -m src.llm.chronobert (GPU), python -m src.llm.cutoffs --score (GPU), python -m src.llm.cutoffs
 Uruchomienie z katalogu głównego repo:
     python -m src.llm.build_notebook
 """
@@ -133,7 +133,28 @@ display(t.set_index(["cel", "lata"])[["n", "korelacja: uczciwy", "korelacja: z p
 m = pd.DataFrame(CB["memory"]).pivot(index="rocznik", columns="rok", values="przewaga_wzrostu"); yr = pd.Series(CB["year_return"]); yr.index = yr.index.astype(int)
 print("Pamięć: przewaga słów wzrostu (rose, surged) nad słowami spadku (fell, crashed) w zdaniach „In 2022, the price of Bitcoin …”")
 m.columns = [f"{y} ({'bessa' if yr[y] < 0 else 'wzrost'})" for y in m.columns]; m.index.name = "wiedza do końca roku"; m.round(2)"""),
-    MD("""## 9. Wnioski
+    MD("""## 9. Test przecieku (d): modele o różnych datach wiedzy
+
+Sam Qwen nie pozwala odróżnić przecieku od zmiany języka postów, bo obie rzeczy mogły zajść w tym samym czasie. Dlatego te same posty z Reddita (6 dziennie, od 2022 r.) oceniają cztery modele językowe o datach wiedzy od 10.2023 do 06.2025. W tym samym miesiącu jeden model zna już przyszłość, a drugi jeszcze nie. Twitter-RoBERTa (dane do końca 2021 r.) jest grupą kontrolną.
+
+**Test główny, zapisany przed uruchomieniem:** zgodność z Fear & Greed w miesiącu ~ stały efekt modelu + stały efekt miesiąca + b · (miesiąc po dacie wiedzy modelu). Przeciek oznacza b < 0. **Kontrola metody:** błąd ceny podanej bez tekstu ma po dacie wiedzy wzrosnąć (b > 0); jeśli nie rośnie, przyjęte daty wiedzy są złe. Kod: `src/llm/cutoffs.py`."""),
+    CODE("""CU = json.load(open(f"{OUT}/cutoffs.json", encoding="utf-8"))
+t = pd.DataFrame(CU["tests"]); t["ci95"] = t["ci95"].map(lambda c: f"[{c[0]:.3f}; {c[1]:.3f}]")
+display(t.rename(columns={"p_jednostronne": "p (jednostronnie)", "ci95": "95% przedział"}).set_index(["miara", "test"])[["b", "95% przedział", "p (jednostronnie)", "okresy", "modele"]].round(3))
+M = pd.DataFrame(CU["modele"]).set_index("model"); display(M.round(3))
+A = pd.DataFrame(CU["miesiace"]).astype(float); A.index = pd.to_datetime(A.index)
+E = pd.DataFrame(CU["blad_ceny"]).astype(float); E.index = pd.to_datetime(E.index)
+llms = [m for m in A.columns if m in E.columns]
+fig, axes = plt.subplots(2, len(llms), figsize=(12, 5), sharex=True, sharey="row")
+for j, m in enumerate(llms):
+    c = pd.Timestamp(M.loc[m, "data_wiedzy"]) + pd.offsets.MonthEnd(0)
+    d = (A[m] - A["Twitter-RoBERTa"]).rolling(3, center=True, min_periods=2).mean()
+    axes[0, j].plot(d.index, d, color=BLUE, lw=1.6); axes[0, j].axhline(0, color=MUTED, lw=0.8); axes[0, j].set_title(m)
+    axes[1, j].plot(E.index, E[m].rolling(13, center=True, min_periods=6).median(), color=ORANGE, lw=1.6)
+    for ax in axes[:, j]: ax.axvline(c, color=INK2, ls="--", lw=0.9); ax.tick_params(axis="x", rotation=45)
+axes[0, 0].set_ylabel("zgodność z F&G:\\nmodel − RoBERTa"); axes[1, 0].set_ylabel("błąd ceny bez tekstu\\n(|log|, najwyżej 1)")
+fig.tight_layout(); plt.show(); print("Linia przerywana = data wiedzy modelu. Górny rząd: średnia z 3 miesięcy, dolny: mediana z 13 tygodni.")"""),
+    MD("""## 10. Wnioski
 
 _WNIOSKI_"""),
 ]
@@ -145,7 +166,7 @@ def build(conclusions: str | None = None) -> None:
     nb = nbf.v4.new_notebook()
     cells = [c.copy() for c in CELLS]
     if conclusions:
-        cells[-1] = MD("## 9. Wnioski\n\n" + conclusions)
+        cells[-1] = MD("## 10. Wnioski\n\n" + conclusions)
     nb["cells"] = cells
     nb["metadata"]["kernelspec"] = {"display_name": "Python 3", "language": "python", "name": "python3"}
     NotebookClient(nb, timeout=600, kernel_name="python3", resources={"metadata": {"path": "."}}).execute()

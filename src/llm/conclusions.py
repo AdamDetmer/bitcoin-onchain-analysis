@@ -30,8 +30,10 @@ TEXT = """**W skrócie:** LLM (Qwen3-4B) lepiej niż Twitter-RoBERTa odczytuje n
 
 9. **Test przecieku (c) — ChronoBERT: przecieku nie wykryto.** Rocznik znający przyszłość (do 2024 r.) nie przewiduje zwrotu z następnego dnia lepiej niż rocznik, który jej nie zna (korelacja 0,01 wobec −0,01; p = 0,18). Żaden z nich go nie przewiduje, więc nagłówki nie niosą informacji o jutrzejszym kierunku. Oba przewidują zmienność następnego dnia tak samo (korelacja ok. 0,1 w latach 2020–2023 i 0,2 w 2024 r.; bez kontroli rynku). Nowszy rocznik trochę lepiej wiąże nagłówki ze zwrotem **tego samego** dnia (0,13 wobec 0,11; p = 0,04). To test pomocniczy: może to być ślad przecieku albo lepsze rozumienie nowych słów. Dwa niezależne testy, maskowanie i ChronoBERT, dają więc ten sam wniosek dla prognoz zwrotu. Rocznik 2024 nadaje bessie 2022 najmniej słów wzrostu ze wszystkich lat, a bessie 2018 już nie, więc jego pamięć o kierunku lat jest co najwyżej słaba.
 
+10. **Test przecieku (d) — cztery modele o różnych datach wiedzy: nie rozstrzyga.** Zgodność z Fear & Greed po dacie wiedzy modelu prawie nie spada (b = −0,013; 95% przedział od −0,079 do 0,054; p = 0,36). Nie wyszła jednak kontrola metody: błąd ceny podanej bez tekstu nie rośnie istotnie po deklarowanej dacie wiedzy (p = 0,27). Powód widać na wykresie: małe modele nie znają cen z ostatnich lat przed tą datą. Phi-3.5-mini i SmolLM3 przez większość 2022 r. powtarzają jedną kwotę, a od 2023–2024 odmawiają odpowiedzi. Phi-4-mini trafia pod koniec 2025 r. tylko przypadkiem, bo odpowiada „123,456.78”, a tyle właśnie kosztował bitcoin. Deklarowana data wiedzy nie mówi więc, co model naprawdę pamięta o rynku. Przedział jest przy tym szeroki wobec samej zgodności (0,06–0,10), więc wynik **ani nie potwierdza przecieku, ani go nie wyklucza**. Zalecenie z punktu 6 zostaje: zastosowania LLM oceniać po dacie wiedzy modelu.
+
 **Ograniczenia:**
-- jeden model (4B parametrów) i jedna instrukcja;
+- większość wyników z jednego modelu (4B parametrów) i jednej instrukcji; inne modele tylko w teście (d);
 - próba maks. 20 tekstów dziennie z korpusu;
 - data wiedzy oszacowana z cen, nie z dokumentacji;
 - okres po dacie wiedzy krótki (ok. 2,7 roku, 987 dni w teście maskowania);

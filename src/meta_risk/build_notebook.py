@@ -1,7 +1,7 @@
 """Buduje notebook 07: H3 - reakcja rynku BTC na zdarzenia (makro, FOMC, influencerzy, krypto, Telegram, Bluesky).
 
 Wymaga: python -m src.meta_risk.event_shock, python -m src.meta_risk.social_shock
-oraz python -m src.meta_risk.asymmetry
+python -m src.meta_risk.asymmetry, python -m src.events.kalshi (pobranie), python -m src.events.kalshi_test
 Uruchomienie z katalogu głównego repo:
     python -m src.meta_risk.build_notebook
 """
@@ -298,7 +298,27 @@ display(pd.DataFrame([
     {"porównanie": "kalendarz krypto: upadki/włamania vs adopcja/halving", "N (złe / dobre)": f"{cc['n_neg']} / {cc['n_pos']}",
      "miara": "RV 24h vs kontrola -7d", "złe": cc["rv_ctrl_neg"], "dobre": cc["rv_ctrl_pos"], "p": cc["p_rv"]},
 ]).set_index(["porównanie", "miara"]).style.format({"złe": "{:.3f}", "dobre": "{:.3f}", "p": "{:.2f}"}))"""),
-    MD("""## 6. Wnioski
+    MD("""## 6. Zaskoczenie znane przed publikacją: rynek zakładów Kalshi
+
+Zmiana rentowności z sekcji 5 obejmuje cały dzień, więc zawiera też to, co stało się po publikacji. Kalshi to regulowany rynek w USA, na którym gra się o konkretny odczyt (np. „CPI powyżej 0,3%”). Z cen kontraktów **sprzed publikacji** odtwarzamy oczekiwany odczyt, a zaskoczenie to różnica między odczytem a oczekiwaniem.
+
+**Test główny (ustalony przed obejrzeniem danych):** zwrot BTC w 15 minut po CPI na zaskoczeniu CPI. **Placebo:** 15 minut przed publikacją.
+
+Kod: `src/events/kalshi.py`, `src/events/kalshi_test.py`."""),
+    CODE("""with open("data/processed/events/kalshi_test.json", encoding="utf-8") as fh:
+    KAL = json.load(fh)
+E = pd.read_parquet("data/processed/events/kalshi_events.parquet"); c = E[E["typ"] == "CPI"].dropna(subset=["zaskoczenie", "ret_15m"])
+fig, axes = plt.subplots(1, 2, figsize=(11, 4), sharey=True)
+for ax, col, ttl in ((axes[0], "ret_15m", "15 minut PO publikacji CPI"), (axes[1], "pre_15m_ret", "Placebo: 15 minut PRZED publikacją")):
+    b = np.polyfit(c["zaskoczenie"], 100 * c[col], 1); x = np.linspace(c["zaskoczenie"].min(), c["zaskoczenie"].max(), 20)
+    ax.scatter(c["zaskoczenie"], 100 * c[col], s=34, color=BLUE, alpha=0.75, edgecolor="white", linewidth=0.6); ax.plot(x, np.polyval(b, x), color=ORANGE, lw=2)
+    ax.axhline(0, color=INK2, lw=0.8); ax.axvline(0, color=INK2, lw=0.8); ax.set_title(ttl); ax.set_xlabel("zaskoczenie CPI (pkt %, w prawo = inflacja wyższa od oczekiwań)")
+axes[0].set_ylabel("Zwrot BTC (%)"); fig.tight_layout(); plt.show()
+K = pd.DataFrame(KAL["tests"]); K["wynik"] = [f"{b:+.2f} (p {p:.3f})" for b, p in zip(K["beta"], K["p_dwustronne"])]
+print("Zmiana zwrotu BTC (pkt %) na jedno odchylenie standardowe zaskoczenia; wiersz „siła reakcji”: zmiana log skoku zmienności:")
+display(K.pivot_table(index="cel", columns="typ", values="wynik", aggfunc="first", sort=False).fillna("–")); display(K.groupby("typ", sort=False)["n"].max().rename("liczba publikacji").to_frame().T)
+print("Ile zmienności 15-minutowej reakcji na CPI wyjaśnia każda miara zaskoczenia (R², te same dni):"); pd.Series({k: v["r2"] for k, v in KAL["porownanie_miar_cpi"].items()}).round(2).rename("R²").to_frame()"""),
+    MD("""## 7. Wnioski
 
 _WNIOSKI_"""),
 ]
@@ -311,7 +331,7 @@ def build(conclusions: str | None = None) -> None:
     nb = nbf.v4.new_notebook()
     cells = [c.copy() for c in CELLS]
     if conclusions:
-        cells[-1] = MD("## 6. Wnioski\n\n" + conclusions)
+        cells[-1] = MD("## 7. Wnioski\n\n" + conclusions)
     nb["cells"] = cells
     nb["metadata"]["kernelspec"] = {"display_name": "Python 3", "language": "python", "name": "python3"}
     NotebookClient(nb, timeout=900, kernel_name="python3", resources={"metadata": {"path": "."}}).execute()
