@@ -15,7 +15,7 @@ Legenda: ✅ zrobione · 🟡 zrobione, ale wynik słaby lub niepełny · ❌ wy
 | H2 — uwaga → zmienność, ton → reżim | 🟡 połowicznie | Uwaga zapowiada zmienność (Guardian t ≈ 3,5, Wikipedia, Google). Ton nie zmienia reżimów, ale przejść jest tylko 5–8. | 10 |
 | H3 — asymetryczne reakcje na zdarzenia | ✅ zrobione | Szoki po CPI, FOMC i NFP są silne i krótkie (10–20 min). **Asymetria:** zaskoczenie jastrzębie (wzrost rentowności 2Y) → −0,30% w 15 min i skok zmienności 2,0× tła; gołębie → +0,19% i 1,6× (równość nachyleń zmienności odrzucona, p < 0,001); w bessie BTC reakcja ~3× silniejsza (p = 0,015); placebo czyste. Wpisy Muska, Trumpa, Telegrama i Bluesky opisują rynek, nie go wyprzedzają. | 07 |
 | H4 — rozbieżność wyprzedza ryzyko | ✅ potwierdzona, 🔧 krucha | Rozrzut t ≈ 2,2–2,7. Sygnał niesie jedna miara (top_pos_ls), a bez niej t ≈ 0,7. **24.12: ta sama miara z OKX go nie powtarza** (t ≈ −0,6, od 07.2024). | 02 |
-| H5 — rozbieżność steruje przejściami reżimów | 🟡 w próbie tak, poza próbą tylko po ETF-ach | p = 0,001; bez top_pos_ls p = 0,02 (od 2021: 0,28). Poza próbą: cały okres p = 0,83, po ETF-ach błąd zmienności −4,6% (p = 0,002). | 03 |
+| H5 — rozbieżność steruje przejściami reżimów | 🟡 w próbie tak, poza próbą tylko po ETF-ach | p = 0,004 po kalibracji (teoretyczne 0,001); q ≈ 0,058; bez top_pos_ls p = 0,02 (od 2021: 0,28). Poza próbą: cały okres p = 0,83, po ETF-ach błąd zmienności −4,6% (p = 0,002). | 03 |
 | H6 — ETF-y zmieniły role uczestników | 🟡 słabe potwierdzenie | Chow p = 0,53; sup-Wald p ≈ 0,10–0,17. Instytucje silniej prowadzą tłum (spillover 4% → 8%). | 09 |
 | H7 — powiązania z rynkami zależą od reżimu | ❌ nie w tej postaci | Powiązania zależą od okresu (instytucjonalizacja), a nie od reżimu. Z miar niepewności działają MOVE i ICEA. | 08 |
 
@@ -115,6 +115,14 @@ Legenda: ✅ zrobione · 🟡 zrobione, ale wynik słaby lub niepełny · ❌ wy
 - ❌ **Pkt 18b — narracje** (`src/text/narratives.py`, notebook 10, sekcja 5): 40 tematów nie poprawia prognozy zmienności (+0,2%, p = 0,78); tematy idą za zmiennością.
 - ✅ **Wehikuł czasu** (`src/summary/time_machine.py` + `.html` → `thesis/raport/wehikul_czasu.html`): interaktywna strona na obronę i dla promotora, jeden plik bez internetu. Dla każdego dnia 2021–2026: nastroje grup, granica straty z nastrojami i bez, wynik; do tego gra przeciw modelowi. Po każdym przeliczeniu `var_es.parquet` uruchomić ponownie.
 - 🔧 **Zostało z listy:** 15 (nowsze modele foundation), 5 (Polymarket).
+
+---
+
+### Sprawdzenie głównych wyników (26.12)
+
+- ✅ **Niezależne powtórzenie H8, H5 i H3** (`src/summary/independent_check.py`): kod napisany od nowa, bez funkcji z projektu. H8: prognozy identyczne w 2181 dniach, −2,02% (p = 0,0059). H5: LR 13,76. H3: −0,57% na 10 pb (p < 0,001); pięć publikacji wypada o tej samej godzinie co inna, ale bez powtórzeń i z błędami grupowanymi wynik jest ten sam. Skrypt sprawdzający miał początkowo własny błąd (minus przed wartością logiczną w pandas), kod projektu był poprawny.
+- ⚠️ **Kalibracja H5** (`src/regimes/h5_calibration.py`, reguła zapisana przed uruchomieniem): p = 0,001 z przesunięć, 0,004 z symulacji (999 prób w każdej). Obowiązuje 0,004, więc **H5 nie przechodzi już poprawki na 92 testy** (q ≈ 0,058); po BH zostają 4 testy zamiast 5. Kierunek i wielkość efektu bez zmian.
+- **Druga osoba oceniająca:** 90 postów (części 1–3), osoba bez wiedzy o krypto. Odłożone do `data/labels/osoba_2`, nie wchodzą do wyniku głównego: 30 z 90 to „nie da się ocenić”, zgodność z odczytem kontrolnym kappa 0,34. Decyzja zapadła przed policzeniem wyników modeli. Główne etykiety robi autor.
 
 ---
 

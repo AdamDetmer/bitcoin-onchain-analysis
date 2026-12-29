@@ -76,7 +76,7 @@ PRIMARY = [
     ("H3", "Jastrzębie dane obniżają cenę w 15 minut", 2, lambda: (lambda r: (r["p_hawk"], r["b_hawk"]))(J("events/h3_asymmetry.json")["regressions"]["dir_ret_15m"])),
     ("H3", "CPI wyższe od oczekiwań rynku Kalshi obniża cenę w 15 minut", 2, lambda: (lambda r: (r["p_dwustronne"], r["beta"]))(J("events/kalshi_test.json")["tests"][0])),
     ("H4", "Niezgoda grup wyprzedza zmienność w 30 dni", 2, h4),
-    ("H5", "Niezgoda grup zmienia przejścia reżimów", 2, csv("regimes/tvtp_tests.csv", "p", model="dzienne MS(2)-GARCH-t", zmienna="div_rozrzut")),
+    ("H5", "Niezgoda grup zmienia przejścia reżimów", 2, lambda: (J("regimes/h5_calibration.json")["p"], J("regimes/h5_calibration.json")["LR"])),      # p po kalibracji, nie z chi-kwadrat
     ("H6", "Związek grup z ryzykiem zmienił się po ETF-ach (30 dni)", 2, lambda: (J("etf/info.json")["h30"]["p_grupy"], None)),
     ("H6", "Przepływ informacji instytucje -> tłum wzrósł po ETF-ach", 1, lambda: (lambda r: (r["p_wzrost"], r["zmiana_mbit"]))(J("etf_transfer_entropy.json")["zmiana"][0])),
     ("H7", "Niepewność (VIX) zmienia przejścia reżimów", 2, csv("macro/tvtp_uncertainty.csv", "p", zmienna="VIX", kontrole="brak")),
@@ -196,7 +196,7 @@ def harvest() -> pd.DataFrame:
             for i, v in enumerate(o):
                 walk(v, f, f"{path}[{i}]", label)
     for f in sorted(glob.glob(os.path.join(ROOT, "**", "*.json"), recursive=True)):
-        if "_old" not in f:
+        if "_old" not in f and "independent_" not in f:            # powtórzenie tym samym testem to nie nowy test
             walk(json.load(open(f, encoding="utf-8")), os.path.relpath(f, ROOT).replace("\\", "/"), "", "")
     for f in sorted(glob.glob(os.path.join(ROOT, "**", "*.csv"), recursive=True)):
         rel = os.path.relpath(f, ROOT).replace("\\", "/")

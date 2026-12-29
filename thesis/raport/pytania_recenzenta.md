@@ -1,6 +1,6 @@
 # Trudne pytania recenzenta i odpowiedzi
 
-Przygotowanie do obrony. Stan na 24.12.2026. Liczby pochodzą z `rejestr_testow.csv` i notebooków 03, 05, 07 i 12–17; po każdym przeliczeniu trzeba je sprawdzić. „Poprawa” oznacza niższą łączną stratę prognoz VaR i ES wobec modelu z samymi danymi rynkowymi (HAR + rynek), na jeden dzień, po wejściu ETF-ów (od 11.01.2024).
+Przygotowanie do obrony. Stan na 26.12.2026. Liczby pochodzą z `rejestr_testow.csv` i notebooków 03, 05, 07 i 12–17; po każdym przeliczeniu trzeba je sprawdzić. „Poprawa” oznacza niższą łączną stratę prognoz VaR i ES wobec modelu z samymi danymi rynkowymi (HAR + rynek), na jeden dzień, po wejściu ETF-ów (od 11.01.2024).
 
 ## O główny wynik
 
@@ -8,7 +8,7 @@ Przygotowanie do obrony. Stan na 24.12.2026. Liczby pochodzą z `rejestr_testow.
 Poprawa wynosi 2,0% (p = 0,006), a na cenach wyłącznie z Binance 1,6% (p = 0,02). Typowy wariant analizy daje jednak tylko ok. 1,2%, a średnio dla różnych godzin końca doby 0,7% (p = 0,10). Efekt jest więc mały i zależy od ustawień. Bronimy tezy „nastroje i pozycje niosą trochę informacji o ryzyku spadku”, a nie „mamy lepszy model ryzyka”.
 
 **2. Zrobiliście 92 testy główne. Ile zostaje po poprawce na wielokrotne testowanie?**
-Istotnych przy 5% jest 21. Po poprawce Benjaminiego-Hochberga zostaje 5, po ostrzejszej Benjaminiego-Yekutielego 3. Główny test H8 poprawki nie przechodzi, choć jest tuż przy granicy (q ≈ 0,062). Przechodzą ją: wpływ publikacji CPI na zmienność, spadek ceny po jastrzębich danych, przewaga H8 nad EVT-GARCH, H5 (niezgoda grup a przejścia reżimów) i placebo dla H8 (prawdziwe nastroje są lepsze od przesuniętych w czasie). Tuż za granicą jest też wynik na niekorzyść: H8 szkodzi w dniach stresu (q ≈ 0,051). Wszystkie testy, także nieudane, są w rejestrze i w `wyniki_negatywne.md`.
+Istotnych przy 5% jest 21. Po poprawce Benjaminiego-Hochberga zostają 4, po ostrzejszej Benjaminiego-Yekutielego 3. Główny test H8 poprawki nie przechodzi, choć jest tuż przy granicy (q ≈ 0,062). Przechodzą ją: wpływ publikacji CPI na zmienność, spadek ceny po jastrzębich danych, przewaga H8 nad EVT-GARCH i placebo dla H8 (prawdziwe nastroje są lepsze od przesuniętych w czasie). Tuż za granicą są też H5 (niezgoda grup a przejścia reżimów, q ≈ 0,058) i wynik na niekorzyść: H8 szkodzi w dniach stresu (q ≈ 0,058). Wszystkie testy, także nieudane, są w rejestrze i w `wyniki_negatywne.md`.
 
 **3. Poprawiliście dane w trakcie pracy. Czy nie po to, żeby wynik wyszedł?**
 Nie. Błędy w cenach Yahoo (175 dni od 2018 r., prawie wszystkie sprzed 2023 r.) znaleźliśmy sami, porównując je z Binance i Coinbase, a reguła poprawiania nie korzysta z wyników modeli. Na danych z błędami efekt jest większy (2,3%), a nie mniejszy, więc poprawka go osłabiła. Przeliczyliśmy całość, a nie tylko H8. Trzeba jednak powiedzieć wprost: test na cenach z samej Binance przed poprawkami nie przeszedł (1,1%, p = 0,07), a po nich przeszedł (1,6%, p = 0,02). Podajemy oba wyniki. Test na żywo zostaje na niezmienionych cenach Yahoo, zgodnie z prerejestracją.
@@ -59,4 +59,7 @@ Pamięta. Pytany o ceny zna je do ok. kwietnia 2024 r., dlatego jego ocenę poda
 Raczej nie. Trwa od 23.12.2026 do 31.05.2027, czyli 160 dni, a jego moc to tylko 31% dla efektu 2,0% i 9% dla o połowę mniejszego. Jego wartość polega na tym, że reguła jest zapisana z góry, a prognoz nie da się zmienić po fakcie. Jeśli wyjdzie nieistotny, nie obali to H8, a jeśli istotny, będzie pojedynczym potwierdzeniem.
 
 **17. Co jest najmocniejszym wynikiem pracy?**
-Trzy rzeczy. Niezgoda między grupami zmienia prawdopodobieństwo przejścia między spokojnym a burzliwym reżimem (H5, p = 0,001, odporne na poprawkę BH i źródło ceny; poza próbą widoczne tylko po wejściu ETF-ów). Bitcoin reaguje w ciągu 15 minut na dane makro z USA (H3): po danych wskazujących na wyższe stopy procentowe traci średnio 0,3% (p < 0,001). Trzeci wynik to rzetelna granica: pokazujemy, jak mała część popularnych wskaźników nastrojów przetrwała uczciwy test.
+Trzy rzeczy, od najpewniejszej. Bitcoin reaguje w ciągu 15 minut na dane makro z USA (H3): po danych wskazujących na wyższe stopy procentowe traci średnio 0,3% (p < 0,001); wynik przechodzi każdą poprawkę na liczbę testów. Drugi wynik to rzetelna granica: pokazujemy, jak mała część popularnych wskaźników nastrojów przetrwała uczciwy test. Trzeci to niezgoda między grupami, która zmienia prawdopodobieństwo przejścia między spokojnym a burzliwym reżimem (H5). Jest słabszy: p = 0,004 po kalibracji symulacją, q ≈ 0,058, czyli tuż za granicą poprawki, a poza próbą widać go tylko po wejściu ETF-ów.
+
+**18. Skąd wiadomo, że w kodzie nie ma błędu?**
+Trzy główne wyniki policzyliśmy drugi raz kodem napisanym od nowa, bez funkcji z projektu (`src/summary/independent_check.py`). Prognozy H8 zgadzają się w każdym z 2181 dni, a wyniki testów są takie same: H8 −2,02% (p = 0,006), H5 LR = 13,76, H3 −0,57% na 10 pb wzrostu rentowności. Powtórzenie używa tego samego panelu, więc nie sprawdza samych danych; te porównywaliśmy osobno z innymi źródłami.

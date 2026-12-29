@@ -1,6 +1,6 @@
 # Wyniki negatywne
 
-Pytania z testem ustalonym przed policzeniem, w których wynik nie jest istotny: **71 z 92** testów głównych. Po poprawce na liczbę testów (Benjamini–Hochberg, 5%) istotnych zostaje 5, a po ostrzejszej, ważnej przy dowolnej zależności testów (Benjamini–Yekutieli), 3. Tabelę tworzy `src/summary/negative_results.py` z rejestru testów.
+Pytania z testem ustalonym przed policzeniem, w których wynik nie jest istotny: **71 z 92** testów głównych. Po poprawce na liczbę testów (Benjamini–Hochberg, 5%) istotnych zostaje 4, a po ostrzejszej, ważnej przy dowolnej zależności testów (Benjamini–Yekutieli), 3. Tabelę tworzy `src/summary/negative_results.py` z rejestru testów.
 
 Przy H8 efekt to zmiana straty prognozy VaR/ES; minus oznacza poprawę. „Nieistotny” nie znaczy „zerowy”: testy mają ograniczoną moc, szczególnie po ETF-ach (1076 dni).
 

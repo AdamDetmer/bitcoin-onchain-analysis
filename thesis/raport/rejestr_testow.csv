@@ -6,13 +6,13 @@ H3,Płytszy rynek przed publikacją wzmacnia reakcję,2,0.0667,0.82153,0.94355,1
 H3,Jastrzębie dane obniżają cenę w 15 minut,2,-0.57177,2e-05,0.001,0.0051,True,True,True,True
 H3,CPI wyższe od oczekiwań rynku Kalshi obniża cenę w 15 minut,2,-0.81023,0.02787,0.12821,0.65445,True,False,False,False
 H4,Niezgoda grup wyprzedza zmienność w 30 dni,2,0.03884,0.02594,0.12561,0.64118,True,False,False,False
-H5,Niezgoda grup zmienia przejścia reżimów,2,,0.00107,0.02469,0.12602,True,True,False,True
+H5,Niezgoda grup zmienia przejścia reżimów,2,13.76044,0.004,0.05759,0.29396,True,False,False,False
 H6,Związek grup z ryzykiem zmienił się po ETF-ach (30 dni),2,,0.53341,0.79151,1.0,False,False,False,False
 H6,Przepływ informacji instytucje -> tłum wzrósł po ETF-ach,1,2.68086,0.31737,0.5868,1.0,False,False,False,False
 H7,Niepewność (VIX) zmienia przejścia reżimów,2,,0.40512,0.6902,1.0,False,False,False,False
 H7,Makro poprawia prognozę zmienności (1 dzień),2,1.78163,0.06703,0.22839,1.0,False,False,False,False
 H8,Nastroje i niezgoda poprawiają VaR/ES po ETF-ach (test główny),1,-2.02146,0.00586,0.06205,0.31672,True,False,False,False
-H8,Placebo: przesunięte nastroje dają tyle samo,1,-2.02287,0.002,0.03673,0.18747,True,True,False,False
+H8,Placebo: przesunięte nastroje dają tyle samo,1,-2.02287,0.002,0.04591,0.23434,True,True,False,False
 H8,Wszystkie 2592 warianty naraz (mediana),1,-1.19234,0.05239,0.21752,1.0,False,False,False,False
 H8,Nastroje w modelach z literatury,1,-0.2292,0.11894,0.34068,1.0,False,False,False,False
 H8,Rada ekspertów z tłumem,2,-0.4613,0.04588,0.20101,1.0,True,False,False,False
@@ -35,7 +35,7 @@ H8,Premia Coinbase bez kursu USDT,1,-2.04655,0.00757,0.06332,0.32323,True,False,
 H8,H8 vs EVT-GARCH,1,-7.89734,0.00014,0.00414,0.02114,True,True,True,True
 H8,"H8 z bezpiecznikiem w stresie vs HAR + rynek, 2021-2026",1,-0.55412,0.17988,0.41137,1.0,False,False,False,False
 H8,"Kombinacja H8 i HAR + rynek z uczeniem wag, 2021-2026",1,-0.54743,0.06587,0.22839,1.0,False,False,False,False
-H8,H8 szkodzi w stresie (losowanie epizodów),2,7.59831,0.0033,0.0506,0.25828,True,False,False,False
+H8,H8 szkodzi w stresie (losowanie epizodów),2,7.59831,0.0033,0.05759,0.29396,True,False,False,False
 H8,Przewaga H8 inna w dni robocze niż w weekend,2,2.00481,0.32647,0.58893,1.0,False,False,False,False
 H8,Więcej przekroczeń VaR w dni wygasania opcji,2,,0.27884,0.54581,1.0,False,False,False,False
 H8,Pozycje największych traderów z OKX w miejsce Binance,1,-0.02982,0.46609,0.74271,1.0,False,False,False,False

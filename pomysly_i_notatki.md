@@ -16,7 +16,7 @@ Zbiór uwag metodologicznych (pod kątem rzetelności i unikania złudnych wynik
 |---|---|---|---|---|
 | 27 | Konkurenci w teście na żywo | 🔄 | cztery modele i nowe źródło CDD działają w teście; czeka na wypchnięcie repo prognoz przez autora | `src/live/competitors.py`, `src/market/bgeometrics.py` |
 | 25 | Test „punktu w czasie” | ✅ | 16 losowych dni: żadna zmienna nie zależy od przyszłości; podłożony przeciek wykrywa | `src/sentiment/point_in_time.py` |
-| 20 | Rejestr testów i FDR | ✅ | 92 testy główne: 21 z p < 0,05, po poprawce BH zostaje 5, po ostrzejszej BY 3; test główny H8 jest tuż za granicą (q ok. 0,062), placebo H8 i H5 przechodzą BH | `src/summary/test_registry.py`, `thesis/raport/rejestr_testow.csv` |
+| 20 | Rejestr testów i FDR | ✅ | 92 testy główne: 21 z p < 0,05, po poprawce BH zostają 4, po ostrzejszej BY 3; H5 (q ok. 0,058 po kalibracji z 26.12) i test główny H8 (q ok. 0,062) są tuż za granicą, placebo H8 przechodzi BH | `src/summary/test_registry.py`, `thesis/raport/rejestr_testow.csv` |
 | 4 | Premia Coinbase bez USDT | ✅ | po ETF-ach surowa premia to w praktyce kurs USDT (korelacja 0,99); po oczyszczeniu zostaje 68% jej wkładu i H8 −1,7% (p = 0,02), ale sam kurs USDT daje 80%, więc „popyt z USA” niepotwierdzony | `src/risk/premium_parts.py` |
 | 5 | Premia w sesji USA i poza nią | 🟡 | obie wersje tak samo dobre (63% i 62% wkładu), nic nie rozstrzyga | jak wyżej |
 | 1 | CDD bez przetasowań | ✅ | sygnał nie jest artefaktem: bez znanych przetasowań 97% wkładu, bez wszystkich skoków 94%, bez zwykłych przeniesień 64% | `src/risk/cdd_clean.py`, `src/risk/cdd_bands.py` |

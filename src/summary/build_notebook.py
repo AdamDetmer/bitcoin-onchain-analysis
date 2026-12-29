@@ -254,7 +254,7 @@ fig.tight_layout(); plt.show()"""),
 
 **H8 w wersji 2 (na żywo od 25.12.2026):** średnia H8 i cen opcji, bez nastrojów w stresie, z osobną prerejestracją i jedną oceną po 31.12.2028. Na historii po ETF-ach −1,7% wobec tej samej średniej bez nastrojów (p = 0,009). To nie jest dowód, bo składniki wybrano po obejrzeniu ich wyników, a wobec wersji 1 poprawa jest nieistotna (−0,4%, p = 0,21).
 
-**Rejestr wszystkich testów:** 92 testy główne, 21 z p < 0,05. Po poprawce na ich liczbę (Benjamini–Hochberg) zostaje 5: CPI podnosi zmienność, jastrzębie dane obniżają cenę, H8 lepsza od EVT-GARCH, H5 oraz placebo dla H8. Główny test H8 jest tuż za granicą (q ≈ 0,062). Wyniki negatywne: `thesis/raport/wyniki_negatywne.md`.
+**Rejestr wszystkich testów:** 92 testy główne, 21 z p < 0,05. Po poprawce na ich liczbę (Benjamini–Hochberg) zostają 4: CPI podnosi zmienność, jastrzębie dane obniżają cenę, H8 lepsza od EVT-GARCH oraz placebo dla H8. H5 (p = 0,004 po kalibracji, q ≈ 0,058) i główny test H8 (q ≈ 0,062) są tuż za granicą. Trzy główne wyniki (H8, H5, H3) powtórzono osobnym kodem z tym samym rezultatem. Wyniki negatywne: `thesis/raport/wyniki_negatywne.md`.
 
 **Słabości, nad którymi pracujemy**
 - sentyment postów pochodzi z gotowego modelu; własny nie okazał się lepszy, a ręcznych etykiet naszych postów jeszcze nie ma,
