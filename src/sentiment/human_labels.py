@@ -24,14 +24,24 @@ ZMIANA PRZED OCENĄ WYNIKÓW (25.12.2026): aplikacja pokazuje pod postem tłumac
 żaden z ocenianych modeli (przekład Qwena mógłby przechylić etykiety na jego korzyść), bez wglądu w ich wyniki. O etykiecie decyduje oryginał;
 tłumaczenie można ukryć. Powtórzone posty mają to samo tłumaczenie. Próba, miary i progi bez zmian.
 
+Tego samego dnia: zestaw także w 18 częściach po 30 postów, do oceny po kolei. Powtórki postów z części k są w części k + 9, więc obie musi ocenić
+ta sama osoba. Jeśli oceniających jest więcej, trzeba to podać w pracy: kappa z powtórek mierzy zgodność każdej osoby z sobą, a nie między osobami.
+
+DRUGA OSOBA (26.12.2026, przed etykietami autora i przed policzeniem jakichkolwiek wyników modeli): części 1-3 (90 postów) oceniła osoba bez wiedzy
+o kryptowalutach. Jej oceny leżą w data/labels/osoba_2 i NIE wchodzą do wyniku głównego: 30 z 90 postów oznaczyła jako "nie da się ocenić" (przy takim
+tempie nie byłoby wymaganych 400 ocen), a zgodność z odczytem Claude'a zrobionym bez wglądu w wyniki modeli to kappa 0,34. Główne etykiety daje autor
+(wszystkie 18 części, bez zaglądania w oceny tej osoby). Krok "agreement" podaje potem zgodność obu osób na tych 90 postach - opisowo, bez progu.
+
 Uruchomienie z katalogu głównego repo:
     python -m src.sentiment.human_labels make        # tworzy arkusz (nie nadpisuje istniejącego)
     python -m src.sentiment.human_labels app         # ten sam zestaw jako aplikacja HTML (działa lokalnie, bez sieci)
     python -m src.sentiment.human_labels evaluate    # po wypełnieniu (arkusz i/lub plik z aplikacji w data/labels/)
+    python -m src.sentiment.human_labels agreement   # zgodność autora z drugą osobą (części 1-3)
 """
 from __future__ import annotations
 
 import argparse
+import glob
 import os
 import re
 
@@ -42,10 +52,12 @@ from src.sentiment.nlp import OUT_DIR
 
 DIR = os.path.join("data", "labels")
 SHEET = os.path.join(DIR, "etykiety_reczne.xlsx")
+SECOND = os.path.join(DIR, "osoba_2")                                # oceny drugiej osoby: tylko do zgodności między osobami
 SAFE = os.path.join(DIR, "etykiety_reczne.csv")                    # same numery i etykiety, bez treści - do repo
 APP = os.path.join(DIR, "etykiety_aplikacja.html")
 APP_CSV = os.path.join(DIR, "etykiety_z_aplikacji.csv")            # plik pobrany z aplikacji
 PL = os.path.join(DIR, "tlumaczenia_pl.json")                       # numer pierwszego wystąpienia postu -> tłumaczenie (cudze posty, nie do repo)
+PARTS = 18                                                         # parzysta; po 30 postów
 KEY = os.path.join(OUT_DIR, "human_labels_key.parquet")
 SCORES = os.path.join(OUT_DIR, "distill_test_scores.parquet")
 CORPORA, N_DIFF, N_SAME, N_REP, SEED = ("reddit", "bluesky"), 150, 100, 20, 7
@@ -201,24 +213,48 @@ def make() -> None:
     print(f"{len(s)} wierszy -> {SHEET}")
 
 
+def parts(s: pd.DataFrame, n: int = PARTS) -> pd.Series:
+    """Numer części (1..n) dla każdego wiersza; części są równe i mają podobny skład warstw. Powtórka postu z części k trafia do części k + n/2:
+    w jednej małej części byłaby kilka postów dalej, więc ocena z pamięci zawyżałaby zgodność z samym sobą."""
+    half, size = n // 2, len(s) // n
+    assert n % 2 == 0 and size * n == len(s)
+    u = s[s["repeat_of"] < 0]
+    u = u.assign(rep=u["key"].isin(s["repeat_of"]), los=np.random.default_rng(SEED).random(len(u))).sort_values(["stratum", "los"])
+    r, o = u.loc[u["rep"], "key"], u.loc[~u["rep"], "key"]
+    k = pd.Series(np.arange(len(r)) % half + 1, index=r)
+    room = {p: size - int((k == (p - 1) % half + 1).sum()) for p in range(1, n + 1)}      # miejsca po wpisaniu powtarzanych postów
+    k = pd.concat([k, pd.Series([p for i in range(size) for p in room if i < room[p]], index=o)])
+    return s["key"].map(k) + half * (s["repeat_of"] >= 0)
+
+
+def posts() -> pd.DataFrame:
+    """Posty dla oceniającego: numer, treść, tłumaczenie i część."""
+    import json
+    s = pd.read_parquet(KEY).sort_values("nr").reset_index(drop=True)
+    assert s["nr"].tolist() == list(range(1, len(s) + 1))
+    s["post"] = [re.sub(r"\s*\n\s*", "\n", t).strip() for t in s["text"]]
+    pl = {int(k): v for k, v in json.load(open(PL, encoding="utf-8")).items()} if os.path.exists(PL) else {}
+    s["pl"] = [pl.get(int(n), "") for n in s.groupby("key")["nr"].transform("min")]
+    s["part"] = parts(s)
+    return s[["nr", "post", "pl", "part"]]
+
+
 def app() -> None:
     """Aplikacja dostaje tylko numery i treść postów (plus oceny wpisane już w arkuszu) - bez źródła, dat, wyników
-    modeli i informacji, które posty są powtórkami."""
+    modeli i informacji, które posty są powtórkami. Powstaje całość i ten sam zestaw w PARTS plikach."""
     import hashlib
     import json
-    s = pd.read_parquet(KEY).sort_values("nr")
-    assert s["nr"].tolist() == list(range(1, len(s) + 1))
-    posts = [re.sub(r"\s*\n\s*", "\n", t).strip() for t in s["text"]]
+    s = posts()
     lab = read_labels(SHEET).dropna().astype(int) if os.path.exists(SHEET) else pd.Series(dtype=int)
-    pl = {int(k): v for k, v in json.load(open(PL, encoding="utf-8")).items()} if os.path.exists(PL) else {}
-    first = s.groupby("key")["nr"].transform("min")
-    d = {"id": hashlib.sha256("\0".join(posts).encode()).hexdigest()[:10], "file": os.path.basename(APP_CSV),
-         "posts": posts, "pl": [pl.get(int(n), "") for n in first], "labels": {str(k): int(v) for k, v in lab.items()}}
-    html = open(os.path.join(os.path.dirname(__file__), "label_app.html"), encoding="utf-8").read()
-    html = html.replace("__DATA__", json.dumps(d, ensure_ascii=False).replace("<", "\\u003c"))
-    with open(APP, "w", encoding="utf-8") as f:
-        f.write(html)
-    print(f"{len(posts)} postów, {sum(map(bool, d['pl']))} z tłumaczeniem, {len(lab)} ocen z arkusza -> {APP}")
+    page = open(os.path.join(os.path.dirname(__file__), "label_app.html"), encoding="utf-8").read()
+    for i, g in [(0, s)] + list(s.groupby("part")):
+        out, csv = (re.sub(r"(\.\w+)$", rf"_{i:02d}_z_{PARTS}\1" if i else r"\1", x) for x in (APP, APP_CSV))
+        pos = {int(n): k for k, n in enumerate(g["nr"], start=1)}
+        d = {"id": hashlib.sha256("\0".join(g["post"]).encode()).hexdigest()[:10], "file": os.path.basename(csv), "part": f"Część {i} z {PARTS}" if i else "",
+             "nr": [int(n) for n in g["nr"]], "posts": g["post"].tolist(), "pl": g["pl"].tolist(), "labels": {str(pos[k]): int(v) for k, v in lab.items() if k in pos}}
+        with open(out, "w", encoding="utf-8") as f:
+            f.write(page.replace("__DATA__", json.dumps(d, ensure_ascii=False).replace("<", "\\u003c")))
+        print(f"{len(g)} postów, {(g['pl'] != '').sum()} z tłumaczeniem, {len(d['labels'])} ocen z arkusza -> {out}")
 
 
 # --- ocena ------------------------------------------------------------------------------------
@@ -237,19 +273,35 @@ def read_labels(path: str) -> pd.Series:
 
 
 def all_labels() -> pd.Series:
-    """Oceny z aplikacji i arkusza; przy różnicy ważniejsza aplikacja, z informacją, ile takich postów."""
-    src = {p: read_labels(p).dropna() for p in (APP_CSV, SHEET) if os.path.exists(p)}
-    src = {p: v for p, v in src.items() if len(v)}
-    if not src:
-        raise SystemExit(f"Brak etykiet: wypełnij {SHEET} albo przenieś {os.path.basename(APP_CSV)} do {DIR}")
-    for p, v in src.items():
-        print(f"{p}: {len(v)} ocen")
-    vals = list(src.values())
-    if len(vals) == 2:
-        both = vals[0].index.intersection(vals[1].index)
-        print(f"Różne oceny w obu plikach: {(vals[0][both] != vals[1][both]).sum()} z {len(both)}")
-        return vals[0].combine_first(vals[1])
-    return vals[0]
+    """Oceny ze wszystkich plików z aplikacji (całość i części) i z arkusza; przy różnicy ważniejszy nowszy plik z aplikacji, na końcu arkusz."""
+    app_csv = sorted(glob.glob(APP_CSV.replace(".csv", "*.csv")), key=os.path.getmtime, reverse=True)
+    out = pd.Series(dtype=float)
+    for p in app_csv + [SHEET] * os.path.exists(SHEET):
+        v = read_labels(p).dropna()
+        if len(v):
+            both = out.index.intersection(v.index)
+            print(f"{p}: {len(v)} ocen, w tym {len(both)} już wczytanych, różnych: {int((out[both] != v[both]).sum())}")
+            out = out.combine_first(v)
+    if out.empty:
+        raise SystemExit(f"Brak etykiet: wypełnij {SHEET} albo przenieś pliki {os.path.basename(APP_CSV)} do {DIR}")
+    return out
+
+
+def agreement(B: int = 2000) -> dict:
+    """Zgodność autora z drugą osobą na tych samych postach (kappa z wagami kwadratowymi, posty z oceną 1-3 u obu osób)."""
+    from sklearn.metrics import cohen_kappa_score
+    b = pd.concat([read_labels(p) for p in sorted(glob.glob(os.path.join(SECOND, "*.csv")))]).dropna()
+    d = pd.DataFrame({"a": all_labels(), "b": b}).dropna().astype(int)
+    if d.empty:
+        raise SystemExit("Brak postów ocenionych przez obie osoby")
+    k = lambda x: cohen_kappa_score(x["a"], x["b"], weights="quadratic", labels=[1, 2, 3])
+    v, rng = d[(d > 0).all(axis=1)], np.random.default_rng(0)
+    boot = [k(v.iloc[rng.integers(0, len(v), len(v))]) for _ in range(B)]
+    res = {"wspólne": len(d), "bez zer": len(v), "zgodne": float((v["a"] == v["b"]).mean()), "kappa": float(k(v)),
+           "od": float(np.nanquantile(boot, .025)), "do": float(np.nanquantile(boot, .975)), "zera autora": int((d["a"] == 0).sum()), "zera drugiej osoby": int((d["b"] == 0).sum())}
+    print(pd.crosstab(d["a"], d["b"]).to_string())
+    print(res)
+    return res
 
 
 def _corr(x, y, w) -> float:
@@ -311,5 +363,5 @@ def evaluate(path: str | None = None, key: str = KEY, B: int = 2000, save: bool 
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("step", choices=["make", "app", "evaluate"])
-    {"make": make, "app": app, "evaluate": evaluate}[ap.parse_args().step]()
+    ap.add_argument("step", choices=["make", "app", "evaluate", "agreement"])
+    {"make": make, "app": app, "evaluate": evaluate, "agreement": agreement}[ap.parse_args().step]()

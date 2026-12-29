@@ -33,4 +33,6 @@ models/crypto_sentiment/**/*.safetensors
 # arkusz i aplikacja do ręcznych etykiet zawierają treść cudzych postów; do repo idzie tylko etykiety_reczne.csv (numer i etykieta)
 data/labels/*.xlsx
 data/labels/*.html
-data/labels/etykiety_z_aplikacji.csv
+data/labels/tlumaczenia_pl.json
+data/labels/formularze_google*
+data/labels/etykiety_z_aplikacji*.csv
