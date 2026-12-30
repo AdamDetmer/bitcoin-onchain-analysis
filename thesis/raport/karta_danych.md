@@ -34,6 +34,8 @@ Daily aggregates only: one row per UTC day, 17 September 2014 to 21 December 202
 - **Automated accounts** are removed with published rules (name, posting volume, repeated templates, round-the-clock activity, price tickers, link feeds) plus a campaign rule for copy-pasted text. Accounts flagged as automated wrote 50% of tweets, 61% of Bluesky posts and 6% of Reddit submissions. The rules were not validated against a labelled bot set.
 - **Timing.** A test on 16 random past days rebuilt the panel from data available on that day only; no variable depended on later data. Standardisation uses the previous 365 days, never the current one.
 
+- **Check against other sources.** On 30 December 2026 all 17 sentiment measures and the market controls were downloaded again, rebuilt from raw files or compared with a different provider (29 comparisons, `src/summary/input_check.py`). Daily changes match best on the same day, with no sign of values from the following day. The one exception is large-trader positioning: it matches the raw exchange files exactly, but the only alternative series covers 173 days and a different contract.
+
 ## Known problems
 
 - **Tweets have gaps and end in March 2023.** There are none from 2020, and only about 100 days a year in 2021 and 2022. The two collections used different keywords and sampling, so counts are not comparable between them. Use tone and shares, not volumes.
@@ -43,6 +45,8 @@ Daily aggregates only: one row per UTC day, 17 September 2014 to 21 December 202
 - **Days end at midnight UTC.** The main risk-forecast result is much weaker when the day ends at other hours; anyone using the panel for daily forecasting should check this.
 - **Yahoo closing prices are wrong on about 175 days**, nearly all before 2023 (for example, 14 December 2021 shows −0.3% where Binance and Coinbase both show +3.45%). Since 24 December 2026 the panel uses repaired prices: 188 closes were replaced with the Coinbase close adjusted for the usual gap between the two sources, and one missing day was filled from Binance (`src/market/corrections.py`). After the repair 15 days still look suspicious. The original file is kept as `btc_price_daily_yahoo.parquet`, and every change is logged in `price_corrections.csv`.
 - **CFTC reports enter the panel on their publication dates**, including those held back by the 2018–19 and 2025 US government shutdowns and the 2023 ION incident (up to 47 days). The 2025 dates come from the CFTC's published schedule and most 2019 dates from its stated Tuesday and Friday rhythm, so single dates may be off by a day or two. Panels built before 24 December 2026 used these reports too early.
+- **Exchange flows are revised.** Coin Metrics changes the last 10 days or so after first publication, sometimes by a lot (17 December 2026: −714 BTC at first, −98,339 BTC ten days later). The panel holds final values, which were not known on the day. Delaying the flows by 10 days does not weaken the main result (−2.2%, p = 0.009).
+- **The Coinbase premium misses 46 days in 2025–2026**, because the hourly Binance file it uses has gaps. Rebuilding it from complete 5-minute candles leaves the main result unchanged (−2.0%, p = 0.006). The gaps will be filled at the final data freeze.
 - **Language.** Posts were not filtered by language, while the tone model was trained on English. On Bluesky, 85% of posts with a language tag are English, and about half have no tag. Tone for other languages is unreliable.
 
 ## Recommended and discouraged uses

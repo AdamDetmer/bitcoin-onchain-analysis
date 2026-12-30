@@ -74,6 +74,21 @@ ax.annotate("północ UTC\\n(ta praca)", (0, H["polnoc"]), xytext=(9, -26), text
 ax.set_xticks(range(0, 24, 2)); ax.set_xlim(-1, 27); ax.set_xlabel("godzina końca doby (UTC)"); ax.set_ylabel("zmiana straty (%)"); ax.set_title("Efekt H8 zależnie od tego, kiedy kończy się doba (w dół = lepiej)"); fig.tight_layout(); plt.show()
 print(f"Test łączny: {m:+.2f}% (p = {H['laczny']['p_jednostronne']:.3f}); mediana {H['mediana']:+.2f}%; godzin z p < 0,05: {H['godziny_p005']} z {H['godziny']}")
 o = pd.DataFrame(J("hours_options")["laczne"]); o["wynik (6 godzin)"] = fmt(o); print("Inne dane w ogonie, średnio dla 6 godzin (pomocniczo):"); o.set_index("ogon")[["wynik (6 godzin)", "p_holm"]].round(3)"""),
+    MD("""### Czy północ naprawdę jest wyjątkowa?
+
+Wykres wyżej pokazuje co drugą godzinę, a północ liczy na innym źródle ceny. Tu są wszystkie 24 godziny, każda na cenach z Binance. Sprawdzamy trzy rzeczy: czy efekt jest pojedynczą „igłą” o północy, czy północ różni się od pozostałych godzin bardziej, niż wynikałoby z przypadku, i czy cały efekt powstaje w pierwszych minutach nowej doby. To opis, a reguły zapisano przed uruchomieniem.
+
+Kod: `src/risk/midnight.py`."""),
+    CODE("""MN = J("midnight"); g = pd.DataFrame(MN["tests"]).query("rodzaj == 'godzina'"); se = (g["zmiana_pct"] / g["t"]).abs(); B_ = MN["B"]
+order = [(x + 12) % 24 for x in range(24)]; g = g.assign(se=se).set_index("x").loc[order]; pos = np.arange(24)
+fig, ax = plt.subplots(figsize=(10.5, 3.7)); ax.errorbar(pos, g["zmiana_pct"], yerr=1.96 * g["se"], fmt="o", ms=7, color=BLUE, elinewidth=1.6)
+ax.axhline(0, color=INK2, lw=0.8, ls=":"); m = B_["srednia_24"]["srednia_pct"]; ax.axhline(m, color=ORANGE, lw=1.6); ax.text(23.6, m, f"średnia 24 godzin\\n{pl_num(m, 2)}%", color=INK, fontsize=9, va="center")
+ax.annotate("północ UTC", (12, g.loc[0, "zmiana_pct"]), xytext=(-8, -4), textcoords="offset points", fontsize=9, color=INK, ha="right")
+ax.set_xticks(pos[::2]); ax.set_xticklabels(order[::2]); ax.set_xlim(-0.8, 28); ax.set_xlabel("godzina końca doby (UTC)"); ax.set_ylabel("zmiana straty (%)"); ax.set_title("Efekt H8 dla każdej godziny końca doby, ceny z Binance (w dół = lepiej)"); fig.tight_layout(); plt.show()
+p1 = lambda d: f"{pl_num(d['srednia_pct'], 2)}% (p = {d['p_dwustronne']:.3f}, dwustronnie)"
+print(f"Średnia ze wszystkich godzin: {p1(B_['srednia_24'])}"); print(f"Północ minus pozostałe godziny: {p1(B_['polnoc_minus_reszta'])}")
+c = pd.DataFrame(MN["tests"]).query("rodzaj == 'skrot'").copy(); c["wynik"] = fmt(c); c["prognozowany zwrot"] = c["x"].map({15: "od 00:15 do końca doby", 60: "od 01:00", 120: "od 02:00"}); display(c.set_index("prognozowany zwrot")[["wynik"]])
+print(f"10 najlepszych dni daje {100 * MN['D']['udzial_10_dni']:.0f}% całej przewagi o północy; gdy doba kończy się o 2:00, w te same dni przewagi nie ma (średnio {-MN['D']['te_same_dni_polnoc_pct'] / 100:.1f} przeciętnej dziennej straty o północy, {abs(MN['D']['te_same_dni_o_2_pct']) / 100:.1f} o 2:00)")"""),
     MD("""### Krótsze okna: czy nastroje działają w ciągu dnia?
 
 Dzielimy dobę na trzy okna po 8 godzin i prognozujemy ryzyko każdego z nich danymi znanymi o północy. Osobno: zostawiamy dane z północy bez zmian i przesuwamy tylko początek prognozowanych 24 godzin. **Reguła ustalona z góry:** główny test to średnia z trzech okien ośmiogodzinnych."""),
@@ -95,6 +110,11 @@ print(f"  H5 (niezgoda a zmiana reżimu): p = {PR['h5']['Yahoo']['p']:.4f} -> {P
 
 Dawna wersja panelu zakładała, że raport CFTC wychodzi zawsze w piątek. Po zamknięciu rządu USA (2018/19 i X–XI 2025) i po ataku na firmę ION (2023) raporty wychodziły nawet 47 dni później. Dane z blockchaina i przepływy ETF za dany dzień są z kolei znane dopiero po północy. Prawdziwe daty CFTC są już w całej pracy; tu opóźniamy też pozostałe dane. **Reguła ustalona z góry:** główny jest wariant z wszystkimi prawdziwymi datami."""),
     CODE("""PL = pd.DataFrame(J("publication_lags")["tests"]); PL["wynik"] = fmt(PL); PL.pivot_table(index="wariant", columns="okres", values="wynik", aggfunc="first", sort=False)"""),
+    MD("""**Dwie rzeczy znalezione przy kontroli danych (30.12.2026).** Coin Metrics poprawia przepływy na giełdy do ok. 10 dni wstecz, więc ostateczna wartość nie była znana danego dnia. Premii Coinbase brakuje w 46 dniach 2025–2026, bo plik z cenami godzinowymi ma dziury. Reguła ustalona z góry: H8 od tego nie zależy, jeśli p < 0,05 i zostaje co najmniej połowa efektu. Pierwszy wiersz to test główny dla przepływów, ostatni dla premii. Wariant bez przepływów wypada lepiej niż model z pracy, ale to obserwacja po fakcie i modelu nie zmieniamy.
+
+Kod: `src/risk/flow_vintage.py`, `src/risk/premium_gaps.py`."""),
+    CODE("""FV = pd.concat([pd.DataFrame(J(f)["tests"]) for f in ("flow_vintage", "premium_gaps")]); FV["wynik"] = fmt(FV)
+FV[FV["wariant"] != "praca"].pivot_table(index="wariant", columns="okres", values="wynik", aggfunc="first", sort=False)"""),
     MD("""## 4. Czy wynik zależy od miary zmienności i od losowości uczenia?
 
 Zmienność dzienną da się policzyć na wiele sposobów. Podmieniamy miarę w obu porównywanych modelach. Osobno: modele uczące się losowo (XGBoost, lasy, LSTM) uruchamiamy z 20 ziarnami losowości i sprawdzamy, czy wniosek „dodatkowe dane nie pomagają” zależy od ziarna."""),

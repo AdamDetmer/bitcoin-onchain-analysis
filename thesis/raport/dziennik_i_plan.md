@@ -126,6 +126,18 @@ Legenda: ✅ zrobione · 🟡 zrobione, ale wynik słaby lub niepełny · ❌ wy
 
 ---
 
+### Kontrola danych i trzecia lista pomysłów (30.12)
+
+- ✅ **Dane wejściowe H8 i H5 sprawdzone z innym źródłem albo policzone od nowa** (`src/summary/input_check.py`, 29 porównań): zgodne wszystkie poza jednym wyjaśnionym (pozycje największych traderów: 173 dni innego kontraktu; z surowymi plikami Binance zgodność pełna). Żadna miara nie wyprzedza swojej daty.
+- ✅ **Coin Metrics poprawia przepływy na giełdy do ok. 10 dni wstecz** (`src/risk/flow_vintage.py`): na wartościach ostatecznych sprzed 10 dni H8 daje −2,2% (p = 0,009). Bez przepływów −3,3%, ale to obserwacja po fakcie, modelu nie zmieniamy. W teście na żywo model widzi wartości wstępne.
+- ✅ **Dziury w premii Coinbase** (46 dni w latach 2025–2026, `src/risk/premium_gaps.py`): po uzupełnieniu −2,0% (p = 0,006). Panel zostaje bez zmian do zamrożenia danych (IV 2027).
+- 🟡 **Zagadka północy** (`src/risk/midnight.py`, notebook 16): średnia z 24 godzin −0,6% (p = 0,12); północ minus reszta −0,9 pkt (p = 0,050 dwustronnie); bez pierwszej godziny doby zostaje 80% efektu; 10 najlepszych dni daje więcej niż całą przewagę. Pierwszy przebieg miał błąd w oznaczeniu doby (−1,0% o północy), wykryty przez porównanie z wcześniejszym wynikiem.
+- ✅ **Konferencja prasowa Fed** (`src/meta_risk/fomc_presser.py`, notebook 07): typowy ruch 14:30–15:30 to 0,51% wobec 0,20% w zwykły dzień (p < 0,001). Kierunku kolejnego ruchu nie da się przewidzieć.
+- 🔧 **Błąd w prognozach na żywo:** od 24.12 premia Coinbase stoi na 23.12, bo Actions nie odświeżało cen godzinowych Binance. Poprawka jest w `src/market/price_hourly.py`, `src/market/coinbase_premium.py` i `src/live/ci_update.py`; czeka na przeniesienie do repo prognoz. Zapasowe źródło przepływów ETF (DefiLlama) przestało działać, a Farside blokuje serwery GitHuba.
+- 🟡 **Drugi asystent (punkty 2, 6 i 21):** `src/risk/orderflow_risk.py`, `orderflow_robustness.py`. Średnia wielkość transakcji nie poprawia prognoz (test główny p = 0,63); kara L1 w ogonie osłabia H8 po ETF-ach (−1,6% zamiast −2,0%), ale zmniejsza szkodę w stresie. Nie jest jeszcze włączone do rejestru testów ani do notebooków.
+
+---
+
 ### Pomysły z części IV i z drugiej listy (24.12)
 
 Pełna tabela wyników: `pomysly_i_notatki.md` (część IV) i `pomysly_i_notatki_2.md`. Najważniejsze:

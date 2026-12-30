@@ -318,7 +318,18 @@ K = pd.DataFrame(KAL["tests"]); K["wynik"] = [f"{b:+.2f} (p {p:.3f})" for b, p i
 print("Zmiana zwrotu BTC (pkt %) na jedno odchylenie standardowe zaskoczenia; wiersz „siła reakcji”: zmiana log skoku zmienności:")
 display(K.pivot_table(index="cel", columns="typ", values="wynik", aggfunc="first", sort=False).fillna("–")); display(K.groupby("typ", sort=False)["n"].max().rename("liczba publikacji").to_frame().T)
 print("Ile zmienności 15-minutowej reakcji na CPI wyjaśnia każda miara zaskoczenia (R², te same dni):"); pd.Series({k: v["r2"] for k, v in KAL["porownanie_miar_cpi"].items()}).round(2).rename("R²").to_frame()"""),
-    MD("""## 7. Wnioski
+    MD("""## 7. Fed: komunikat o 14:00 a konferencja prasowa o 14:30
+
+O 14:00 ET Fed ogłasza decyzję, a o 14:30 zaczyna się konferencja prasowa. Od 2019 r. odbywa się po każdym zaplanowanym posiedzeniu, więc można rozdzielić oba szoki. Sprawdzamy też, czy pierwszy ruch się utrzymuje, czy odwraca. To opis poza listą testów głównych; reguły zapisano przed uruchomieniem.
+
+Kod: `src/meta_risk/fomc_presser.py`."""),
+    CODE("""import json
+FP = json.load(open("data/processed/events/fomc_presser.json", encoding="utf-8"))
+display(pd.DataFrame({k.replace("_", " "): FP[k] for k in ("komunikat_14:00-14:30", "konferencja_14:30-15:30")}).T.rename(columns={"n": "posiedzeń", "mediana_pct": "typowy ruch (%)", "kontrola_pct": "tydzień wcześniej (%)", "p_wilcoxon": "p"}).style.format({"posiedzeń": "{:.0f}", "typowy ruch (%)": "{:.2f}", "tydzień wcześniej (%)": "{:.2f}", "p": "{:.1e}"}))
+o = FP["odwrocenie_po_komunikacie"]
+print(f"Komunikat a konferencja: korelacja kierunków {o['korelacja']:+.2f} (p = {o['p_permutacyjne']:.2f}), ten sam kierunek w {o['ten_sam_kierunek_pct']:.0f}% posiedzeń")
+pd.DataFrame(FP["kontynuacja_15_240"]).rename(columns={"korelacja": "korelacja 0-15 min z 15-240 min", "p_permutacyjne": "p", "ten_sam_kierunek_pct": "ten sam kierunek (%)", "p_holm": "p po korekcie"}).style.format(precision=2).hide(axis="index")"""),
+    MD("""## 8. Wnioski
 
 _WNIOSKI_"""),
 ]
