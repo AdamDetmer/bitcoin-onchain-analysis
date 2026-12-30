@@ -21,6 +21,8 @@ Skala: **S** = do 1 dnia · **M** = 2–4 dni · **L** = ok. tydzień · **XL** 
 | 7 | ✅ | po ETF-ach H8 ostrzega mocniej w 36 z 63 dni dużej straty (57%, w zwykłe dni 42%), przed nimi w 24 z 56 (43%, w zwykłe 49%). Z góry nie da się wskazać dni, w których wygra | jak wyżej |
 | 8 | ✅ | konferencja Fed rusza BTC mocniej niż komunikat: 0,51% wobec 0,20% w zwykły dzień | `src/meta_risk/fomc_presser.py`, notebook 07 |
 | 10 | ✅ | po ETF-ach pierwszy skok po CPI i NFP w ciągu 5 s w 94% publikacji, ale przełom był w 2022 r. (25% → 79%), a nie z ETF-ami. Szybciej po ETF-ach można powiedzieć tylko o Fed (mało posiedzeń). Opis bez testu | `src/market/btc_1s_events.py`, `src/meta_risk/reaction_speed.py`, notebook 07 |
+| 11 | ✅ | przed Fed BTC rośnie średnio o 0,71%, ale tydzień wcześniej też (0,36%): różnica w granicach przypadku. Ostatni kwadrans nie zdradza kierunku. Opis bez testu | `src/meta_risk/scheduled_events.py`, notebook 07 |
+| 12 | 🟡 | wygasanie opcji Deribit nie zmienia zmienności (kwartalne: 1,07 raza, 0,96–1,19). Bez EBC, Banku Japonii i wyników spółek, bo brakuje sprawdzonych godzin | jak wyżej |
 | 14 | ❌ | ani kontynuacji, ani odwrócenia po CPI, NFP i FOMC, przed ETF-ami i po nich | jak wyżej |
 | 21 | ❌ | średnia wielkość transakcji nie poprawia prognoz (p = 0,63) | `src/risk/orderflow_risk.py` |
 | 23 | ✅ | wspólne skrajne spadki BTC i S&P 500: 17% → 25% → 35% po ETF-ach (bez związku 10%). Większość tłumaczy zwykła korelacja, ponad nią zostaje ok. 6 pkt (przedział 2–17). Opis bez testu | `src/macro/tail_dependence.py`, notebook 08 |
