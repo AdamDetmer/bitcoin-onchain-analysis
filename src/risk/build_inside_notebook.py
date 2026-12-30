@@ -1,7 +1,7 @@
 """Buduje notebook 16: co niesie efekt H8 i od czego zależy (część IV listy pomysłów).
 
 Wymaga wyników: xper, premium_parts, cdd_clean, cdd_bands, swap_placebo --col cdd, measure_checks (także --hours), hours_options, new_measures,
-engagement, memecoins, gamma_exposure, tail_shape, stress_models, seed_check, model_variants, positioning_okx, src.live.bayes (kolejność: src/reproduce.py)
+when_wins, engagement, memecoins, gamma_exposure, tail_shape, stress_models, seed_check, model_variants, positioning_okx, src.live.bayes (kolejność: src/reproduce.py)
 Uruchomienie z katalogu głównego repo:
     python -m src.risk.build_inside_notebook
 """
@@ -159,6 +159,30 @@ print("✗ = spadek głębszy niż VaR 1%. Przekroczenia na 12 epizodów:", ", "
 Cztery dodatkowe sprawdzenia (reguły w `src/risk/model_variants.py`). „Dni stresu” liczone są tu względem tej samej straty odniesienia co cały okres 2021–2026."""),
     CODE("""MV = pd.DataFrame(J("model_variants")["tests"]); m = MV[MV["okres"].isin(["po ETF", "2021–2026", "dni stresu"])].copy(); m["p"] = m["p_jednostronne"].fillna(m.get("p_dwustronne"))
 m["wynik"] = fmt(m, "p"); m.pivot_table(index=["model", "odniesienie"], columns="okres", values="wynik", aggfunc="first", sort=False).fillna("–")"""),
+    MD("""### Na czym polega przewaga i czy da się ją przewidzieć?
+
+H8 może wygrać na dwa sposoby: ostrzec mocniej przed dniem dużej straty albo nie straszyć bez potrzeby w zwykły dzień. Każdy dzień trafia do jednego z czterech pól, a wkłady sumują się do całego wyniku. „Duża strata” to zwrot gorszy niż VaR 5% modelu HAR + rynek.
+
+To opis istniejącego wyniku, a nie nowy test, dlatego nie podajemy wartości p. Reguły zapisano przed uruchomieniem w `src/risk/when_wins.py`."""),
+    CODE("""WW = J("when_wins"); fig, axes = plt.subplots(1, 2, figsize=(11, 2.9), sharex=True, sharey=True)
+lab = ["ostrzega mocniej,\\nduża strata", "ostrzega mocniej,\\nzwykły dzień", "ostrzega słabiej,\\nduża strata", "ostrzega słabiej,\\nzwykły dzień"]
+for ax, k in zip(axes, ("przed ETF", "po ETF")):
+    M = pd.DataFrame(WW["mechanizm"][k]); y = np.arange(4)[::-1]; ax.barh(y, M["wklad_pkt"], color=[BLUE if v > 0 else ORANGE for v in M["wklad_pkt"]], height=0.6)
+    for yy, v, n in zip(y, M["wklad_pkt"], M["dni"]): ax.text(v + (0.08 if v > 0 else -0.08), yy, f"{pl_num(v, 1)} pkt ({n} dni)", va="center", ha="left" if v > 0 else "right", fontsize=8.5, color=INK2)
+    ax.axvline(0, color=INK2, lw=0.8); ax.grid(axis="y", visible=False); ax.set_xlim(-4.3, 4.3); ax.set_title(f"{'Po ETF-ach' if k == 'po ETF' else 'Przed ETF-ami'}: razem {pl_num(M['wklad_pkt'].sum(), 1)}%")
+axes[0].set_yticks(np.arange(4)[::-1], lab); fig.supxlabel("wkład do przewagi H8 nad HAR + rynek (w prawo = H8 lepsza)", fontsize=9.5); fig.tight_layout(); plt.show()
+w = {}
+for k in ("przed ETF", "po ETF"):
+    M = pd.DataFrame(WW["mechanizm"][k]).set_index(["H8", "dzien"])["dni"]; w[k] = {d: f"{M['ostrzejsza', d]} z {M[:, d].sum()} ({100 * M['ostrzejsza', d] / M[:, d].sum():.0f}%)" for d in ("duża strata", "zwykły")}
+display(pd.DataFrame(w).T.rename(columns={"duża strata": "H8 ostrzegała mocniej w dniach dużej straty", "zwykły": "w zwykłe dni"}))
+t = pd.concat({k: pd.DataFrame(v).set_index("typ") for k, v in WW["osuwanie_skok"].items()}); pd.DataFrame({"dni": t["dni"], "średni zwrot (%)": t["sredni_zwrot"].round(1), "średnia przewaga H8 (pkt)": t["srednia_przewaga"].round(0)})"""),
+    MD("""Druga tabela dzieli dni dużej straty na **osuwanie** (spadek rozłożony na cały dzień) i **skok** (duża część ruchu w jednej świecy 5-minutowej).
+
+Trzecia, poniżej, sprawdza, czy z góry widać, kiedy H8 wygra. Dni dzielimy na trzy równe grupy według tego, co było wiadomo dzień wcześniej. Gdyby któraś zmienna wskazywała dobre dni, różnica między skrajnymi grupami miałaby ten sam znak przed i po ETF-ach."""),
+    CODE("""t = pd.DataFrame(WW["tercyle"]); s = lambda v: " / ".join(pl_num(x, 1) for x in v)
+display(pd.DataFrame({"przed ETF-ami: niskie / średnie / wysokie": t["przed ETF"].map(s), "po ETF-ach": t["po ETF"].map(s), "powtarza się": t["powtarza_sie"].map({True: "tak", False: "nie"})}).set_index(t["zmienna"].rename("średnia przewaga H8 (pkt) według:")))
+d = WW["drzewo"]; print("Drzewo decyzyjne: przewaga w dniach, w których każe użyć H8, minus pozostałe dni (pkt)")
+for k, n in (("przed -> po", "uczone przed ETF-ami, sprawdzone po"), ("po -> przed", "uczone po ETF-ach, sprawdzone przed"), ("bloki po ETF", "pięć bloków po ETF-ach")): print(f"  {n}: {pl_num(d[k]['poza'], 1)}" + (f" (na danych, na których się uczyło: {pl_num(d[k]['w_probie'], 1)})" if "w_probie" in d[k] else ""))"""),
     MD("""## 7. Ile powiedzą nam prognozy na żywo?
 
 Łączymy dotychczasowy wynik z ostrożnym założeniem wyjściowym (efekt najpewniej bliski zeru) i pytamy, jakie jest prawdopodobieństwo, że nastroje naprawdę poprawiają prognozę ryzyka. Potem dokładamy trzy możliwe wyniki testu na żywo (do 31.05.2027)."""),
