@@ -79,6 +79,10 @@ ax.set_xticks(x, z["opoznienie_dni"]); ax.set_xlim(-0.6, len(z) + 0.45); ax.set_
 t = pd.DataFrame(o["miary"]).set_index("miara")[["mediana_ilorazu", "rozrzut_log", "autokorelacja_30d", "zmiana_a_zwrot_tego_dnia", "poziom_a_zwrot_7_dni_wczesniej"]]
 t.columns = ["typowa proporcja", "rozrzut (log)", "podobieństwo po 30 dniach", "zmiana a zwrot tego dnia", "poziom a zwrot z 7 dni"]; display(t.round(2))
 print("Korelacja Binance–OKX w kolejnych półroczach:", ", ".join(f"{x['polrocze']}: {pl_num(x['korelacja'], 2)}" for x in o["polrocza"]))"""),
+    MD("""**Dziura w danych z 2022 r.** Binance nie podaje tej miary prawie przez cały 2022 r.: pola w plikach źródłowych są puste. Sprawdzamy, czy to dlatego H8 nie działa przed ETF-ami (`src/risk/positioning_gap.py`; opis, podział dodany po znalezieniu luki)."""),
+    CODE("""PG = J("positioning_gap"); t = pd.DataFrame(PG["wyniki"]); print(f"Brak miary: {PG['luka_dni']} dni między {PG['luka_okres'][0]} a {PG['luka_okres'][1]}")
+pd.DataFrame({"dni": t["dni"], "liczba dni": t["n"], "w tym z miarą": t["dni_z_miara"], "zmiana straty H8 (%)": t["zmiana_straty_pct"].map(lambda v: pl_num(v, 2)), "przedział 90%": t["ci90"].map(lambda c: f"{pl_num(c[0], 2)} do {pl_num(c[1], 2)}")})"""),
+    MD("""**Luka nie tłumaczy słabego wyniku.** Przed ETF-ami H8 przegrywa także w dniach, w których miara była dostępna (+0,96%), a najwyraźniej w 2021 r., przy pełnych danych (+2,34%). Lepszy był dopiero 2023 r. (−1,48%), ale przedział obejmuje zero."""),
     MD("""## 3. O której kończy się doba?
 
 Kryptowaluty handluje się bez przerwy, więc „dzień” jest umowny. W całej pracy doba kończy się o północy UTC, bo tak publikowane są prawie wszystkie dane. Tu przesuwamy koniec doby na 12 godzin i liczymy H8 od nowa, z tym samym zestawem miar opóźnionych tak, by nic nie pochodziło z przyszłości. **Reguła ustalona z góry:** efekt nie zależy od godziny, jeśli średnia ze wszystkich 12 godzin jest istotna."""),

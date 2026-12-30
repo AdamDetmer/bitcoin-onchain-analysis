@@ -36,6 +36,9 @@ Warstwa wielorybów jako całość daje 0,0 pkt proc., czyli nic. To też jest w
 **9a. Dlaczego ta sama miara działa na Binance, a na OKX nie?**
 Bo mimo tej samej nazwy to nie jest ta sama wielkość. Binance liczy 20% największych kont i proporcja waha się tam od 0,7 do 2,7. OKX liczy 5% i proporcja stoi blisko 0,9. Na OKX podąża za ceną z ostatniego tygodnia (korelacja +0,46), na Binance nie (−0,11). Sygnał z Binance jest wolny: opóźniony o 3 dni działa prawie tak samo (−1,96% wobec −2,02%). Nie jest to więc artefakt jednego dnia. Skoro jednak zmienia się w skali tygodni, niezależnych epizodów jest mało i przypadku nie można wykluczyć. Bez tej miary H8 daje −1,4% (p = 0,03).
 
+**9b. Czy H8 nie działa przed ETF-ami dlatego, że brakuje danych?**
+Nie to jest głównym powodem. Binance nie podaje pozycji największych traderów przez 315 dni, prawie cały 2022 r. Jednak w dniach, w których ta miara była dostępna, H8 przed ETF-ami też przegrywa z samym rynkiem (+0,96%), a w 2021 r. przy pełnych danych o 2,34%. Nie wiemy tylko, jak wypadłby sam 2022 r. bez luki (`src/risk/positioning_gap.py`).
+
 **10. Czy rynek opcji nie wie już tego wszystkiego?**
 W dużej części tak. Ryzyko odczytane z samych cen opcji daje równie dobrą prognozę, a wkład nastrojów ponad opcje jest mały i kruchy: −1,4% (p = 0,024), ale przed poprawieniem cen p = 0,058.
 

@@ -10,6 +10,7 @@ TEXT = """**W skrócie:** efekt H8 jest prawdziwy w tym sensie, że nie tworzą 
 4. **Pozycje największych traderów nie powtarzają się na drugiej giełdzie.** Ta sama miara z OKX nic nie wnosi (0,0%, p = 0,47) i jest ujemnie skorelowana z Binance (−0,3). Część zysku pochodząca z tej miary może więc być cechą jednej giełdy. Bez niej H8 daje po ETF-ach −1,4% (p = 0,03).
    - **Powód (opis, nie test): giełdy mierzą co innego.** Na Binance proporcja waha się mocno i powoli (rozrzut 0,27, typowo 1,6 długich na 1 krótką). Na OKX prawie stoi w miejscu (0,04, typowo 0,9) i podąża za ceną z ostatniego tygodnia (korelacja +0,46, na Binance −0,11). OKX obejmuje 5% największych kont, Binance 20%.
    - **To wolny sygnał, a nie wiadomość z danego dnia.** Miara opóźniona o 3 dni daje prawie tyle samo (−1,96% wobec −2,02%), a opóźniona o 30 dni nadal więcej niż jej brak (−1,65% wobec −1,39%). Prognoza na żywo nie zależy więc od świeżości tej miary. Ma to też drugą stronę: skoro proporcja zmienia się w skali tygodni, w okresie po ETF-ach jest niewiele niezależnych epizodów i łatwiej o przypadkową zbieżność.
+   - **Luka w danych nie tłumaczy, dlaczego H8 nie działa przed ETF-ami.** Binance nie podaje tej miary przez 315 dni, prawie cały 2022 r. W dniach, w których była dostępna, H8 przed ETF-ami też przegrywa z samym rynkiem (+0,96%, przedział 90%: −0,31 do +2,34), a w 2021 r. z pełnymi danymi o 2,34%. Nie wiemy natomiast, jak wypadłby 2022 r. bez luki.
 
 **Od czego wynik zależy**
 
