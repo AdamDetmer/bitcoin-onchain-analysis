@@ -42,7 +42,10 @@ W dużej części tak. Ryzyko odczytane z samych cen opcji daje równie dobrą p
 Na Ethereum wynik to +1,0% (brak poprawy). Brakuje tam pięciu miar, m.in. wieku monet, a na tak okrojonym zestawie efekt znika także na Bitcoinie, więc ten test nie rozstrzyga. Na Solanie nastroje zmierzone na Bitcoinie dają −1,2% (p = 0,15), a własne nastroje SOL po starcie ETF-ów −1,3% (p = 0,04 po poprawce na dwa testy). Tego drugiego wyniku nie uznajemy za potwierdzenie, bo bez 5 najlepszych z 420 dni znika. W GAS, ES-CAViaR i lasach kwantylowych średnia zmiana to −0,2% (p = 0,12). Przekonujący efekt mamy więc dla jednej kryptowaluty i jednej klasy modeli. Nie twierdzimy, że jest ogólny.
 
 **12. Kiedy model zawodzi?**
-W dniach stresu, gdy zmienność z opcji jest wysoka (124 dni w ośmiu epizodach). Wtedy nastroje szkodzą. Nie pomagają też przy ryzyku wzrostów (+0,2%), w oknach 8-godzinnych (+0,6%) ani w horyzoncie 7 i 30 dni.
+W dniach stresu, gdy zmienność z opcji jest wysoka (124 dni w ośmiu epizodach). Wtedy nastroje szkodzą. Nie pomagają też przy ryzyku wzrostów (+0,2%), w oknach 8-godzinnych (+0,6%) ani w horyzoncie 7 i 30 dni. Poza dniami stresu nie umiemy z góry wskazać, kiedy zawiedzie: żadna z 11 zmiennych znanych dzień wcześniej nie daje wzorca, który powtarza się przed ETF-ami i po nich.
+
+**12a. Na czym właściwie polega przewaga?**
+Po ETF-ach H8 ostrzegała mocniej niż sam rynek w 36 z 63 dni dużej straty (57%), a w zwykłe dni w 42%. Przed ETF-ami takiej trafności nie było (43% wobec 49%). W zwykłe dni bilans jest w obu okresach podobny (+0,6 i +0,7 pkt), a w dniach dużych strat zmienił się z −1,8 na +1,3 pkt. Wynik opiera się więc na kilkudziesięciu dniach i dlatego potrzebny jest test na żywo (notebook 16).
 
 **13. Czy na tym da się zarobić?**
 Nie pokazaliśmy tego. Nastroje nie przewidują kierunku ceny, a różnica w zysku skorygowanym o ryzyko jest nieodróżnialna od zera.

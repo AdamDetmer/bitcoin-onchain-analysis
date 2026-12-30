@@ -138,6 +138,9 @@ Legenda: ✅ zrobione · 🟡 zrobione, ale wynik słaby lub niepełny · ❌ wy
 - ✅ **Symulator krachu** (pomysł 33, trzecia zakładka w `wehikul_czasu.html`): pozycja z dźwignią 1–10× i cztery modele ryzyka. Przy dźwigni 5× i 30 dniach stała pozycja zostaje zamknięta w 20% startów, a pozycje pilnowane modelem w żadnym. Model z nastrojami i bez nich dają prawie to samo (strata ponad połowy depozytu: 9,6% i 9,2% startów), a w krachu FTX ten z nastrojami jest gorszy. Obliczenia strony powtórzone niezależnie w Pythonie: zgodne.
 - ✅ **Sygnał czy szum** (pomysł 29, notebook 00): 21 z 92 testów ma p < 0,05, z przypadku byłoby ok. 5; ok. 2/3 pytań prawdopodobnie bez efektu. Testy są zależne, więc decyduje poprawka na ich liczbę.
 - ✅ **Koszt a zysk modeli** (pomysł 42, `src/summary/compute_cost.py`, notebook 00): regresja z rynkiem i nastrojami to ok. 1 s procesora i 14–29% zysku nad HAR; dostrojony Chronos-2 to ok. 27 min karty i 5–11%. Tabela hipotez w notebooku 00 zaktualizowana.
+- ✅ **Mechanizm H8** (pomysły 6 i 7, `src/risk/when_wins.py`, notebook 16, opis bez testów): cała różnica między okresem przed ETF-ami i po nich leży w dniach dużych strat (z −1,8 na +1,3 pkt); w zwykłe dni bilans jest taki sam. Po ETF-ach H8 ostrzegała mocniej w 36 z 63 takich dni, wcześniej w 24 z 56. Nie da się z góry wskazać, kiedy wygra.
+- ✅ **Raport stanu testu na żywo** (pomysł 30, `python -m src.live.status`): kompletność, świeżość danych, łańcuch i dowody, celowo bez wyników modeli.
+- ⚠️ **Benchmark godzinowy** (`src/hourly`, kod innej osoby, zmiany drugiego asystenta): wybór progu na walidacji jest słuszny, ale zwroty nadal są zawyżone przez nakładające się pozycje (XGBoost: 19 sygnałów w 6 dniach; przy jednej pozycji naraz 5 transakcji i +7,2% zamiast +13,75%). Model przewiduje zmienność, nie kierunek (AUC kierunku 0,49). Do pracy nie bierzemy zwrotów z tego benchmarku.
 
 ---
 
