@@ -26,14 +26,14 @@ CELLS = [
 
 | | Hipoteza | Stan |
 |---|---|---|
-| H1 | Sentyment z tekstów niesie informację, której nie ma w miarach rynkowych i w Fear & Greed | w toku — modele tekstowe gotowe i zwalidowane |
-| H2 | Uwaga przewiduje zmienność, ton — kierunek reżimu | dane gotowe |
-| H3 | Zdarzenia informacyjne wywołują asymetryczne reakcje ceny i on-chain | dane gotowe |
-| **H4** | **Rozbieżność tłum – wieloryby – instytucje wyprzedza wzrost ryzyka i zmiany reżimu** | **zrobione — częściowe potwierdzenie** |
-| **H5** | **Sentyment i rozbieżność sterują przejściami między reżimami** | **zrobione — częściowe potwierdzenie** |
-| H6 | Wejście spotowych ETF-ów (01.2024) zmieniło rolę aktorów | wstępne sygnały w H4 i H5 |
-| H7 | Powiązania BTC z rynkami tradycyjnymi zależą od reżimu | dane gotowe |
-| H8 | Modele ryzyka z sentymentem i reżimem dają lepsze VaR/ES poza próbą | w toku — pierwsze wyniki |"""),
+| H1 | Sentyment z tekstów niesie informację, której nie ma w miarach rynkowych i w Fear & Greed | w większości niepotwierdzona; czekają ręczne etykiety |
+| H2 | Uwaga przewiduje zmienność, ton — kierunek reżimu | uwaga: tak, ton: nie |
+| H3 | Zdarzenia informacyjne wywołują asymetryczne reakcje ceny i on-chain | częściowo potwierdzona: silny, krótki szok po danych makro |
+| **H4** | **Rozbieżność tłum – wieloryby – instytucje wyprzedza wzrost ryzyka i zmiany reżimu** | **częściowo potwierdzona: zapowiada zmienność, nie kierunek ceny** |
+| **H5** | **Sentyment i rozbieżność sterują przejściami między reżimami** | **częściowo potwierdzona: działa niezgoda, a nie poziom nastrojów** |
+| H6 | Wejście spotowych ETF-ów (01.2024) zmieniło rolę aktorów | słabo potwierdzona: testy zmiany nieistotne |
+| H7 | Powiązania BTC z rynkami tradycyjnymi zależą od reżimu | niepotwierdzona: zależą od okresu, nie od reżimu |
+| **H8** (główna) | **Modele ryzyka z sentymentem i reżimem dają lepsze VaR/ES poza próbą** | **częściowo potwierdzona: ok. 2% po ETF-ach; trwa test na żywo** |"""),
     CODE("""import os, json, glob
 from pathlib import Path
 import numpy as np
@@ -206,7 +206,7 @@ for name, m in {"przed ETF (2021 – 01.2024)": od.index < ETF, "po ETF (01.2024
 pd.DataFrame(rows).set_index("okres")"""),
     MD("""**Wniosek:** poza próbą model z niezgodą prognozuje lepiej niż model ze stałymi przejściami, ale przewaga jest istotna **tylko po wejściu ETF-ów**; przed nimi model z niezgodą jest nieco gorszy.
 
-## 5. H1 (w toku): sentyment z tekstów
+## 5. H1: sentyment z tekstów
 
 Teksty ocenione gotowymi modelami językowymi; wybór modelu według zgodności z rynkiem, nie według testu na zbiorze, na którym model był trenowany."""),
     CODE("""v = pd.read_csv("data/processed/nlp/walidacja_stocktwits.csv").set_index("model")
@@ -228,7 +228,76 @@ for ax in axes: ax.grid(axis="y" if ax is axes[1] else "x", visible=True)
 fig.tight_layout(); plt.show()"""),
     MD("""**Wniosek:** CryptoBERT wygrywa na StockTwits (AUC 0,99), ale był na nich trenowany — na niezależnych danych wypada najsłabiej. Używamy Twitter-RoBERTa (posty) i FinBERT (newsy). Żaden model nie przewiduje zwrotu następnego dnia — sentyment reaguje na rynek. Sentyment postów jest już w indeksie tłumu.
 
-## 6. Wniosek na dziś
+## 6. Sygnał czy szum? Wszystkie testy na jednym wykresie
+
+Gdyby żaden z badanych efektów nie istniał, wartości p rozłożyłyby się równo, po tyle samo w każdym słupku (linia przerywana). Prawdziwe efekty zbierają się przy zerze."""),
+    CODE("""from src.summary.test_registry import PRIMARY
+R = pd.DataFrame([{"h": h, "q": q, "p": float(get()[0])} for h, q, _, get in PRIMARY])
+n, sig, h8 = len(R), R[R["p"] < 0.05], R["h"] == "H8"
+fig, axes = plt.subplots(1, 2, figsize=(11, 3.4), gridspec_kw={"width_ratios": [1.7, 1]})
+for ax, edges, exp, d in ((axes[0], np.linspace(0, 1, 21), n / 20, R), (axes[1], np.linspace(0, 0.05, 6), len(sig) / 5, sig)):
+    w = edges[1] - edges[0]
+    a, b = (np.histogram(d.loc[m, "p"], edges)[0] for m in (d["h"] == "H8", d["h"] != "H8"))
+    ax.bar(edges[:-1] + w / 2, a, width=w * 0.86, color=BLUE, label="H8 (hipoteza główna)")
+    ax.bar(edges[:-1] + w / 2, b, bottom=a, width=w * 0.86, color=ORANGE, edgecolor="#fcfcfb", linewidth=1.2, label="pozostałe hipotezy")
+    ax.axhline(exp, color=INK2, lw=1, ls="--"); ax.grid(axis="x", visible=False)
+    for i, t in enumerate(a + b):
+        if ax is axes[1] or i == 0: ax.text(edges[i] + w / 2, t + 0.25, str(t), ha="center", fontsize=9, color=INK2)
+    ax.set_xlabel("wartość p"); ax.set_ylabel("liczba testów")
+    ax.xaxis.set_major_formatter(plt.FuncFormatter(lambda v, _: f"{v:.2f}".replace(".", ",")))
+axes[0].set_title(f"Wszystkie testy główne ({n})"); axes[1].set_title(f"Tylko p < 0,05 ({len(sig)})")
+axes[0].text(1.0, 6.4, "linia przerywana: sam przypadek", ha="right", fontsize=9, color=INK2)
+axes[0].legend(loc="upper center"); axes[0].set_ylim(0, 23); axes[1].set_ylim(0, 13.5); fig.tight_layout(); plt.show()
+g = lambda m: {"testy": int(m.sum()), "p < 0,05": int((R.loc[m, "p"] < 0.05).sum()), "tyle dałby przypadek": f"{0.05 * m.sum():.1f}".replace(".", ","),
+               "p < 0,01": int((R.loc[m, "p"] < 0.01).sum()), "przypadek ": f"{0.01 * m.sum():.1f}".replace(".", ",")}
+pd.DataFrame({"wszystkie": g(R["p"] >= 0), "H8": g(h8), "pozostałe hipotezy": g(~h8)}).T"""),
+    MD("""**Wniosek:** to nie jest sam szum. Wyników z p < 0,05 jest 21, a przypadek dałby ok. 5; poza H8 jest ich 6 zamiast ok. 2. Wśród istotnych 17 z 21 ma p < 0,025, a przy samym przypadku byłaby to połowa. Jednocześnie wyników z p > 0,5 jest tyle, że z grubsza **dwie trzecie sprawdzonych pytań prawdopodobnie nie ma żadnego efektu**.
+
+**Czego ten wykres nie dowodzi:** testy są zależne. 58 z 92 dotyczy H8 i korzysta z tych samych dni, więc 15 udanych testów H8 to jeden wynik sprawdzony na wiele sposobów, a nie 15 dowodów. Dlatego o tym, co zostaje, decyduje poprawka na liczbę testów (4 z 92), a nie ten obrazek. Klasycznego wykresu lejkowego nie robimy, bo efekty są w różnych jednostkach.
+
+## 7. Ile kosztuje model, a ile daje
+
+Koszt to czas uczenia co miesiąc i prognoz na cały okres testu. Oś pozioma jest logarytmiczna: każda podziałka to dziesięć razy więcej obliczeń."""),
+    CODE("""K = pd.read_csv("data/processed/summary/compute_cost.csv")
+def czas(s):
+    return f"{s:.0f} s" if s < 90 else (f"{s / 60:.0f} min" if s < 5400 else f"{s / 3600:.1f} h".replace(".", ","))
+TAIL = "HAR + rynek + warstwy, ogon zależny od niezgody"
+show = {"zmienność": {"HAR": ("HAR", 7, -11), "HAR + rynek": ("HAR + rynek", -8, -12), "HAR + rynek + warstwy": ("HAR + rynek\\n+ warstwy", -14, 8),
+                      "Elastic Net: wszystko": ("Elastic Net", -30, -14), "XGBoost: wszystko": ("XGBoost", 7, 3), "LSTM: wszystko": ("LSTM", 7, -3),
+                      "Chronos-2: + rynek i warstwy": ("Chronos-2", -14, 8), "TimesFM 3.0: + rynek i warstwy": ("TimesFM 3.0", 5, 6),
+                      "Chronos-2 dostrojony: + rynek i warstwy": ("Chronos-2 dostrojony", -48, -14), "GARCH-t": ("GARCH-t", 7, 2), "MS(2)-GARCH-t": ("GARCH z reżimami", -30, 9)},
+        "ryzyko": {"HAR": ("HAR", 7, -4), "HAR + rynek": ("HAR + rynek", 7, 4), TAIL: ("H8: z nastrojami", 7, 3), "Elastic Net: wszystko": ("Elastic Net", -20, 8),
+                   "XGBoost: wszystko": ("XGBoost", 7, -10), "Chronos-2: nastroje": ("Chronos-2", -20, 8), "TimesFM 3.0: nastroje": ("TimesFM 3.0", 6, 6),
+                   "GARCH-t": ("GARCH-t", -44, -6), "MS(2)-GARCH-t": ("GARCH z reżimami", -50, -13)}}
+fig, axes = plt.subplots(1, 2, figsize=(11, 4.3))
+for ax, (task, S), low in zip(axes, show.items(), (-32, -8.2)):
+    ax.axhline(0, color="#c3c2b7", lw=1)
+    for hw, col, mk in (("procesor", BLUE, "o"), ("karta", ORANGE, "s")):
+        ax.scatter([], [], color=col, marker=mk, s=45, label={"procesor": "zwykły procesor, 1 wątek", "karta": "karta graficzna"}[hw])
+    for m, (lab, dx, dy) in S.items():
+        r = K[(K["zadanie"] == task) & (K["model"] == m)].iloc[0]
+        cpu, cut = r["sprzet"] == "procesor", r["zysk_h1"] < low
+        y = low + 2 if cut else r["zysk_h1"]
+        ax.scatter(r["sekundy"], y, s=55, color=BLUE if cpu else ORANGE, marker="v" if cut else ("o" if cpu else "s"), edgecolor="#fcfcfb", linewidth=1.2, zorder=3)
+        ax.annotate(lab + (f" ({r['zysk_h1']:.0f}%)".replace("-", "−") if cut else ""), (r["sekundy"], y), (dx, dy), textcoords="offset points", fontsize=8.5, color=INK2)
+    ax.set_xscale("log"); ax.set_xlim(0.4, 9000); ax.set_ylim(low - 1, 23 if task == "zmienność" else 3.6)
+    ax.set_xticks([1, 10, 60, 600, 3600]); ax.set_xticklabels(["1 s", "10 s", "1 min", "10 min", "1 h"]); ax.minorticks_off()
+    ax.yaxis.set_major_formatter(plt.FuncFormatter(lambda v, _: f"{v:+.0f}%".replace("-", "−") if v else "0"))
+axes[0].set_title("Zmienność następnego dnia: zysk względem HAR"); axes[1].set_title("Ryzyko straty (VaR i ES): zysk względem HAR + rynek")
+axes[0].legend(loc="lower left", fontsize=8.5); fig.tight_layout(); plt.show()
+f = lambda v: "—" if pd.isna(v) else f"{v:+.1f}%".replace("-0.0%", "0.0%").replace("+0.0%", "0.0%").replace("-", "−").replace(".", ",")
+t = K[K["zadanie"] == "zmienność"].sort_values("sekundy")
+t = pd.DataFrame({"czas": t["sekundy"].map(czas).to_numpy(), "sprzęt": t["sprzet"].to_numpy(), "1 dzień": t["zysk_h1"].map(f).to_numpy(), "7 dni": t["zysk_h7"].map(f).to_numpy(), "30 dni": t["zysk_h30"].map(f).to_numpy()}, index=t["model"].rename("prognoza zmienności, zysk względem HAR"))
+t"""),
+    CODE("""t = K[K["zadanie"] == "ryzyko"].sort_values("sekundy")
+pd.DataFrame({"czas": t["sekundy"].map(czas).to_numpy(), "sprzęt": t["sprzet"].to_numpy(), "zysk po ETF-ach": t["zysk_h1"].map(f).to_numpy()}, index=t["model"].rename("prognoza VaR i ES, zysk względem HAR + rynek"))"""),
+    MD("""**Wniosek: więcej dały dane niż moc obliczeniowa.** Zwykła regresja z rynkiem opcji i nastrojami liczy się ok. sekundy i ma błąd o 14%, 17% i 29% niższy niż HAR (1, 7 i 30 dni). Dostrojony Chronos-2 potrzebuje na to samo ok. pół godziny karty graficznej i daje 5–11%. Wyjątkiem jest prognoza na jeden dzień, gdzie nieco lepszy jest XGBoost (17%, 12 s), ale przy 7 dniach przegrywa on z HAR. W ryzyku straty model H8 liczy się ok. minuty i jest najlepszy z porównanych; modele typu foundation i GARCH są gorsze i droższe.
+
+**Teksty to wyjątek, w którym duży model kupuje jakość, ale nie wynik.** Te same 305 tys. wpisów Twitter-RoBERTa oceniła w 4 minuty, a Qwen3-4B w 6 godzin i 43 minuty. LLM trafniej czyta nastawienie autora (AUC 0,80 wobec 0,70), lecz też nie przewiduje zwrotów.
+
+*Zastrzeżenia: test ma dwa lata, więc przy 7 i 30 dniach większość różnic między modelami nie jest istotna statystycznie (notebook 04). Procesor i karta to różny sprzęt, więc porównujemy rzędy wielkości. Czas na procesorze zmierzono dla trzech miesięcy i przeliczono na cały okres; czas na karcie pochodzi z prawdziwych przebiegów. Strojenie ustawień (np. siatka dostrajania Chronos-2) nie jest wliczone, więc modele złożone kosztują w praktyce więcej. Prognozy ryzyka z modeli foundation obejmują też lata 2019–2020 potrzebne do kalibracji.*
+
+## 8. Wniosek na dziś
 
 > **Modele ryzyka z bogatszą informacją (dane 5-minutowe, rynek opcji) są wyraźnie lepsze od standardu, a nastroje trzech grup uczestników rynku dokładają małą poprawę prognoz ogona — po wejściu spotowych ETF-ów (H8, notebook 05).** Niezgoda między grupami jest miarą ryzyka, nie kierunku ceny (H4, H5). Przed ETF-ami ryzyko zapowiadała euforia tłumu; po nich dochodzi niezgoda, a instytucje silniej prowadzą tłum — ale formalny test tej zmiany jest nieistotny (H6, notebook 09).
 
