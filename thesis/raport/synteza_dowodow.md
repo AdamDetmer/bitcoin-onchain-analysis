@@ -28,6 +28,8 @@ Wartości Romano–Wolfa z analiz szczegółowych dotyczą osobnych rodzin poró
 | Tekst | 7 | 0 | 0 | 0 |
 | Zmienność | 1 | 0 | 0 | 0 |
 
+Globalne BH przechodzą w grupie H8 testy: `Placebo: przesunięte nastroje dają tyle samo`, `H8 vs EVT-GARCH`. Nie ma wśród nich testu głównego H8 pokazanego niżej.
+
 ## Główny test H8
 
 | Porównanie | Efekt z rejestru | Surowe p | Globalne q BH | Globalne q BY |

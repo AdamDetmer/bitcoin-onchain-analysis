@@ -210,7 +210,8 @@ def harvest() -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
-def main() -> None:
+def build_primary_registry() -> pd.DataFrame:
+    """Recalculate the 92 preregistered primary tests from current processed results."""
     rows = []
     for h, q, sides, get in PRIMARY:
         p, eff = get()
@@ -220,6 +221,11 @@ def main() -> None:
     P["q_BY"] = (P["q_BH"] * (1 / np.arange(1, len(P) + 1)).sum()).clip(upper=1)      # Benjamini-Yekutieli: ważna przy dowolnej zależności testów
     P["istotne_5pct"], P["po_BH"], P["po_BY"] = P["p"] < 0.05, P["q_BH"] < 0.05, P["q_BY"] < 0.05
     P["t_ponad_3"] = np.where(P["strony"] == 2, P["p"], 2 * np.minimum(P["p"], 0.5)) < 0.0027
+    return P
+
+
+def main() -> None:
+    P = build_primary_registry()
     A = harvest()
     A["q_BH"] = bh(A["p"])
     os.makedirs(OUT, exist_ok=True)
