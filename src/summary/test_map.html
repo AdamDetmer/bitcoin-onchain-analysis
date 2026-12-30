@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mapa __N__ testów: co się potwierdziło, a co nie</title>
+<style>
+:root{color-scheme:light;--bg:#f6f6f4;--card:#fff;--ink:#191919;--ink2:#5f5f5f;--line:#e4e4e0;--grid:#ededea;--blue:#257de0;--org:#f47230;--mute:#a9a9a4;--sel:#19191910}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#111;--card:#191919;--ink:#efefef;--ink2:#a3a3a3;--line:#333;--grid:#292929;--blue:#338ced;--org:#e76624;--mute:#6d6d6d;--sel:#ffffff14}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#111;--card:#191919;--ink:#efefef;--ink2:#a3a3a3;--line:#333;--grid:#292929;--blue:#338ced;--org:#e76624;--mute:#6d6d6d;--sel:#ffffff14}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,"Segoe UI",sans-serif}
+main{max-width:1120px;margin:0 auto;padding:28px 20px 48px}h1{font-size:27px;line-height:1.2;margin:0 0 4px}h2{font-size:16px;margin:0 0 6px}p{margin:0}.sub{color:var(--ink2);max-width:72ch}
+.nums{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:20px 0 14px}@media(max-width:800px){.nums{grid-template-columns:1fr 1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin-bottom:14px;min-width:0}.nums .card{margin:0;padding:12px 16px}.nums b{display:block;font-size:27px;line-height:1.2}.nums span{color:var(--ink2);font-size:13.5px}
+button,select,input{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:6px 12px;min-height:38px;max-width:100%}button{cursor:pointer}button:hover{border-color:var(--ink2)}:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px}.row input{flex:1 1 200px}.row output{color:var(--ink2);font-size:13.5px}
+.key{display:flex;flex-wrap:wrap;gap:4px 18px;color:var(--ink2);font-size:13px;margin:8px 0}.key i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:6px;vertical-align:-1px;border:2.5px solid}
+.sc{overflow-x:auto}svg{display:block;width:100%;height:auto;overflow:visible}@media(max-width:800px){.sc svg{width:820px}}svg text{fill:var(--ink2);font-size:12px}svg .v{fill:var(--ink);font-weight:600;font-size:13px}circle.t{cursor:pointer}
+.note{color:var(--ink2);font-size:13.5px;margin-top:8px}#tip{position:fixed;pointer-events:none;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:8px 11px;font-size:13px;box-shadow:0 4px 14px #0003;display:none;max-width:310px;z-index:5}
+table{border-collapse:collapse;width:100%;font-size:13.5px}th,td{text-align:left;padding:8px;border-bottom:1px solid var(--line);vertical-align:top}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}th button{border:0;background:none;padding:0;min-height:0;font-weight:600;white-space:nowrap}
+tr.on td{background:var(--sel)}td small{display:block;color:var(--ink2);font-size:13px;max-width:62ch}td .st{white-space:nowrap}td .st i{display:inline-block;width:10px;height:10px;border-radius:50%;border:2.5px solid;margin-right:6px;vertical-align:-1px}[hidden]{display:none!important}
+</style></head><body><main>
+<h1>Mapa __N__ testów: co się potwierdziło, a co nie</h1>
+<p class="sub">Każda kropka to jedno pytanie zadane danym w tej pracy, także takie, na które odpowiedź brzmi „nie”. Im dalej w prawo, tym trudniej wytłumaczyć wynik przypadkiem.</p>
+<div class="nums" id="nums"></div>
+<div class="row"><select id="fh" aria-label="Hipoteza"></select><select id="fk" aria-label="Wynik"><option value="">Wszystkie wyniki</option><option value="2">Przechodzi poprawkę BH</option><option value="1">Tylko p &lt; 0,05</option><option value="0">Nieistotne</option></select><input type="search" id="fq" placeholder="Szukaj, np. Solana, opcje, OKX" aria-label="Szukaj testu"><button id="clr">Wyczyść</button><output id="cnt"></output></div>
+<div class="card"><h2>Jak mocny jest każdy wynik</h2><div class="key" id="key"></div><div class="sc"><svg id="map" role="img" aria-label="Wartości p wszystkich testów według hipotezy; te same dane są w tabeli poniżej"></svg></div>
+<p class="note">Sama kropka po prawej nie wystarcza. Przy __N__ pytaniach ok. __X__ przekroczyłoby próg 0,05 zupełnym przypadkiem, dlatego liczy się poprawka na liczbę testów. Testy H8 korzystają z tych samych dni, więc nie są niezależnymi potwierdzeniami.</p></div>
+<div class="card"><div class="sc"><table><thead><tr><th><button data-s="h">Hipoteza</button></th><th><button data-s="q">Pytanie i odpowiedź</button></th><th class="n">Efekt</th><th class="n"><button data-s="p">p</button></th><th class="n"><button data-s="bh">q (BH)</button></th><th><button data-s="k">Wynik</button></th></tr></thead><tbody id="tb"></tbody></table></div><p class="note" id="none" hidden>Żaden test nie pasuje do filtrów.</p></div>
+<p class="note">p: prawdopodobieństwo tak mocnego wyniku, gdyby efektu nie było. q (BH): wartość p po poprawce Benjaminiego-Hochberga na wszystkie __N__ testy; próg też wynosi 0,05. Ostrzejsza poprawka BY dopuszcza dowolną zależność testów. Efekt podajemy tylko tam, gdzie ma czytelną jednostkę; przy H8 ujemny procent oznacza mniejszą stratę modelu, czyli poprawę. Źródło: rejestr_testow.csv.</p>
+</main><div id="tip"></div>
+<script>
+const D=__DATA__,G=__GROUPS__;D.forEach((d,i)=>d.i=i);
+const $=i=>document.getElementById(i),NS="http://www.w3.org/2000/svg",num=(x,k)=>(x<0?"−":"")+Math.abs(x).toFixed(k).replace(".",","),pv=p=>p<.0001?"<0,0001":p<.001?num(p,4):num(p,3);
+const eff=d=>d.u&&d.e!=null?(d.e>0?"+":"")+num(d.e,2)+(d.u[0]=="%"?"":" ")+d.u:"–",esc=s=>s.replace(/&/g,"&amp;").replace(/</g,"&lt;");
+const LAB=d=>d.m=="minus"?"Ograniczenie, p < 0,05":d.k==3?"Przechodzi BH i BY":d.k==2?"Przechodzi BH":d.k==1?"Tylko p < 0,05":"Nieistotny";
+const col=d=>d.k?d.m=="minus"?"var(--org)":"var(--blue)":"var(--mute)",fill=d=>d.k==1?"var(--card)":col(d);
+let sort=["k",-1],sel=null,vis=D;
+function el(p,t,a,txt){const e=document.createElementNS(NS,t);for(const k in a)k=="style"?e.style.cssText=a[k]:e.setAttribute(k,a[k]);if(txt!=null)e.textContent=txt;p.appendChild(e);return e}
+function tip(ev,h){const t=$("tip");if(!h){t.style.display="none";return}t.innerHTML=h;t.style.display="block";const r=t.getBoundingClientRect();t.style.left=Math.max(8,Math.min(ev.clientX+14,innerWidth-r.width-8))+"px";t.style.top=Math.max(8,Math.min(ev.clientY+14,innerHeight-r.height-8))+"px"}
+const n=k=>D.filter(d=>d.k>=k).length;
+$("nums").innerHTML=[[D.length,"pytań zadanych danym"],[n(1),`z p < 0,05; przypadek dałby ok. ${Math.round(D.length*.05)}`],[n(2),"przechodzą poprawkę BH na liczbę testów"],[n(3),"przechodzą najostrzejszą poprawkę BY"]].map(([a,b])=>`<div class="card"><b>${a}</b><span>${esc(b)}</span></div>`).join("");
+$("key").innerHTML=[["--blue","--blue","przechodzi poprawkę BH"],["--blue","--card","tylko p < 0,05"],["--org","--card","istotne, ale na niekorzyść modelu"],["--mute","--mute","nieistotne"]].map(([c,f,t])=>`<span><i style="border-color:var(${c});background:var(${f})"></i>${esc(t)}</span>`).join("");
+$("fh").innerHTML='<option value="">Wszystkie hipotezy</option>'+Object.keys(G).filter(h=>D.some(d=>d.h==h)).map(h=>`<option value="${h}">${h}: ${G[h]}</option>`).join("");
+const L=250,R=1050,X=p=>L+Math.min(5,-Math.log10(Math.max(p,1e-5)))/5*(R-L),rad=6.5;
+function map(){const s=$("map");s.innerHTML="";let y=34;const rows=[];
+ for(const h in G){const T=D.filter(d=>d.h==h).sort((a,b)=>a.p-b.p),put=[];if(!T.length)continue;
+  T.forEach(d=>{const x=X(d.p);let k=0,o=0;for(;;k++){o=(k%2?-1:1)*Math.ceil(k/2)*(rad*2+2.5);if(!put.some(q=>Math.hypot(q.x-x,q.o-o)<rad*2+2))break}put.push({x,o,d})});
+  const m=Math.max(...put.map(q=>Math.abs(q.o)))+rad+9,H=Math.max(m*2,38);rows.push({h,put,y:y+H/2,a:y,b:y+H});y+=H}
+ s.setAttribute("viewBox",`0 0 1080 ${y+44}`);
+ [1,.1,.01,.001,.0001,.00001].forEach(p=>{el(s,"line",{x1:X(p),x2:X(p),y1:30,y2:y,style:"stroke:var(--grid)"});el(s,"text",{x:X(p),y:y+18,"text-anchor":"middle"},p==1e-5?"≤0,00001":String(p==1e-4?"0,0001":p).replace(".",","))});
+ el(s,"text",{x:(L+R)/2,y:y+38,"text-anchor":"middle"},"wartość p, skala logarytmiczna");
+ el(s,"line",{x1:X(.05),x2:X(.05),y1:24,y2:y,style:"stroke:var(--ink2);stroke-dasharray:4 3"});el(s,"text",{x:X(.05)+6,y:20},"próg 0,05 →");
+ rows.forEach((r,j)=>{if(j)el(s,"line",{x1:0,x2:R,y1:r.a,y2:r.a,style:"stroke:var(--line)"});el(s,"text",{x:0,y:r.y-2,class:"v"},r.h);el(s,"text",{x:0,y:r.y+14},G[r.h])});
+ rows.forEach(r=>r.put.forEach(({x,o,d})=>{const on=vis.includes(d),c=el(s,"circle",{class:"t",cx:x,cy:r.y+o,r:sel==d.i?rad+3:rad,"data-i":d.i,style:`fill:${fill(d)};stroke:${sel==d.i?"var(--ink)":col(d)};stroke-width:2.5;opacity:${on?1:.12}`});
+  if(on){c.onpointermove=e=>tip(e,`<b>${esc(d.q)}</b><br>${d.h} · p ${pv(d.p)} · q ${pv(d.bh)}${eff(d)!="–"?" · efekt "+eff(d):""}<br>${esc(d.n)}`);c.onpointerleave=()=>tip();c.onclick=()=>{pick(d.i,true)}}}))}
+function table(){const[k,v]=sort,o=Object.keys(G);const a=[...vis].sort((x,y)=>(k=="h"?o.indexOf(x.h)-o.indexOf(y.h):k=="q"?x.q.localeCompare(y.q,"pl"):x[k]-y[k])*v||x.p-y.p);
+ $("tb").innerHTML=a.map(d=>`<tr data-i="${d.i}"${sel==d.i?' class="on"':""}><td>${d.h}</td><td>${esc(d.q)}<small>${esc(d.n)}</small></td><td class="n">${eff(d)}</td><td class="n">${pv(d.p)}</td><td class="n">${pv(d.bh)}</td><td><span class="st"><i style="border-color:${col(d)};background:${fill(d)}"></i>${esc(LAB(d))}</span></td></tr>`).join("");
+ document.querySelectorAll("th button").forEach(b=>b.closest("th").setAttribute("aria-sort",b.dataset.s==k?(v>0?"ascending":"descending"):"none"));$("none").hidden=a.length>0;$("cnt").textContent=`${a.length} z ${D.length}`}
+function pick(i,go){sel=sel==i?null:i;tip();map();table();if(go&&sel!=null){const r=document.querySelector(`tr[data-i="${i}"]`);r&&r.scrollIntoView({block:"center",behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"})}}
+function run(){const h=$("fh").value,k=$("fk").value,q=$("fq").value.trim().toLowerCase();vis=D.filter(d=>(!h||d.h==h)&&(k===""||(k=="2"?d.k>=2:d.k==k))&&(!q||(d.q+" "+d.n).toLowerCase().includes(q)));if(sel!=null&&!vis.includes(D[sel]))sel=null;map();table()}
+["fh","fk"].forEach(i=>$(i).onchange=run);$("fq").oninput=run;$("clr").onclick=()=>{$("fh").value=$("fk").value=$("fq").value="";sel=null;run()};
+document.querySelectorAll("th button").forEach(b=>b.onclick=()=>{const k=b.dataset.s;sort=[k,sort[0]==k?-sort[1]:k=="k"?-1:1];table()});
+$("tb").onclick=e=>{const r=e.target.closest("tr");r&&pick(+r.dataset.i)};
+run();
+</script></body></html>
