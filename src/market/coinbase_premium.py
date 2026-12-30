@@ -68,7 +68,8 @@ def fetch_coinbase(start: str = "2017-08", end: str | None = None) -> pd.DataFra
     current = pd.Period(datetime.now(), freq="M")
     for month in pd.period_range(start, end or f"{datetime.now():%Y-%m}", freq="M"):
         path = os.path.join(CACHE_DIR, f"{month}.parquet")
-        if os.path.exists(path) and month < current:
+        # miesiąc pobrany w trakcie (bez ostatnich godzin) trzeba dokończyć, gdy się zamknie; starsze zostają
+        if os.path.exists(path) and month < current and (month < current - 1 or pd.read_parquet(path, columns=["ts"])["ts"].max() >= month.end_time.floor("h")):
             continue
         df = fetch_month(month)
         df.to_parquet(path, index=False)

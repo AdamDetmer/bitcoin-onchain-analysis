@@ -52,6 +52,43 @@ def realized_volatility(hourly: pd.DataFrame) -> pd.DataFrame:
     return daily.reset_index()
 
 
+def update_recent() -> None:
+    """Tryb na żywo (GitHub Actions): dopisuje zamknięte godziny po ostatniej zapisanej, z publicznego API Binance.
+
+    Bez tego kroku premia Coinbase stoi w miejscu bez żadnego błędu, bo liczy się tylko z godzin wspólnych dla obu giełd (tak było 24-29.12.2026).
+    Starszej historii nie zmienia."""
+    from src.market.binance_klines import COLS, REST_HOSTS, SYMBOL
+    old = pd.read_parquet(OUT_HOURLY)
+    now = pd.Timestamp.now(tz="UTC").tz_localize(None).floor("h")            # świeca otwarta o tej godzinie jeszcze trwa
+    start, frames = old["ts"].max() + pd.Timedelta(hours=1), []
+    while start < now:
+        rows, err = None, None
+        for host in REST_HOSTS:
+            try:
+                r = requests.get(f"{host}/api/v3/klines", params={"symbol": SYMBOL, "interval": "1h", "limit": 1000, "startTime": int(start.timestamp() * 1000),
+                                                                  "endTime": int(now.timestamp() * 1000) - 1}, timeout=30)
+                if r.status_code == 200:
+                    rows = r.json()
+                    break
+                err = f"HTTP {r.status_code}"
+            except requests.RequestException as exc:
+                err = type(exc).__name__
+        if rows is None:
+            raise RuntimeError(f"API Binance niedostępne ({err})")
+        if not rows:
+            break
+        k = pd.DataFrame(rows, columns=COLS)
+        k["ts"] = pd.to_datetime(k["open_time"].astype("int64"), unit="ms")
+        frames.append(k)
+        start = k["ts"].max() + pd.Timedelta(hours=1)
+    if frames:
+        cols = ["ts", "open", "high", "low", "close", "volume_btc", "volume_usdt", "trades"]
+        new = pd.concat(frames)[cols].astype({c: float for c in cols[1:-1]} | {"trades": "int64"})
+        old = pd.concat([old, new], ignore_index=True).drop_duplicates("ts").sort_values("ts").reset_index(drop=True)
+        old.to_parquet(OUT_HOURLY, index=False)
+    print(f"Cena godzinowa Binance: +{sum(map(len, frames))} godzin, ostatnia {old['ts'].max()}")
+
+
 def main() -> None:
     hourly = fetch_hourly()
     os.makedirs(os.path.dirname(OUT_HOURLY), exist_ok=True)
