@@ -64,6 +64,21 @@ Część sygnału niosą pozycje największych traderów na jednym kontrakcie Bi
     CODE("""OK = J("positioning_okx"); t = pd.DataFrame(OK["tests"]).query("okres == 'dni z OKX'"); t["wynik"] = fmt(t)
 print(f"Te same dni dla wszystkich wariantów ({t['n'].iloc[0]} dni, od {OK['od']}):"); display(t.pivot_table(index="wariant", columns="odniesienie", values="wynik", aggfunc="first", sort=False).fillna("–"))
 print("Korelacje standaryzowanych miar:"); pd.DataFrame(OK["korelacje_z"]).round(2)"""),
+    MD("""**Dlaczego druga giełda mówi co innego?** Poniżej opis bez testów istotności (`src/risk/positioning_audit.py`, pytania zapisane przed uruchomieniem). Z lewej surowe proporcje pozycji długich do krótkich na obu giełdach. Z prawej zysk H8, gdy do modelu trafia wartość z Binance sprzed kilku lub kilkunastu dni."""),
+    CODE("""PA = J("positioning_audit"); o = PA["opis"]
+b = pd.read_parquet("data/processed/sentiment_panel.parquet", columns=["date", "top_pos_ls"]).set_index("date")["top_pos_ls"].loc[o["od"]:o["do"]]
+k = np.exp(pd.read_parquet("data/raw/market/positioning_multi.parquet")["okx_top_pos"].loc[o["od"]:o["do"]])
+fig, axs = plt.subplots(1, 2, figsize=(12, 3.9), gridspec_kw={"wspace": 0.22, "width_ratios": [1.35, 1]}); ax = axs[0]
+ax.plot(b.index, b, color=BLUE, lw=1.5); ax.plot(k.index, k, color=ORANGE, lw=1.5); ax.axhline(1, color=INK2, lw=0.8, ls=":")
+ax.text(b.idxmax(), b.max(), " Binance (20% kont)", color=INK, fontsize=9, va="center"); ax.text(k.index[-1], k.iloc[-60:].min() - 0.05, "OKX (5% kont)", color=INK, fontsize=9, va="top", ha="right")
+ax.set_ylim(0.6, b.max() * 1.05); m6 = pd.date_range("2024-07-01", b.index[-1], freq="6MS"); ax.set_xticks(m6, [f"{d:%m.%Y}" for d in m6]); ax.set_title("Pozycje długie do krótkich największych traderów"); ax.set_ylabel("proporcja (1 = tyle samo)")
+ax = axs[1]; L = pd.DataFrame(PA["opoznienia"]); z = L[~L["opoznienie_dni"].isin(["bez", -1])]; x = np.arange(len(z)); base0 = L.loc[L["opoznienie_dni"] == "bez", "zmiana_pct_wobec_rynku"].iloc[0]
+ax.bar(x, z["zmiana_pct_wobec_rynku"], color=BLUE, width=0.62); ax.axhline(base0, color=INK, lw=1, ls="--"); ax.text(len(z) - 0.45, base0 + 0.03, "bez tej\\nmiary", fontsize=9, color=INK, va="bottom")
+for i, v in zip(x, z["zmiana_pct_wobec_rynku"]): ax.text(i, v - 0.05, pl_num(v, 2), ha="center", va="top", fontsize=9, color=INK)
+ax.set_xticks(x, z["opoznienie_dni"]); ax.set_xlim(-0.6, len(z) + 0.45); ax.set_ylim(-2.4, 0); ax.grid(axis="x", visible=False); ax.set_xlabel("o ile dni opóźniona jest miara"); ax.set_title("Zmiana straty H8 wobec HAR + rynek (%), po ETF-ach"); plt.show()
+t = pd.DataFrame(o["miary"]).set_index("miara")[["mediana_ilorazu", "rozrzut_log", "autokorelacja_30d", "zmiana_a_zwrot_tego_dnia", "poziom_a_zwrot_7_dni_wczesniej"]]
+t.columns = ["typowa proporcja", "rozrzut (log)", "podobieństwo po 30 dniach", "zmiana a zwrot tego dnia", "poziom a zwrot z 7 dni"]; display(t.round(2))
+print("Korelacja Binance–OKX w kolejnych półroczach:", ", ".join(f"{x['polrocze']}: {pl_num(x['korelacja'], 2)}" for x in o["polrocza"]))"""),
     MD("""## 3. O której kończy się doba?
 
 Kryptowaluty handluje się bez przerwy, więc „dzień” jest umowny. W całej pracy doba kończy się o północy UTC, bo tak publikowane są prawie wszystkie dane. Tu przesuwamy koniec doby na 12 godzin i liczymy H8 od nowa, z tym samym zestawem miar opóźnionych tak, by nic nie pochodziło z przyszłości. **Reguła ustalona z góry:** efekt nie zależy od godziny, jeśli średnia ze wszystkich 12 godzin jest istotna."""),

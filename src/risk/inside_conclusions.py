@@ -8,6 +8,8 @@ TEXT = """**W skrócie:** efekt H8 jest prawdziwy w tym sensie, że nie tworzą 
 2. **Wiek monet (CDD) działa tylko w komplecie.** Usunięty z pełnego modelu kosztuje najwięcej ze wszystkich miar, ale jego średni wkład to tylko −0,2. W warstwie wielorybów równoważy przepływy na giełdy, które same szkodzą (+0,5).
 3. **Nazwy miar obiecują za dużo.** Premia Coinbase po ETF-ach to głównie kurs USDT (z samym kursem w miejscu premii model daje −1,9%, prawie tyle co pełny), więc nie można jej nazwać popytem z USA. CDD zachowuje sygnał także bez monet starych, więc nie jest to sprzedaż długoterminowych posiadaczy.
 4. **Pozycje największych traderów nie powtarzają się na drugiej giełdzie.** Ta sama miara z OKX nic nie wnosi (0,0%, p = 0,47) i jest ujemnie skorelowana z Binance (−0,3). Część zysku pochodząca z tej miary może więc być cechą jednej giełdy. Bez niej H8 daje po ETF-ach −1,4% (p = 0,03).
+   - **Powód (opis, nie test): giełdy mierzą co innego.** Na Binance proporcja waha się mocno i powoli (rozrzut 0,27, typowo 1,6 długich na 1 krótką). Na OKX prawie stoi w miejscu (0,04, typowo 0,9) i podąża za ceną z ostatniego tygodnia (korelacja +0,46, na Binance −0,11). OKX obejmuje 5% największych kont, Binance 20%.
+   - **To wolny sygnał, a nie wiadomość z danego dnia.** Miara opóźniona o 3 dni daje prawie tyle samo (−1,96% wobec −2,02%), a opóźniona o 30 dni nadal więcej niż jej brak (−1,65% wobec −1,39%). Prognoza na żywo nie zależy więc od świeżości tej miary. Ma to też drugą stronę: skoro proporcja zmienia się w skali tygodni, w okresie po ETF-ach jest niewiele niezależnych epizodów i łatwiej o przypadkową zbieżność.
 
 **Od czego wynik zależy**
 
