@@ -16,11 +16,13 @@ Skala: **S** = do 1 dnia · **M** = 2–4 dni · **L** = ok. tydzień · **XL** 
 |---|---|---|---|
 | 1 | 🟡 | średnia z 24 godzin −0,6% (p = 0,12); to nie igła o północy, różnica od reszty na granicy przypadku (p = 0,050) | `src/risk/midnight.py`, notebook 16 |
 | 2 | ✅ | efekt nie siedzi w pierwszych minutach: bez kwadransa zostaje 95%, bez godziny 80% (dwa niezależne obliczenia) | jak wyżej i `src/risk/orderflow_risk.py` |
+| 5 | ✅ | giełdy mierzą co innego: Binance 20% kont i duże wahania, OKX 5% i prawie stała wartość. Sygnał z Binance jest wolny (opóźniony o 3 dni działa tak samo), więc to nie artefakt jednego dnia, ale niezależnych epizodów jest mało | `src/risk/positioning_audit.py`, notebook 16 |
 | 6 | 🟡 | rodzaj spadku nie tłumaczy wyniku: po ETF-ach H8 zyskuje i przy osuwaniu, i przy skoku, a przed nimi w obu traci | `src/risk/when_wins.py`, notebook 16, sekcja 6 |
 | 7 | ✅ | po ETF-ach H8 ostrzega mocniej w 36 z 63 dni dużej straty (57%, w zwykłe dni 42%), przed nimi w 24 z 56 (43%, w zwykłe 49%). Z góry nie da się wskazać dni, w których wygra | jak wyżej |
 | 8 | ✅ | konferencja Fed rusza BTC mocniej niż komunikat: 0,51% wobec 0,20% w zwykły dzień | `src/meta_risk/fomc_presser.py`, notebook 07 |
 | 14 | ❌ | ani kontynuacji, ani odwrócenia po CPI, NFP i FOMC, przed ETF-ami i po nich | jak wyżej |
 | 21 | ❌ | średnia wielkość transakcji nie poprawia prognoz (p = 0,63) | `src/risk/orderflow_risk.py` |
+| 23 | ✅ | wspólne skrajne spadki BTC i S&P 500: 17% → 25% → 35% po ETF-ach (bez związku 10%). Większość tłumaczy zwykła korelacja, ponad nią zostaje ok. 6 pkt (przedział 2–17). Opis bez testu | `src/macro/tail_dependence.py`, notebook 08 |
 | 25 | 🔄 | CRPS lewego ogona: −1,0% (p = 0,025) | część IV, pkt 16 |
 | 29 | ✅ | rozkład p z 92 testów: 21 istotnych wobec ok. 5 z przypadku, 17 z nich poniżej 0,025; ok. 2/3 pytań bez efektu. Testy są zależne (58 dotyczy H8). Bez wykresu lejkowego: efekty są w różnych jednostkach | notebook 00, sekcja 6 |
 | 30 | ✅ | raport stanu testu na żywo: tylko kompletność, świeżość danych i dowody, celowo bez wyników | `python -m src.live.status` |
@@ -29,7 +31,8 @@ Skala: **S** = do 1 dnia · **M** = 2–4 dni · **L** = ok. tydzień · **XL** 
 | 33 | ✅ | trzecia zakładka „Przetrwaj krach”: data, dźwignia 1–10×, cztery modele ryzyka, los depozytu i ten sam eksperyment od każdego dnia 2021–2026. Bez modelu z cen opcji | `wehikul_czasu.html#krach` |
 | 34 | ⏳ | odradzam: losowanie bloków z tych samych kryzysów powtarza te same dni i nie daje nowej wiedzy; epizody stresu są już w notebooku 16 | — |
 | 35, 36 | ⏳ | po ręcznych etykietach | — |
-| 39–41 | ⏳ | decyzja autora (SLR, artykuł, strona publiczna) | — |
+| 39, 40 | ⏳ | decyzja autora (SLR, artykuł) | — |
+| 41 | ✅ | interaktywna mapa wszystkich testów z filtrem i opisem każdego wyniku; jeden plik lokalny. Publikacja w internecie to decyzja autora | `src/summary/test_map.py`, `thesis/raport/mapa_testow.html` |
 | 42 | ✅ | regresja z rynkiem i nastrojami: ok. 1 s procesora i zysk 14–29% nad HAR; dostrojony Chronos-2: ok. 27 min karty i 5–11%. H8: ok. 1 min i najlepszy wynik w ryzyku. Bez GAS, ES-CAViaR i DAPT (brak zapisanych czasów) | `src/summary/compute_cost.py`, notebook 00, sekcja 7 |
 | reszta | ⏳ | większość to nowe testy na tych samych danych; każdy podnosi poprzeczkę w poprawce na liczbę testów, więc najpierw warto wybrać te, które trafią do pracy | — |
 
