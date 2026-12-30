@@ -329,7 +329,32 @@ display(pd.DataFrame({k.replace("_", " "): FP[k] for k in ("komunikat_14:00-14:3
 o = FP["odwrocenie_po_komunikacie"]
 print(f"Komunikat a konferencja: korelacja kierunków {o['korelacja']:+.2f} (p = {o['p_permutacyjne']:.2f}), ten sam kierunek w {o['ten_sam_kierunek_pct']:.0f}% posiedzeń")
 pd.DataFrame(FP["kontynuacja_15_240"]).rename(columns={"korelacja": "korelacja 0-15 min z 15-240 min", "p_permutacyjne": "p", "ten_sam_kierunek_pct": "ten sam kierunek (%)", "p_holm": "p po korekcie"}).style.format(precision=2).hide(axis="index")"""),
-    MD("""## 8. Wnioski
+    MD("""## 8. W ile sekund Bitcoin reaguje na CPI, NFP i Fed?
+
+Świece jednosekundowe z Binance wokół 287 publikacji (2018–2026), z kontrolą o tej samej porze tydzień wcześniej. Pierwsze trzy wykresy pokazują, **jaka część ruchu z 15 minut jest już za nami po danej liczbie sekund** (100% = cały ruch). Czwarty pokazuje, jak często pierwszy skok ceny przychodzi w ciągu 5 sekund.
+
+To opis poza listą testów głównych. Reguły zapisano przed uruchomieniem, a rozbicie na lata dodano po obejrzeniu wyników. Różnic poniżej 1–2 sekund nie interpretujemy, bo zegary giełdy i serwisów danych nie są zsynchronizowane. Kod: `src/market/btc_1s_events.py`, `src/meta_risk/reaction_speed.py`."""),
+    CODE("""RS = json.load(open("data/processed/events/reaction_speed.json", encoding="utf-8")); RP = pd.read_parquet("data/processed/events/reaction_speed_path.parquet")
+ERA = {"2018–2019": "#b9b8b0", "2020 – przed ETF-ami": "#7fb0ea", "po ETF-ach": "#0d3a73"}
+fig, axs = plt.subplots(2, 2, figsize=(11, 7)); axs = axs.ravel()
+for ax, pub in zip(axs, ("CPI", "NFP", "FOMC")):
+    for era, col in ERA.items():
+        d = RP[(RP["publikacja"] == pub) & (RP["okres"] == era)]; ax.plot(d["s"], 100 * d["udzial"], color=col, lw=2, label=era)
+    ax.set_xscale("log"); ax.set_xticks([1, 5, 10, 60, 300, 900], ["1 s", "5 s", "10 s", "1 min", "5 min", "15 min"]); ax.minorticks_off(); ax.axhline(0, color=MUTED, lw=0.8); ax.axhline(100, color=MUTED, lw=0.8)
+    ax.set_ylim(-40, 135); ax.set_title(f"{pub}: część 15-minutowego ruchu (%)"); ax.set_xlabel("czas od publikacji")
+axs[0].legend(loc="upper left")
+Y = pd.DataFrame(RS["lata_po_fakcie"]).pivot(index="rok", columns="grupa", values="skok_do_5s_pct"); ax = axs[3]
+ax.plot(Y.index, Y["CPI i NFP"], color=BLUE, lw=2, marker="o", ms=6, label="CPI i NFP (22–24 rocznie)"); ax.plot(Y.index, Y["FOMC"], color=ORANGE, lw=2, marker="s", ms=6, label="FOMC (8–9 rocznie)")
+ax.axvline(2024.03, color=INK, lw=1, ls="--"); ax.text(2024.1, 6, "start ETF-ów", fontsize=9, color=INK); ax.set_ylim(-3, 105); ax.set_title("Pierwszy skok w ciągu 5 sekund (% publikacji)"); ax.legend(loc="upper left"); ax.set_xticks(range(2018, 2027))
+plt.tight_layout(); plt.show()
+RT = pd.DataFrame(RS["wyniki"]); pct = lambda r, k: f"{100 * r[k]:.0f} ({100 * r[k + '_ci'][0]:.0f}–{100 * r[k + '_ci'][1]:.0f})"
+display(pd.DataFrame({"publikacja": RT["publikacja"], "okres": RT["okres"], "n": RT["n"], "typowy ruch 15 min (%)": RT["typowy_ruch_15m_pct"].round(2), "ruch po 10 s, % (przedział 90%)": RT.apply(pct, axis=1, k="udzial_10s"), "ruch po 1 min, %": RT.apply(pct, axis=1, k="udzial_60s"),
+    "skok do 5 s (%)": RT["skok_do_5s_pct"].round(0).astype(int), "tydzień wcześniej (%)": RT["skok_do_5s_kontrola_pct"].round(0).astype(int), "transakcji więcej (razy)": RT["transakcje_x"].round(1)}).style.format(precision=2).hide(axis="index"))
+for r in RS["roznice_po_ETF"]: print(f"{r['publikacja']}: ruch po 10 s, po ETF-ach minus 2020–przed ETF-ami: {100 * r['roznica_udzialu_10s']:+.0f} pp (przedział 90%: {100 * r['ci'][0]:+.0f} do {100 * r['ci'][1]:+.0f})")"""),
+    MD("""**Jak czytać:** do 2020 r. Bitcoin prawie nie reagował w pierwszych sekundach. Dziś pierwszy skok po CPI i NFP przychodzi w ciągu 5 sekund w ponad 90% przypadków, a po 10 sekundach za nami jest ok. 30–45% ruchu z kwadransa. Szara linia dla Fed jest bardzo niepewna (16 posiedzeń, ruchy ok. 0,1%) i miejscami wychodzi poza wykres.
+
+**Przełom nastąpił w 2022 r., a nie po wejściu ETF-ów.** Odsetek szybkich skoków po CPI i NFP wzrósł z 25% w 2021 r. do 79% w 2022 r., gdy inflacja i stopy stały się najważniejszym tematem na rynkach. Po ETF-ach doszło tylko do 92–96%. Reguła zapisana przed uruchomieniem pozwala mówić o szybszej reakcji po ETF-ach tylko dla Fed, ale tu posiedzeń jest mało (32 i 25), a wyniki z roku na rok mocno skaczą."""),
+    MD("""## 9. Wnioski
 
 _WNIOSKI_"""),
 ]
@@ -342,7 +367,7 @@ def build(conclusions: str | None = None) -> None:
     nb = nbf.v4.new_notebook()
     cells = [c.copy() for c in CELLS]
     if conclusions:
-        cells[-1] = MD("## 7. Wnioski\n\n" + conclusions)
+        cells[-1] = MD("## 9. Wnioski\n\n" + conclusions)
     nb["cells"] = cells
     nb["metadata"]["kernelspec"] = {"display_name": "Python 3", "language": "python", "name": "python3"}
     NotebookClient(nb, timeout=900, kernel_name="python3", resources={"metadata": {"path": "."}}).execute()
