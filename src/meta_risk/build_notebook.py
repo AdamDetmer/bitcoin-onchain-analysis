@@ -354,7 +354,25 @@ for r in RS["roznice_po_ETF"]: print(f"{r['publikacja']}: ruch po 10 s, po ETF-a
     MD("""**Jak czytać:** do 2020 r. Bitcoin prawie nie reagował w pierwszych sekundach. Dziś pierwszy skok po CPI i NFP przychodzi w ciągu 5 sekund w ponad 90% przypadków, a po 10 sekundach za nami jest ok. 30–45% ruchu z kwadransa. Szara linia dla Fed jest bardzo niepewna (16 posiedzeń, ruchy ok. 0,1%) i miejscami wychodzi poza wykres.
 
 **Przełom nastąpił w 2022 r., a nie po wejściu ETF-ów.** Odsetek szybkich skoków po CPI i NFP wzrósł z 25% w 2021 r. do 79% w 2022 r., gdy inflacja i stopy stały się najważniejszym tematem na rynkach. Po ETF-ach doszło tylko do 92–96%. Reguła zapisana przed uruchomieniem pozwala mówić o szybszej reakcji po ETF-ach tylko dla Fed, ale tu posiedzeń jest mało (32 i 25), a wyniki z roku na rok mocno skaczą."""),
-    MD("""## 9. Wnioski
+    MD("""## 9. Czy coś dzieje się przed zapowiedzianymi wydarzeniami?
+
+Sprawdzamy trzy popularne tezy: że Bitcoin rośnie w dobie przed decyzją Fed (tak zachowywały się akcje w USA, Lucca i Moench, 2015), że cena „przecieka” w ostatnim kwadransie przed danymi oraz że wygasanie opcji na Deribit porusza rynkiem. Porównujemy zawsze z tym samym czasem tydzień wcześniej.
+
+To opis poza listą testów głównych; reguły zapisano przed uruchomieniem. Kod: `src/meta_risk/scheduled_events.py`."""),
+    CODE("""SE = json.load(open("data/processed/events/scheduled_events.json", encoding="utf-8")); SP = pd.read_parquet("data/processed/events/scheduled_events_path.parquet")
+fig, axs = plt.subplots(1, 2, figsize=(12, 4.6), gridspec_kw={"wspace": 0.5}); ax = axs[0]; p = SP[SP["publikacja"] == "FOMC"]
+ax.plot(p["h"], p["zdarzenie"], color=BLUE, lw=2, label="przed decyzją Fed"); ax.plot(p["h"], p["kontrola"], color=MUTED, lw=2, label="tydzień wcześniej"); ax.axvline(0, color=INK, lw=1, ls="--"); ax.axhline(0, color=MUTED, lw=0.8)
+ax.set_xticks([-24, -18, -12, -6, 0], ["-24 h", "-18 h", "-12 h", "-6 h", "decyzja"]); ax.set_title("Średnia zmiana ceny BTC wokół 73 decyzji Fed (%)"); ax.legend(loc="upper left")
+ax = axs[1]; w = pd.DataFrame(SE["wygasanie"]).query("okno_h == '0 do 24'").iloc[::-1].reset_index(drop=True)
+for y, r in w.iterrows():
+    ax.plot(r["ci"], [y, y], color=BLUE if r["wygasanie"] == "kwartalne" else ORANGE, lw=2); ax.plot(r["ile_razy"], y, "o" if r["wygasanie"] == "kwartalne" else "s", color=BLUE if r["wygasanie"] == "kwartalne" else ORANGE, ms=7)
+ax.axvline(1, color=INK, lw=1, ls="--"); ax.set_yticks(range(len(w)), [f"{r['wygasanie']}\\n{r['okres']} ({r['n']})" for _, r in w.iterrows()], fontsize=8.5); ax.grid(axis="y", visible=False); ax.set_xlabel("ile razy większa niż tydzień wcześniej (1 = tyle samo)"); ax.set_title("Zmienność w dobie po wygaśnięciu opcji")
+plt.show()
+r2 = lambda c: f"{c[0]:+.2f} do {c[1]:+.2f}"
+A = pd.DataFrame(SE["dryf"]); display(pd.DataFrame({"publikacja": A["publikacja"], "okres": A["okres"], "n": A["n"], "zwrot w dobie przed (%)": A["sredni_zwrot_pct"], "tydzień wcześniej (%)": A["tydzien_wczesniej_pct"], "różnica (pp)": A["roznica_pp"], "przedział 90%": A["roznica_ci"].map(r2)}).style.format(precision=2).hide(axis="index"))
+B = pd.DataFrame(SE["przeciek_15min"]); print("Ostatni kwadrans przed publikacją a ruch po niej (korelacja; przeciek = przedział powyżej zera):"); display(pd.DataFrame({"publikacja": B["publikacja"], "okres": B["okres"], "n": B["n"], "korelacja": B["korelacja"], "przedział 90%": B["ci"].map(r2)}).style.format(precision=2).hide(axis="index"))"""),
+    MD("""**Jak czytać:** przed decyzjami Fed Bitcoin rósł średnio o 0,7% w ciągu doby, ale tydzień wcześniej o tej samej porze też rósł, o 0,4%. Różnica mieści się w granicach przypadku, więc **nie możemy napisać, że Bitcoin rośnie przed Fed**. W żadnej grupie ostatni kwadrans nie zapowiada kierunku ruchu po danych. Zmienność po wygaśnięciu opcji jest zwykła: kreski na prawym wykresie prawie wszędzie przecinają 1. Wyjątek (kwartalne, 2018–2019) opiera się na ośmiu datach."""),
+    MD("""## 10. Wnioski
 
 _WNIOSKI_"""),
 ]
@@ -367,7 +385,7 @@ def build(conclusions: str | None = None) -> None:
     nb = nbf.v4.new_notebook()
     cells = [c.copy() for c in CELLS]
     if conclusions:
-        cells[-1] = MD("## 9. Wnioski\n\n" + conclusions)
+        cells[-1] = MD("## 10. Wnioski\n\n" + conclusions)
     nb["cells"] = cells
     nb["metadata"]["kernelspec"] = {"display_name": "Python 3", "language": "python", "name": "python3"}
     NotebookClient(nb, timeout=900, kernel_name="python3", resources={"metadata": {"path": "."}}).execute()
