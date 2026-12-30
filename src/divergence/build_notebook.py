@@ -245,6 +245,26 @@ Sam indeks tłumu również przewiduje zmienność (tab. w 4.2). Różnica „t�
 for name, d in {"cały okres": data, "przed ETF (do 10.01.2024)": data.loc[:"2024-01-10"],
                 "po ETF (od 11.01.2024)": data.loc["2024-01-11":]}.items():
     print(name); display(joint(d, ["div_rozrzut"]))"""),
+    MD("""### 4.5. W jakich latach i w jakiej skali czasu widać związek ze zmiennością?
+
+Zwykła korelacja zakłada jeden związek dla całego okresu. Koherencja falkowa liczy go osobno dla każdego dnia (oś pozioma) i każdej długości cyklu (oś pionowa). **Im ciemniej, tym silniejszy związek. Ciemna linia otacza miejsca, w których jest on silniejszy niż w 95% par przypadkowych szeregów o tej samej autokorelacji.** Czysty przypadek zaznaczyłby więc ok. 5% mapy. Szare rogi pomijamy, bo brakuje tam danych z obu stron.
+
+To opis poza listą testów głównych; reguły zapisano przed uruchomieniem. Kod: `src/divergence/wavelets.py`."""),
+    CODE("""import json
+from matplotlib.colors import LinearSegmentedColormap
+Z = np.load("data/processed/divergence/wavelets.npz"); WV = pd.DataFrame(json.load(open("data/processed/divergence/wavelets.json", encoding="utf-8"))["wyniki"]); per = np.log2(Z["okresy"])
+CM = LinearSegmentedColormap.from_list("kohe", ["#f4f7fb", "#a9c9ef", "#2a78d6", "#0d3a73"]); CM.set_bad("#e3e2dc")
+fig, axs = plt.subplots(2, 1, figsize=(11, 6.6), sharex=True)
+for ax, k, ttl in zip(axs, ("div_rozrzut", "tlum"), ("Niezgoda grup a zmienność", "Nastrój tłumu a zmienność")):
+    d, inside = pd.DatetimeIndex(Z[f"{k}_daty"]), Z[f"{k}_inside"]
+    im = ax.pcolormesh(d, per, np.where(inside, Z[f"{k}_C"], np.nan), cmap=CM, vmin=0, vmax=1, shading="nearest", rasterized=True)
+    ax.contour(d, per, Z[f"{k}_strong"].astype(float), levels=[0.5], colors=INK, linewidths=1)
+    ax.axvline(pd.Timestamp("2024-01-11"), color=INK, lw=1, ls="--"); ax.set_yticks(range(2, 9), [str(2 ** i) for i in range(2, 9)]); ax.set_ylabel("długość cyklu (dni)"); ax.set_title(ttl); ax.grid(False)
+axs[0].text(pd.Timestamp("2024-01-25"), 7.75, "start ETF-ów", color=INK, fontsize=9, va="top"); axs[1].xaxis.set_major_locator(mdates.YearLocator()); axs[1].xaxis.set_major_formatter(mdates.DateFormatter("%Y"))
+fig.colorbar(im, ax=axs, label="koherencja (0 = brak związku, 1 = pełny)", fraction=0.025, pad=0.015); plt.show()
+print("Jaka część mapy to silny związek (%); z przypadku ok. 5:")
+WV.pivot_table(index=["miara", "okres"], columns="pasmo", values="silny_zwiazek_pct", sort=False).round(0).astype(int)"""),
+    MD("""**Jak czytać:** nastrój tłumu wyraźnie łączy się ze zmiennością w cyklach od dwóch tygodni do dwóch miesięcy (14% mapy przed ETF-ami i 20% po nich, wobec 5% z przypadku). Związek jest odwrotny: gdy tłum się boi, zmienność jest wysoka. **Niezgoda grup nie ma takiego stałego rytmu:** silny związek zajmuje od 3 do 12% mapy, czyli niewiele więcej niż przypadek, i nie rośnie po ETF-ach. Niezgoda nie jest więc prostym odbiciem bieżącej zmienności, ale mapa nie wzmacnia też H4."""),
     MD("""## 5. Wnioski
 
 _WNIOSKI_"""),
