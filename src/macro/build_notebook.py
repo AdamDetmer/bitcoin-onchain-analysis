@@ -93,6 +93,23 @@ axes[1].set_title("Krocząca korelacja z BTC (90 sesji): spółki kryptowalutowe
 years(axes[1]); fig.tight_layout(); plt.show()"""),
     MD("""**Jak czytać:** linia to korelacja zwrotów BTC z danym rynkiem w ostatnich 90 sesjach. Do 2019 r. BTC był praktycznie niezależny od akcji. W marcu 2020 r. (krach pandemiczny) korelacja z S&P 500 i Nasdaq skacze, w 2022 r. sięga ok. 0,65, w 2023 r. spada prawie do zera, a od połowy 2024 r., po wejściu ETF-ów, stabilizuje się na ok. 0,5. Korelacja z VIX jest ujemna — BTC zachowuje się jak aktywo ryzykowne. Ze złotem przez większość okresu związek jest słaby; wyjątek to koniec 2026 r., gdy korelacja rośnie do ok. 0,5. Spółki kryptowalutowe (MSTR, COIN) są z BTC związane najsilniej (0,7–0,9).
 
+### Czy w krachach Bitcoin spada razem z giełdą?
+
+Zwykła korelacja miesza dni spokojne ze skrajnymi. Dlatego liczymy, jak często BTC miał dzień z najgorszych 10% swoich dni wtedy, gdy S&P 500 miał dzień z najgorszych 10% swoich. Gdyby rynki były niezależne, byłoby to 10%. Kreska to 90-procentowy przedział (losowanie bloków po 10 sesji). Znacznik × pokazuje, ile dałaby sama zwykła korelacja (rozkład normalny). To opis bez testu istotności (`src/macro/tail_dependence.py`)."""),
+    CODE("""import json
+TD = json.load(open(f"{OUT}/tail_dependence.json", encoding="utf-8")); g = pd.DataFrame(TD["ogony"]).query("q == 0.1")
+fig, axs = plt.subplots(1, 2, figsize=(11, 3.6), sharey=True)
+for ax, (rynek, w) in zip(axs, g.groupby("rynek", sort=False)):
+    for d, (ogon, c) in zip((-0.13, 0.13), (("dolny", RED), ("górny", BLUE))):
+        t = w[w["ogon"] == ogon]; x = np.arange(len(t)) + d
+        ax.errorbar(x, 100 * t["udzial"], yerr=[100 * (t["udzial"] - t["od"]), 100 * (t["do"] - t["udzial"])], fmt="o", ms=8, color=c, elinewidth=2, label="oba w dół" if ogon == "dolny" else "oba w górę")
+        ax.scatter(x, 100 * t["przy_rozkladzie_normalnym"], marker="x", s=45, color=INK, zorder=4, label="z samej korelacji" if ogon == "górny" else None)
+    ax.axhline(10, color=INK2, lw=0.9, ls=":"); ax.set_xticks(range(3), ["2017–2019", "2020 – 10.01.2024", "po ETF-ach"]); ax.set_xlim(-0.5, 2.5); ax.set_ylim(0, 50); ax.grid(axis="x", visible=False); ax.set_title(f"BTC i {rynek}")
+axs[0].set_ylabel("wspólne skrajne dni (%)"); axs[0].legend(loc="upper left", fontsize=8.5); axs[1].text(2.48, 8.6, "brak związku", fontsize=8.5, color=INK2, ha="right", va="top"); fig.tight_layout(); plt.show()
+W = pd.DataFrame(TD["najgorsze_10"]).set_index(["rynek", "okres"])[["sredni_spadek_rynku_pct", "sredni_zwrot_btc_pct", "btc_tez_spadl"]]; W.columns = ["średni zwrot rynku (%)", "średni zwrot BTC (%)", "BTC też spadł (z 10)"]
+print("10 najgorszych sesji rynku w każdym okresie:"); W.round(1)"""),
+    MD("""**Jak czytać:** wspólnych skrajnych spadków BTC i S&P 500 jest z okresu na okres coraz więcej: 17%, potem 25%, a po ETF-ach 35%. Większość tego wzrostu tłumaczy sama wyższa korelacja (znacznik ×). Po ETF-ach zostaje nadwyżka ok. 6 pkt proc. (przedział 2–17), czyli w krachach związek może być nieco mocniejszy niż zwykle. To wskazówka, a nie dowód, bo sprawdzamy tu 24 przekroje naraz. W 10 najgorszych sesjach giełdy po ETF-ach BTC spadł 9 razy, średnio o 5,8%.
+
 ## 2. Czy związek z akcjami zależy od reżimu? (test H7)
 
 Regresja dziennego zwrotu BTC na zwrocie S&P 500 z interakcjami: reżim burzliwy, okres od 2020 r. i okres po ETF-ach. Interakcje okresów są potrzebne, bo reżimy burzliwe były częstsze w latach 2018–2022, gdy korelacja była ogólnie niższa — bez nich efekt reżimu mieszałby się z upływem czasu. Błędy standardowe HAC (Newey-West)."""),
