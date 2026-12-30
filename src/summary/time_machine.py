@@ -1,7 +1,11 @@
-"""Interaktywny "wehikuł czasu": nastroje grup, prognoza VaR/ES i wynik dla każdego dnia 2021-2026 + gra przeciw modelowi.
+"""Interaktywny "wehikuł czasu": nastroje grup, prognoza VaR/ES i wynik dla każdego dnia 2021-2026 + gra przeciw modelowi + symulator krachu.
 
 Jeden plik HTML bez zależności i bez internetu (na obronę i dla promotora). Prognozy z src.risk.var_es (poza próbą).
 Nastroje pokazane dla dnia D pochodzą z dnia D-1, bo tyle wiedział model.
+
+Symulator krachu (pomysł VI-33): pozycja długa z dźwignią L. "Ty" trzymasz ją bez zmian; cztery modele codziennie ustawiają dźwignię
+min(L, 1/3 : ES 1%), czyli w najgorszym 1% dni strata ma średnio zjeść najwyżej 1/3 depozytu. Likwidacja, gdy przy najniższej cenie dnia (świece 5 min
+z Binance) depozyt spada do 0,5% wartości pozycji. Bez opłat i kosztu finansowania. To pokaz, a nie test: progu 1/3 nie dobierano pod wynik.
 
 Uruchomienie z katalogu głównego repo:
     python -m src.summary.time_machine
@@ -20,6 +24,7 @@ from src.risk.placebo import TAIL
 HERE = os.path.dirname(__file__)
 OUT = os.path.join("thesis", "raport", "wehikul_czasu.html")
 HIST = "Symulacja historyczna (500 dni)"
+GARCH = "GARCH-t"
 EVENTS = [
     ("2021-02-08", "Tesla kupuje BTC za 1,5 mld USD"), ("2021-04-14", "Debiut Coinbase na Nasdaq"), ("2021-05-12", "Tesla wstrzymuje płatności w BTC"),
     ("2021-05-19", "Chiny zapowiadają walkę z kopaniem BTC"), ("2021-06-09", "Salwador uchwala BTC jako środek płatniczy"), ("2021-09-24", "Chiny zakazują transakcji krypto"),
@@ -36,7 +41,7 @@ EVENTS = [
 
 def main() -> None:
     F = pd.read_parquet(VAR_ES)
-    g = {m: F[F["model"] == m].set_index("date").sort_index() for m in (TAIL, REF, HIST)}
+    g = {m: F[F["model"] == m].set_index("date").sort_index() for m in (TAIL, REF, HIST, GARCH)}
     panel = pd.read_parquet("data/processed/sentiment_panel.parquet").sort_values("date")
     I = build_index(panel).set_index("date").shift(1)                     # dzień D widzi nastroje z D-1
     D = pd.DataFrame({"r": g[TAIL]["r"], "v": g[TAIL]["VaR0.025"], "e": g[TAIL]["ES0.025"], "h": g[REF]["VaR0.025"],
@@ -47,9 +52,20 @@ def main() -> None:
     loss, late = pin.mean().tolist(), pin[pin.index >= "2024-01-11"].mean().tolist()
     for c in ("r", "v", "e", "h", "v5", "h5", "s5"):
         D[c] = 100 * (np.exp(D[c] / 100) - 1)
+    k5 = pd.read_parquet("data/raw/market/btc_5m.parquet", columns=["ts", "low", "close"])
+    b = k5.groupby(k5["ts"].dt.floor("D")).agg(low=("low", "min"), close=("close", "last"))
+    prev = b["close"].shift().where(b.index.to_series().diff() == pd.Timedelta(days=1))
+    D["lo"], D["q"] = (100 * (b["low"] / prev - 1)).reindex(D.index), (100 * (b["close"] / prev - 1)).reindex(D.index)
+    miss = D.index[D["lo"].isna()]                                         # świece kończą się dzień przed panelem: ostatni dzień z cen dziennych
+    pp = panel.set_index("date")
+    D.loc[miss, "lo"] = (100 * (np.minimum(pp["low"], pp["price"]) / pp["price"].shift() - 1)).reindex(miss)
+    D.loc[miss, "q"] = (100 * (pp["price"] / pp["price"].shift() - 1)).reindex(miss)
+    assert len(miss) <= 3 and D[["lo", "q"]].notna().all().all() and (D["lo"] <= D["q"] + 1e-9).all()
+    for c, m in (("eT", TAIL), ("eR", REF), ("eG", GARCH), ("eS", HIST)):
+        D[c] = 100 * (np.exp(g[m]["ES0.01"].reindex(D.index) / 100) - 1)
     num = lambda s, k: [None if not np.isfinite(x) else round(float(x), k) for x in s]
     data = {"d": [d.strftime("%Y-%m-%d") for d in D.index], "p": num(D["p"], 0), "x": num(D["div_rozrzut"], 2),
-            **{c: num(D[c], 2) for c in ("r", "v", "e", "h", "v5", "h5", "s5", "tlum", "wieloryby", "instytucje")},
+            **{c: num(D[c], 2) for c in ("r", "v", "e", "h", "v5", "h5", "s5", "tlum", "wieloryby", "instytucje", "lo", "q", "eT", "eR", "eG", "eS")},
             "x20": float(D["div_rozrzut"].quantile(.2)), "x80": float(D["div_rozrzut"].quantile(.8)), "avg": loss, "late": late}
     post = D[D.index >= "2024-01-11"]
     s = lambda t: t.strftime("%Y-%m-%d")

@@ -20,7 +20,7 @@ input[type=range]{width:100%;accent-color:var(--ink);height:34px}summary{cursor:
 </style></head><body><main>
 <h1>Wehikuł czasu: nastroje i ryzyko Bitcoina</h1>
 <p class="sub">Wybierz dzień z lat 2021–2026 i sprawdź, co myślały trzy grupy uczestników rynku, przed jaką stratą ostrzegał model i co się naprawdę stało.</p>
-<div class="tabs" role="tablist"><button role="tab" id="tA" aria-selected="true">Zobacz dzień</button><button role="tab" id="tB" aria-selected="false">Zagraj z modelem</button></div>
+<div class="tabs" role="tablist"><button role="tab" id="tA" aria-selected="true">Zobacz dzień</button><button role="tab" id="tB" aria-selected="false">Zagraj z modelem</button><button role="tab" id="tC" aria-selected="false">Przetrwaj krach</button></div>
 
 <section id="A">
 <div class="row"><button id="prev" aria-label="Poprzedni dzień">◀</button><input type="date" id="date" aria-label="Data"><button id="next" aria-label="Następny dzień">▶</button><button id="play">Odtwarzaj</button><select id="jump" aria-label="Przejdź do ważnego dnia"></select></div>
@@ -40,6 +40,15 @@ input[type=range]{width:100%;accent-color:var(--ink);height:34px}summary{cursor:
 <div class="two"><div class="card"><h2>Nastroje grup dziś</h2><svg id="gmood" viewBox="0 0 520 190" role="img" aria-label="Nastroje trzech grup"></svg></div>
 <div class="card"><h2>Twoja granica straty na jutro</h2><p class="big" id="gval"></p><input type="range" id="gs" min="1" max="20" step="0.1" value="5" aria-label="Granica straty w procentach"><div id="gres"></div><div class="row" style="margin:10px 0 0"><button class="primary" id="ok">Sprawdź</button></div></div></div></div>
 <div class="card" id="score" hidden></div></section>
+
+<section id="C" hidden>
+<div class="card"><h2>Kupujesz Bitcoina za 10 000 USD, na kredyt</h2><p class="sub">Dźwignia 5× oznacza pozycję za 50 000 USD. Zysk rośnie pięć razy, ale spadek ceny o niecałe 20% zabiera cały depozyt i giełda zamyka pozycję. Ty trzymasz ją bez zmian. Czterej zarządcy co noc zmniejszają dźwignię, gdy ich model ostrzega przed dużą stratą.</p>
+<div class="row" style="margin:14px 0 0"><select id="cs" aria-label="Wybierz krach"></select><label>Start <input type="date" id="cd"></label><label>Czas <select id="ch"><option value="7">7 dni</option><option value="30" selected>30 dni</option><option value="90">90 dni</option></select></label></div>
+<div class="row" style="margin:10px 0 0;flex-wrap:nowrap"><b id="clv" style="white-space:nowrap;min-width:120px"></b><input type="range" id="cl" min="1" max="10" step="1" value="5" aria-label="Dźwignia"></div></div>
+<div class="card"><h2 id="ct"></h2><div class="key" id="k3"></div><div class="sc"><svg id="ceq" viewBox="0 0 1080 280" role="img" aria-label="Wartość depozytu dzień po dniu"></svg></div><div class="scroll" style="margin-top:12px"><table id="ctab"></table></div></div>
+<div class="card"><h2>Jeden krach to za mało: ten sam eksperyment od każdego dnia 2021–2026</h2><div class="scroll"><table id="call"></table></div><p class="note" id="calln"></p></div>
+<p class="note">Zarządca ustawia dźwignię tak, by w najgorszym 1% dni strata zjadła średnio najwyżej jedną trzecią depozytu, ale nigdy ponad Twoją. Giełda zamyka pozycję, gdy przy najniższej cenie dnia zostaje depozyt równy 0,5% pozycji. Ceny z Binance, bez opłat i kosztu finansowania, które wynik jeszcze pogarszają.</p>
+</section>
 <p class="note">Model z nastrojami to główny model pracy (H8), model bez nastrojów to HAR + rynek. Obie prognozy powstały poza próbą: na dany dzień użyto tylko wcześniejszych danych. Granica straty to VaR 2,5%, w grze VaR 5%. Narzędzie pokazowe, a nie porada inwestycyjna. Dane do __END__.</p>
 </main><div id="tip"></div>
 <script>
@@ -98,7 +107,7 @@ $("prev").onclick=()=>go(cur-1);$("next").onclick=()=>go(cur+1);$("play").onclic
 $("date").min=D.d[0];$("date").max=D.d[N-1];$("date").onchange=e=>{const i=D.d.findIndex(d=>d>=e.target.value);if(e.target.value&&i>=0)go(i);else draw()};
 $("jump").innerHTML="<option value=''>Przejdź do ważnego dnia…</option>"+J.map(j=>`<option value="${j[0]}">${day(j[0])}: ${j[1]}</option>`).join("");$("jump").onchange=e=>{const i=D.d.indexOf(e.target.value);if(i>=0){stop();go(i)}};
 addEventListener("keydown",e=>{if($("A").hidden||/INPUT|SELECT/.test(e.target.tagName)||e.target.getAttribute("role")==="tab")return;if(e.key==="ArrowLeft"||e.key==="ArrowRight"){e.preventDefault();go(cur+(e.key==="ArrowLeft"?-1:1))}});
-function tab(b){stop();$("A").hidden=b;$("B").hidden=!b;$("tA").setAttribute("aria-selected",!b);$("tB").setAttribute("aria-selected",b)}$("tA").onclick=()=>tab(false);$("tB").onclick=()=>tab(true);
+function tab(t){stop();["A","B","C"].forEach(x=>{$(x).hidden=x!==t;$("t"+x).setAttribute("aria-selected",x===t)});if(t==="C")crash()}["A","B","C"].forEach(x=>$("t"+x).onclick=()=>tab(x));
 legend("k1",[["--ink","granica straty: model z nastrojami"],["--ink2","model bez nastrojów",1],["--bad","✕ granica przebita"]]);legend("k2",G.map(g=>[g[2],g[1]]));$("k1").insertAdjacentHTML("beforeend","<span>▼ ważne wydarzenie</span>");
 // gra
 let Q=[],k=0,P=[];const loss=(r,q)=>(0.05-(r<=q?1:0))*(r-q),NM=["Ty","Model z nastrojami","Model bez nastrojów","Historia z 500 dni"];
@@ -112,5 +121,27 @@ $("ok").onclick=()=>{const i=Q[k];if($("ok").dataset.s){k++;return k<10?deal():e
  $("gres").innerHTML=`<p>Był to <b>${day(D.d[i])}</b>, zwrot <b>${pct(r)}</b>. ${r<=q?"✕ Twoja granica została przebita.":"✓ Twoja granica wytrzymała."}</p><p class="note">Model z nastrojami: ${pct(g[1])}, bez nastrojów: ${pct(g[2])}, historia z 500 dni: ${pct(g[3])}.</p>`;$("ok").dataset.s=1;$("ok").textContent=k<9?"Następny dzień":"Pokaż wynik"};
 function end(){const t=NM.map((n,j)=>[n,P.reduce((s,p)=>s+p[j][0],0)*10,P.filter(p=>p[j][1]).length]).sort((a,b)=>a[1]-b[1]),pl=t.findIndex(x=>x[0]==="Ty")+1;$("game").hidden=true;$("score").hidden=false;
  $("score").innerHTML=`<h2>${pl===1?"Wygrywasz z modelami":`Zajmujesz ${pl}. miejsce na 4`}</h2><table><tr><th>Gracz<th>Punkty karne (mniej = lepiej)<th>Przebite granice</tr>${t.map(x=>`<tr><td>${x[0]==="Ty"?"<b>Ty</b>":x[0]}<td>${f(x[1])}<td>${x[2]} z 10</tr>`).join("")}</table><p class="note">10 dni to za mało, żeby kogokolwiek ocenić: o wyniku decyduje głównie szczęście. Dlatego w pracy porównujemy modele na ponad 2000 dni i podajemy niepewność. Na wszystkich ${N} dniach średnia kara modelu z nastrojami wynosi ${f(10*D.avg[0],2)}, bez nastrojów ${f(10*D.avg[1],2)}, a historii z 500 dni ${f(10*D.avg[2],2)}. Po starcie ETF-ów: ${D.late.map(x=>f(10*x,2)).join(", ")}. Różnica między pierwszymi dwoma modelami jest więc mała, a nastroje pomagają dopiero po wejściu ETF-ów.</p><div class="row" style="margin:14px 0 0"><button class="primary" id="again">Zagraj jeszcze raz</button></div>`;$("again").onclick=$("start").onclick}
-over();const h=location.hash.slice(1);go(Math.max(0,D.d.indexOf(h)>=0?D.d.indexOf(h):D.d.indexOf("2022-11-08")));if(h==="gra"){tab(true);$("start").click()}
+// symulator krachu
+const CS=[["2021-05-17","Chiny i krach z maja 2021"],["2022-05-05","upadek Terra/LUNA"],["2022-06-08","Celsius wstrzymuje wypłaty"],["2022-11-05","upadek FTX"],["2024-08-01","krach z sierpnia 2024"],["2025-10-06","cła na Chiny, październik 2025"],["2026-12-01","krach z grudnia 2026"]].filter(c=>D.d.includes(c[0]));
+const ST=[["Ty: stała dźwignia",null,"--crowd",""],["Zarządca z modelem H8 (z nastrojami)","eT","--ink",""],["Zarządca z modelem bez nastrojów","eR","--ink2","4 3"],["Zarządca z GARCH-t","eG","--whale","1 4"],["Zarządca z historią 500 dni","eS","--mute","9 4"]];
+const MM=.005,KK=1/3;
+function sim(key,a,n,L){let E=1,P=1,mn=1,sl=0,k=0;const eq=[1];for(let i=a;i<a+n;i++){const lo=D.lo[i]/100,q=D.q[i]/100;let dead;k++;
+  if(key){const l=Math.min(L,KK/(-D[key][i]/100));sl+=l;dead=1+l*lo<=MM*l*(1+lo);mn=Math.min(mn,E*(1+l*lo));E*=1+l*q}
+  else{sl+=L;const p=P*(1+lo),e=1+L*(p-1);dead=e<=MM*L*p;mn=Math.min(mn,e);P*=1+q;E=1+L*(P-1)}
+  if(dead){eq.push(0);return{eq,end:0,min:0,dead:i,lev:sl/k}}eq.push(E)}return{eq,end:E,min:Math.max(0,mn),dead:null,lev:sl/k}}
+const usd0=x=>usd(x*1e4).replace(/\s/g,"\u00a0"),med=a=>{a=[...a].sort((x,y)=>x-y);const m=a.length>>1;return a.length%2?a[m]:(a[m-1]+a[m])/2};
+function crash(){const L=+$("cl").value,n=+$("ch").value;$("clv").textContent=`Dźwignia ${L}×`;let a=D.d.indexOf($("cd").value);if(a<0)a=0;a=Math.min(a,N-n);$("cd").value=D.d[a];$("cs").value=CS.some(c=>c[0]===D.d[a])?D.d[a]:"";
+ const R=ST.map(s=>sim(s[1],a,n,L)),hi=Math.max(1.2,...R.flatMap(r=>r.eq))*1.05,s=$("ceq"),X=i=>70+i/n*990,Y=v=>250-v/hi*235;s.innerHTML="";
+ const step=[.25,.5,1,2,5,10,20,50,100,200].find(x=>hi/x<=6)||500;for(let v=0;v<=hi;v+=step){el(s,"line",{x1:70,x2:1060,y1:Y(v),y2:Y(v),style:"stroke:var(--grid)"});el(s,"text",{x:64,y:Y(v)+4,"text-anchor":"end"},Math.round(v*1e4).toString().replace(/\B(?=(\d{3})+$)/g," "))}
+ el(s,"line",{x1:70,x2:1060,y1:Y(1),y2:Y(1),style:"stroke:var(--mute)"});const m=n<=7?1:n<=30?5:15;for(let i=0;i<n;i+=m)el(s,"text",{x:X(i+1),y:272,"text-anchor":"middle"},day(D.d[a+i]).slice(0,5));
+ [3,4,2,1,0].forEach(j=>{const r=R[j];el(s,"path",{d:path(r.eq.map((_,i)=>X(i)),r.eq.map(Y)),style:`fill:none;stroke:var(${ST[j][2]});stroke-width:${j<2?2.5:2};stroke-dasharray:${ST[j][3]||"none"};stroke-linecap:round`});if(r.dead!=null)el(s,"text",{x:X(r.eq.length-1),y:Y(0)-6,"text-anchor":"middle",class:"v"},"✕")});
+ const ln=el(s,"line",{y1:15,y2:250,x1:70,x2:70,visibility:"hidden",style:"stroke:var(--ink2)"});s.onmousemove=ev=>{const r=s.getBoundingClientRect(),i=Math.max(0,Math.min(n,Math.round(((ev.clientX-r.left)/r.width*1080-70)/990*n)));ln.setAttribute("visibility","visible");ln.setAttribute("x1",X(i));ln.setAttribute("x2",X(i));tip(ev,`<b>${i?`koniec dnia ${day(D.d[a+i-1])}`:"start"}</b>`+R.map((r,j)=>`<br>${ST[j][0]}: ${i<r.eq.length&&r.eq[i]>0?usd0(r.eq[i]):"zamknięta"}`).join(""))};s.onmouseleave=()=>{ln.setAttribute("visibility","hidden");tip()};
+ const bt=D.q.slice(a,a+n).reduce((p,q)=>p*(1+q/100),1)-1;$("ct").textContent=`${day(D.d[a])} – ${day(D.d[a+n-1])}: Bitcoin ${pct(100*bt)}`;
+ $("ctab").innerHTML="<tr><th>Kto<th>Depozyt na koniec<th>Najniżej w ciągu dnia<th>Średnia dźwignia<th>Los pozycji</tr>"+R.map((r,j)=>`<tr><td>${j?"":"<b>"}${ST[j][0]}${j?"":"</b>"}<td>${usd0(r.end)}<td>${usd0(r.min)}<td>${f(r.lev)}×<td>${r.dead!=null?`✕ zamknięta ${day(D.d[r.dead])}`:"✓ przetrwała"}</tr>`).join("");
+ const A=ST.map(t=>{const o=[];for(let i=0;i+n<=N;i++)o.push(sim(t[1],i,n,L));return o});
+ $("call").innerHTML="<tr><th>Kto<th>Pozycja zamknięta przez giełdę<th>Strata ponad połowy depozytu<th>Typowy depozyt na koniec<th>Średnia dźwignia</tr>"+A.map((o,j)=>`<tr><td>${j?"":"<b>"}${ST[j][0]}${j?"":"</b>"}<td>${f(100*o.filter(r=>r.dead!=null).length/o.length)}%<td>${f(100*o.filter(r=>r.end<.5).length/o.length)}%<td>${usd0(med(o.map(r=>r.end)))}<td>${f(o.reduce((p,r)=>p+r.lev,0)/o.length)}×</tr>`).join("");
+ $("calln").textContent=`${A[0].length} dni startu, każdy po ${n} dni, dźwignia do ${L}×. Okresy zachodzą na siebie, więc ten sam krach liczy się po wiele razy. Różnice między zarządcami są małe w porównaniu z różnicą między pilnowaniem ryzyka a jego brakiem.`}
+$("cs").innerHTML="<option value=''>Własna data</option>"+CS.map(c=>`<option value="${c[0]}">${c[1]}</option>`).join("");$("cd").min=D.d[0];$("cd").max=D.d[N-7];$("cd").value=(CS[1]||CS[0])[0];
+$("cs").onchange=e=>{if(e.target.value){$("cd").value=e.target.value;crash()}};$("cd").onchange=e=>{if(e.target.value)crash()};$("ch").onchange=crash;$("cl").oninput=crash;legend("k3",ST.map(t=>[t[2],t[0],t[3]]));$("k3").insertAdjacentHTML("beforeend","<span>✕ pozycja zamknięta</span>");
+over();const h=location.hash.slice(1);go(Math.max(0,D.d.indexOf(h)>=0?D.d.indexOf(h):D.d.indexOf("2022-11-08")));if(h==="gra"){tab("B");$("start").click()}if(h==="krach")tab("C")
 </script></body></html>
