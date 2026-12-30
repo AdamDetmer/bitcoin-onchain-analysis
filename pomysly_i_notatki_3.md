@@ -20,10 +20,13 @@ Skala: **S** = do 1 dnia · **M** = 2–4 dni · **L** = ok. tydzień · **XL** 
 | 14 | ❌ | ani kontynuacji, ani odwrócenia po CPI, NFP i FOMC, przed ETF-ami i po nich | jak wyżej |
 | 21 | ❌ | średnia wielkość transakcji nie poprawia prognoz (p = 0,63) | `src/risk/orderflow_risk.py` |
 | 25 | 🔄 | CRPS lewego ogona: −1,0% (p = 0,025) | część IV, pkt 16 |
+| 29 | ✅ | rozkład p z 92 testów: 21 istotnych wobec ok. 5 z przypadku, 17 z nich poniżej 0,025; ok. 2/3 pytań bez efektu. Testy są zależne (58 dotyczy H8). Bez wykresu lejkowego: efekty są w różnych jednostkach | notebook 00, sekcja 6 |
 | 31 | 🔄 | `ots upgrade` działa w codziennym przebiegu (dowód z 28.12 uzupełniony 29.12) | `src/live/anchor.py` |
 | 32 | ✅ | 29 porównań danych wejściowych, 28 zgodnych, 1 wyjaśnione; znalezione dwa problemy bez wpływu na H8 | `src/summary/input_check.py` |
+| 33 | ✅ | trzecia zakładka „Przetrwaj krach”: data, dźwignia 1–10×, cztery modele ryzyka, los depozytu i ten sam eksperyment od każdego dnia 2021–2026. Bez modelu z cen opcji | `wehikul_czasu.html#krach` |
 | 35, 36 | ⏳ | po ręcznych etykietach | — |
 | 39–41 | ⏳ | decyzja autora (SLR, artykuł, strona publiczna) | — |
+| 42 | ✅ | regresja z rynkiem i nastrojami: ok. 1 s procesora i zysk 14–29% nad HAR; dostrojony Chronos-2: ok. 27 min karty i 5–11%. H8: ok. 1 min i najlepszy wynik w ryzyku. Bez GAS, ES-CAViaR i DAPT (brak zapisanych czasów) | `src/summary/compute_cost.py`, notebook 00, sekcja 7 |
 | reszta | ⏳ | większość to nowe testy na tych samych danych; każdy podnosi poprzeczkę w poprawce na liczbę testów, więc najpierw warto wybrać te, które trafią do pracy | — |
 
 ---
