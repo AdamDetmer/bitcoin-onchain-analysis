@@ -211,7 +211,7 @@ def harvest() -> pd.DataFrame:
 
 
 def build_primary_registry() -> pd.DataFrame:
-    """Recalculate the 92 preregistered primary tests from current processed results."""
+    """Recalculate all primary tests from current processed results."""
     rows = []
     for h, q, sides, get in PRIMARY:
         p, eff = get()

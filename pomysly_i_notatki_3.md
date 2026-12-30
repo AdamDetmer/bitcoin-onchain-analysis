@@ -20,10 +20,12 @@ Skala: **S** = do 1 dnia · **M** = 2–4 dni · **L** = ok. tydzień · **XL** 
 | 6 | 🟡 | rodzaj spadku nie tłumaczy wyniku: po ETF-ach H8 zyskuje i przy osuwaniu, i przy skoku, a przed nimi w obu traci | `src/risk/when_wins.py`, notebook 16, sekcja 6 |
 | 7 | ✅ | po ETF-ach H8 ostrzega mocniej w 36 z 63 dni dużej straty (57%, w zwykłe dni 42%), przed nimi w 24 z 56 (43%, w zwykłe 49%). Z góry nie da się wskazać dni, w których wygra | jak wyżej |
 | 8 | ✅ | konferencja Fed rusza BTC mocniej niż komunikat: 0,51% wobec 0,20% w zwykły dzień | `src/meta_risk/fomc_presser.py`, notebook 07 |
+| 10 | ✅ | po ETF-ach pierwszy skok po CPI i NFP w ciągu 5 s w 94% publikacji, ale przełom był w 2022 r. (25% → 79%), a nie z ETF-ami. Szybciej po ETF-ach można powiedzieć tylko o Fed (mało posiedzeń). Opis bez testu | `src/market/btc_1s_events.py`, `src/meta_risk/reaction_speed.py`, notebook 07 |
 | 14 | ❌ | ani kontynuacji, ani odwrócenia po CPI, NFP i FOMC, przed ETF-ami i po nich | jak wyżej |
 | 21 | ❌ | średnia wielkość transakcji nie poprawia prognoz (p = 0,63) | `src/risk/orderflow_risk.py` |
 | 23 | ✅ | wspólne skrajne spadki BTC i S&P 500: 17% → 25% → 35% po ETF-ach (bez związku 10%). Większość tłumaczy zwykła korelacja, ponad nią zostaje ok. 6 pkt (przedział 2–17). Opis bez testu | `src/macro/tail_dependence.py`, notebook 08 |
 | 25 | 🔄 | CRPS lewego ogona: −1,0% (p = 0,025) | część IV, pkt 16 |
+| 28 | ✅ | mapa falkowa: niezgoda grup nie ma stałego rytmu wspólnego ze zmiennością (3–12% mapy, przypadek ok. 5%); nastrój tłumu ma, w cyklach 16–64 dni (14% → 20%). Opis bez testu | `src/divergence/wavelets.py`, notebook 02 |
 | 29 | ✅ | rozkład p z 92 testów: 21 istotnych wobec ok. 5 z przypadku, 17 z nich poniżej 0,025; ok. 2/3 pytań bez efektu. Testy są zależne (58 dotyczy H8). Bez wykresu lejkowego: efekty są w różnych jednostkach | notebook 00, sekcja 6 |
 | 30 | ✅ | raport stanu testu na żywo: tylko kompletność, świeżość danych i dowody, celowo bez wyników | `python -m src.live.status` |
 | 31 | 🔄 | `ots upgrade` działa w codziennym przebiegu (dowód z 28.12 uzupełniony 29.12) | `src/live/anchor.py` |
