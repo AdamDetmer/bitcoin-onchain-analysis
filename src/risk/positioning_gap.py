@@ -1,7 +1,7 @@
 """Czy H8 nie działa przed ETF-ami przez lukę w pozycjach największych traderów (top_pos_ls)? Opis, nie test hipotezy.
 
-W plikach "metrics" Binance pola sum_toptrader_long_short_ratio i count_toptrader_long_short_ratio są puste prawie przez cały 2022 r. (sprawdzone w plikach
-źródłowych z 15.03 i 10.08.2022), więc luka jest po stronie Binance, a nie w naszym pobieraniu. Indeks wielorybów powstaje wtedy bez tej miary.
+W plikach "metrics" Binance pola sum_toptrader_long_short_ratio i count_toptrader_long_short_ratio były puste prawie przez cały 2022 r. (sprawdzone
+dla wszystkich 348 dni, src/risk/binance_versions.py), więc luka jest po stronie Binance, a nie w naszym pobieraniu. 21 z 315 dni giełda uzupełniła 22.12.2026, po nim. Indeks wielorybów powstaje wtedy bez tej miary.
 
 Liczymy z zapisanych prognoz (var_es.parquet) zmianę łącznej straty FZ0 H8 względem HAR + rynek osobno dla dni z miarą i bez niej oraz dla każdego roku.
 Przedziały 90%: bootstrap blokowy (kołowy, 10 dni, 5000 losowań). Podział na dni z miarą i bez niej wymyślono po znalezieniu luki (30.12.2026), a pierwsze
