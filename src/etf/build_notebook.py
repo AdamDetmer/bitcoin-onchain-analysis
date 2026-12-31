@@ -147,6 +147,11 @@ for ax, per in zip(axes, ["przed ETF", "po ETF"]):
 axes[0].set_ylabel("od"); fig.tight_layout(); plt.show()
 C = pd.DataFrame(te["zmiana"]); C["od"], C["do"] = C["od"].map(nm), C["do"].map(nm)
 C.rename(columns={"zmiana_mbit": "zmiana po ETF (milibity)", "p_wzrost": "p (wzrost)"}).round(3)"""),
+    MD("""**Trzecia metoda, CCM** (Convergent Cross Mapping; Sugihara i in., 2012), pochodzi z badań nad układami ze sprzężeniem zwrotnym. Pyta, czy ze śladu w jednym szeregu da się odtworzyć drugi. Wynik uznajemy, gdy jest rzadki w losowych szeregach o tej samej dynamice (p Holma < 0,05) i rośnie z ilością danych o ponad 0,05. Rynek nie spełnia założeń tej metody w pełni, więc traktujemy ją pomocniczo. Kod: `src/divergence/ccm_test.py`."""),
+    CODE("""cc = json.load(open("data/processed/divergence/ccm_test.json", encoding="utf-8")); K = pd.DataFrame(cc["results"]); K = K[K["okres"] != "2018–2026"]
+nw = {"tlum": "tłum", "wieloryby": "wieloryby", "instytucje": "instytucje", "div_rozrzut": "niezgoda grup", "div_tlum_instytucje": "tłum minus instytucje"}
+K["wynik"] = [f"{a:.2f} (p {b:.2f}){' *' if c else ''}" for a, b, c in zip(K["rho_Lmax"], K["p_holm"], K["ccm_istotne"])]; K["kierunek"] = K["kierunek"].map({"warstwa -> vol": "nastroje → zmienność", "vol -> warstwa": "zmienność → nastroje"}); K["wskaźnik"] = K["warstwa"].map(nw)
+K.pivot_table(index="wskaźnik", columns=["okres", "kierunek"], values="wynik", aggfunc="first", sort=False)"""),
     MD("""## 5. Reżimy: czy rozrzut inaczej steruje przejściami po ETF-ach?
 
 MS(2)-GARCH-t z prawdopodobieństwami przejść zależnymi od rozrzutu (jak w notebooku 03), wskaźnika okresu po ETF-ach i ich iloczynu. Test LR: czy iloczyn (zmiana wpływu rozrzutu po ETF-ach) poprawia model ponad sam rozrzut i wskaźnik okresu."""),
