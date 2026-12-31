@@ -62,6 +62,8 @@ plt.rcParams.update({
 pd.set_option("display.float_format", lambda v: f"{v:,.3f}")
 pd.set_option("display.max_colwidth", 120)
 B = "data/processed/bots"
+SNT = "data/raw/sentiment/zamrozone_praca"                    # ton postów w wersji, na której liczono pracę (do 21.12.2026)
+SNT = SNT if Path(SNT).exists() else "data/raw/sentiment"
 NAMES = {"tweets": "Tweety (2012–2019, 2021–2023)", "bluesky": "Bluesky (2023–2026)", "reddit": "Reddit"}
 COL = {"tweets": BLUE, "bluesky": AQUA, "reddit": ORANGE}"""),
     MD("""## 1. Skala zjawiska"""),
@@ -94,8 +96,8 @@ Najaktywniejsze konta uznane za boty i najaktywniejsze konta uznane za ludzi —
     MD("""## 3. Sentyment z botami i bez nich
 
 Dzienny sentyment (Twitter-RoBERTa: średnia z p(pozytywny) − p(negatywny)) liczony z wszystkich postów i tylko z postów ludzi."""),
-    CODE("""ALL = pd.read_parquet("data/raw/sentiment/nlp_twitter_daily.parquet").set_index("date")
-HUM = pd.read_parquet("data/raw/sentiment/nlp_twitter_nobots_daily.parquet").set_index("date")
+    CODE("""ALL = pd.read_parquet(f"{SNT}/nlp_twitter_daily.parquet").set_index("date")
+HUM = pd.read_parquet(f"{SNT}/nlp_twitter_nobots_daily.parquet").set_index("date")
 fig, axes = plt.subplots(3, 1, figsize=(11, 7))
 rows = []
 for ax, c in zip(axes, ["tweets", "bluesky", "reddit"]):
@@ -128,8 +130,8 @@ for c in ["tweets", "bluesky", "reddit"]:
         rows.append({"korpus": NAMES[c], "wersja": label, "dni": len(J), "korelacja z F&G (7 dni)": J[k + "7"].corr(J["fng"]),
                      "ze zwrotem tego dnia": J[k].corr(J["r"]), "ze zwrotem następnego dnia": J[k].corr(J["r1"])})
 pd.DataFrame(rows).set_index(["korpus", "wersja"])"""),
-    CODE("""C_ALL = pd.read_parquet("data/raw/sentiment/nlp_daily.parquet").set_index("date")
-C_HUM = pd.read_parquet("data/raw/sentiment/nlp_daily_nobots.parquet").set_index("date")
+    CODE("""C_ALL = pd.read_parquet(f"{SNT}/nlp_daily.parquet").set_index("date")
+C_HUM = pd.read_parquet(f"{SNT}/nlp_daily_nobots.parquet").set_index("date")
 d = pd.concat([C_ALL["snt_social"].rename("wszystkie posty"), C_HUM["snt_social"].rename("tylko ludzie"),
                fng.rename("F&G (7 dni)")], axis=1)
 dc = d.dropna()

@@ -9,7 +9,7 @@ TEXT = """**Wynik wstępny dla H1: w większości niepotwierdzona.** Sentyment p
 
 3. **Ton mediów na świecie działa przekornie.** Bardziej pozytywny ton artykułów w GDELT zapowiada niższe zwroty BTC — w kolejnym dniu (t ≈ −3,1), tygodniu (t ≈ −2,6) i miesiącu (t ≈ −2,1), ponad Fear & Greed i zmiennością implikowaną. Wzór pasuje do literatury o nadmiernym optymizmie mediów na szczytach (Tetlock, 2007, dla akcji). Ton newsów krypto daje ten sam znak przy 30 dniach (t ≈ −2,0) i słabo zapowiada zmienność (t ≈ 2,0).
 
-4. **Uwaga zapowiada zmienność (H2).** Wzrost udziału artykułów o BTC w The Guardian zapowiada wyższą zmienność w kolejnych 7 i 30 dniach (t ≈ 3,5–3,6), podobnie odsłony Wikipedii (t ≈ 2,9 przy 7 dniach) i Google Trends (t ≈ 2,3) — ponad zmiennością zrealizowaną i implikowaną. Liczba artykułów w GDELT i udział BTC w newsach krypto nie działają. Wikipedia i Google zapowiadają też wyższe zwroty (t ≈ 2,2–2,7): napływ uwagi to napływ nowych kupujących.
+4. **Uwaga zapowiada zmienność (H2).** Wzrost udziału artykułów o BTC w The Guardian zapowiada wyższą zmienność w kolejnych 7 i 30 dniach (t ≈ 3,5 w obu), podobnie odsłony Wikipedii (t ≈ 2,9 przy 7 dniach) i Google Trends (t ≈ 2,3) — ponad zmiennością zrealizowaną i implikowaną. Liczba artykułów w GDELT i udział BTC w newsach krypto nie działają. Wikipedia i Google zapowiadają też wyższe zwroty (t ≈ 2,2–2,7): napływ uwagi to napływ nowych kupujących.
 
 5. **Ton nie zapowiada zmian reżimu (H2).** Ani ton, ani uwaga nie zmieniają istotnie szansy wejścia w burzę ani wyjścia z niej w kolejnym tygodniu (|t| < 2,0). Moc testu jest mała — w próbie jest tylko 5–8 przejść — ale wynik jest zgodny z notebookiem 03: reżimy BTC różnią się ryzykiem, a nie kierunkiem, więc „ton → kierunek reżimu” trudno sprawdzić. Proponujemy przeformułować tę część H2 na „ton → kierunek ceny”, gdzie odpowiedzią jest punkt 3.
 
@@ -21,7 +21,7 @@ TEXT = """**Wynik wstępny dla H1: w większości niepotwierdzona.** Sentyment p
 
 9. **Farcaster niczego nie zmienia.** Ton 1,08 mln wpisów krypto-natywnego tłumu nie zapowiada zwrotu w 7 dni (p = 0,57), a liczba wpisów nie zapowiada zmienności (p = 0,24; po poprawce Holma 0,47). Próba obejmuje tylko 783 dni, głównie z lat 2024–2025.
 
-10. **Tekstów pisanych przez AI w postach prawie nie widać.** Od 2024 r. detektor podejrzewa 1,16% dłuższych postów z Reddita, a 1% to jego poziom fałszywych alarmów (p = 0,12). Wyższy udział był tylko od kwietnia do grudnia 2023 r. (2,3%). Ton postów nie jest też słabiej związany z Fear & Greed w miesiącach z większym udziałem (p = 0,77). Zastrzeżenie: teksty z nowszych modeli i poprawione ręcznie mogą detektorowi umykać, więc to dolna ocena.
+10. **Tekstów pisanych przez AI w postach prawie nie widać.** Od 2024 r. detektor podejrzewa 1,16% dłuższych postów z Reddita, a 1% to jego poziom fałszywych alarmów (p = 0,12). Wyższy udział był tylko od kwietnia do grudnia 2023 r. (2,3%). Ton postów nie jest też słabiej związany z Fear & Greed w miesiącach z większym udziałem (p = 0,76). Zastrzeżenie: teksty z nowszych modeli i poprawione ręcznie mogą detektorowi umykać, więc to dolna ocena.
 
 **Ograniczenia.** Sentyment postów jest od 22.12 kompletny (pełne archiwum Reddita 2014–2026), ale pochodzi z gotowego modelu (Twitter-RoBERTa) — wynik H1 może się zmienić po zastąpieniu go własnym modelem dostrojonym do krypto (rozszerzenie uzgodnione z promotorem). Regresje są w próbie; wiele porównań — pojedyncze t ≈ 2 czytać ostrożnie.
 

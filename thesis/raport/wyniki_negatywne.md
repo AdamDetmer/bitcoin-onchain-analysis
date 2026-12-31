@@ -27,7 +27,7 @@ Przy H8 efekt to zmiana straty prognozy VaR/ES; minus oznacza poprawę. „Nieis
 | Pytanie | Efekt | p | Co z tego wynika |
 |---|---|---|---|
 | Płytszy rynek przed publikacją wzmacnia reakcję | +0,07 | 0,82 | Silniejszej reakcji w bessie nie tłumaczy płynność rynku. |
-| Treść wiadomości (LLM) zapowiada zwrot w 15 minut | −0,00% | 0,87 | Cena rusza się zgodnie z treścią przed wiadomością, a nie po niej. |
+| Treść wiadomości (LLM) zapowiada zwrot w 15 minut | −0,00% | 0,78 | Cena rusza się zgodnie z treścią przed wiadomością, a nie po niej. |
 
 ## H6
 

@@ -74,7 +74,7 @@ def years(ax):
 panel = pd.read_parquet("data/processed/sentiment_panel.parquet").sort_values("date")
 P = panel.set_index("date")
 idx = build_index(panel).set_index("date")
-nlp = pd.read_parquet("data/raw/sentiment/nlp_daily.parquet").set_index("date")
+nlp = pd.read_parquet("data/raw/sentiment/zamrozone_praca/nlp_daily.parquet" if os.path.exists("data/raw/sentiment/zamrozone_praca") else "data/raw/sentiment/nlp_daily.parquet").set_index("date")
 n_texts = int(nlp[[c for c in nlp if c.startswith("snt_n_")]].sum().sum())
 print(f"Panel dzienny: {P.index.min():%d.%m.%Y} – {P.index.max():%d.%m.%Y}, {len(P):,} dni, {P.shape[1]} zmiennych; "
       f"teksty ocenione modelami językowymi: {n_texts:,}".replace(",", " "))"""),

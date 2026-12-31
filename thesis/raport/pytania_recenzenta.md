@@ -28,7 +28,7 @@ Policzyliśmy 2592 warianty analizy. Poprawę daje 92% z nich, ale typowa wynosi
 W prognozie ryzyka nie: ton postów lekko ją pogarsza (+0,1 pkt proc.). Zysk niosą głównie premia Coinbase (−1,1) i proporcja pozycji długich do krótkich na Binance (−0,9). Są to ślady zachowań i pozycji, a nie treść wpisów.
 
 **8. Czy premia Coinbase to naprawdę popyt instytucji z USA?**
-Po wejściu ETF-ów to głównie kurs USDT do dolara: model z samym kursem w miejscu premii daje 1,9%, prawie tyle co pełny (2,0%). Nie nazywamy jej więc popytem instytucji. Kurs USDT dodany jako osobny czynnik nie poprawia modelu istotnie (−0,4%, p = 0,17).
+Po wejściu ETF-ów to głównie kurs USDT do dolara: model z samym kursem w miejscu premii daje 1,9%, prawie tyle co pełny (2,0%). Nie nazywamy jej więc popytem instytucji. Przyczyny nie umiemy jednak wskazać: tyle samo daje model z kursem USDC (2,0%) i z premią oczyszczoną z kursu USDT (2,0%), a słabiej działa tylko kurs DAI (1,3%). To kilka blisko związanych miar tego samego: różnic cen dolara i Bitcoina między giełdami. Nie jest to przypadek, bo te same szeregi przesunięte w czasie tracą większość wkładu. Kurs USDT dodany jako osobny czynnik nie poprawia modelu istotnie (−0,4%, p = 0,17).
 
 **9. Po co wieloryby, skoro nic nie wnoszą?**
 Warstwa wielorybów jako całość daje 0,0 pkt proc., czyli nic. To też jest wynik: dane on-chain, często polecane w branży, nie poprawiają prognozy jednodniowego ryzyka. Pozycje największych traderów z Binance nie powtarzają się na OKX (p = 0,47).
@@ -37,7 +37,7 @@ Warstwa wielorybów jako całość daje 0,0 pkt proc., czyli nic. To też jest w
 Bo mimo tej samej nazwy to nie jest ta sama wielkość. Binance liczy 20% największych kont i proporcja waha się tam od 0,7 do 2,7. OKX liczy 5% i proporcja stoi blisko 0,9. Na OKX podąża za ceną z ostatniego tygodnia (korelacja +0,46), na Binance nie (−0,11). Sygnał z Binance jest wolny: opóźniony o 3 dni działa prawie tak samo (−1,96% wobec −2,02%). Nie jest to więc artefakt jednego dnia. Skoro jednak zmienia się w skali tygodni, niezależnych epizodów jest mało i przypadku nie można wykluczyć. Bez tej miary H8 daje −1,4% (p = 0,03).
 
 **9b. Czy H8 nie działa przed ETF-ami dlatego, że brakuje danych?**
-Nie to jest głównym powodem. Binance nie podaje pozycji największych traderów przez 315 dni, prawie cały 2022 r. Jednak w dniach, w których ta miara była dostępna, H8 przed ETF-ami też przegrywa z samym rynkiem (+0,96%), a w 2021 r. przy pełnych danych o 2,34%. Nie wiemy tylko, jak wypadłby sam 2022 r. bez luki (`src/risk/positioning_gap.py`).
+Nie to jest głównym powodem. W panelu brakuje pozycji największych traderów przez 315 dni, prawie cały 2022 r., bo te pola w plikach Binance były puste. Jednak w dniach, w których ta miara była dostępna, H8 przed ETF-ami też przegrywa z samym rynkiem (+0,96%), a w 2021 r. przy pełnych danych o 2,34%. Nie wiemy tylko, jak wypadłby sam 2022 r. bez luki (`src/risk/positioning_gap.py`). Binance uzupełniło 21 z tych dni 22.12.2026, już po naszym pobraniu. Panelu nie zmieniamy, ale policzyliśmy H8 na nowych plikach: poprawa wynosi 1,9% zamiast 2,0% (`src/risk/binance_versions.py`).
 
 **10. Czy rynek opcji nie wie już tego wszystkiego?**
 W dużej części tak. Ryzyko odczytane z samych cen opcji daje równie dobrą prognozę, a wkład nastrojów ponad opcje jest mały i kruchy: −1,4% (p = 0,024), ale przed poprawieniem cen p = 0,058.

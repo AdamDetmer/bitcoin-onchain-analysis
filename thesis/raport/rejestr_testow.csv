@@ -2,8 +2,8 @@ hipoteza,pytanie,strony,efekt,p,q_BH,q_BY,istotne_5pct,po_BH,po_BY,t_ponad_3
 H1,Ton postów przewiduje zwrot w 7 dni,2,-0.60575,0.10317,0.31638,1.0,False,False,False,False
 H2,Nastrój tłumu zmienia prawdopodobieństwo przejścia reżimu,2,,0.06438,0.22839,1.0,False,False,False,False
 H3,Publikacja CPI zwiększa zmienność (vs placebo),2,,0.0,0.0,0.0,True,True,True,True
-H3,Płytszy rynek przed publikacją wzmacnia reakcję,2,0.0667,0.82153,0.94355,1.0,False,False,False,False
-H3,Jastrzębie dane obniżają cenę w 15 minut,2,-0.57177,2e-05,0.001,0.0051,True,True,True,True
+H3,Płytszy rynek przed publikacją wzmacnia reakcję,2,0.06774,0.81924,0.9305,1.0,False,False,False,False
+H3,Jastrzębie dane obniżają cenę w 15 minut,2,-0.57385,2e-05,0.00102,0.00521,True,True,True,True
 H3,CPI wyższe od oczekiwań rynku Kalshi obniża cenę w 15 minut,2,-0.81023,0.02787,0.12821,0.65445,True,False,False,False
 H4,Niezgoda grup wyprzedza zmienność w 30 dni,2,0.03884,0.02594,0.12561,0.64118,True,False,False,False
 H5,Niezgoda grup zmienia przejścia reżimów,2,13.76044,0.004,0.05759,0.29396,True,False,False,False
@@ -46,7 +46,7 @@ H8,Kurs USDT jako osobny czynnik,1,-0.37435,0.16637,0.41137,1.0,False,False,Fals
 H8,H8 bez kalibracji DVOL na późniejszych danych,1,-1.92628,0.00973,0.07458,0.3807,True,False,False,False
 H8,H8 na cenach z Binance,1,-1.56059,0.02238,0.12561,0.64118,True,False,False,False
 H8,H8 z prawdziwymi datami publikacji danych,1,-2.5204,0.00438,0.05759,0.29396,True,False,False,False
-H8,H8 w oknach 8-godzinnych,1,0.56073,0.77334,0.93615,1.0,False,False,False,False
+H8,H8 w oknach 8-godzinnych,1,0.56073,0.77334,0.9305,1.0,False,False,False,False
 H8,H8 w dobie nowojorskiej (koniec o 16:00),1,-0.61047,0.11417,0.33883,1.0,False,False,False,False
 H8,H8 średnio dla 12 godzin końca doby,1,-0.73098,0.09894,0.31386,1.0,False,False,False,False
 H8,H8 lepsza w całym lewym ogonie (ogon-CRPS),1,-0.95141,0.02516,0.12561,0.64118,True,False,False,False
@@ -56,25 +56,25 @@ H8,Ujemna gamma wyznacza dni przegranej H8,2,-2.0099,0.17587,0.41137,1.0,False,F
 H8,H8 + spread Corwina-Schultza,1,0.28367,0.68987,0.90131,1.0,False,False,False,False
 H8,H8 + spread Abdiego-Ranaldo,1,-0.02566,0.46823,0.74271,1.0,False,False,False,False
 H8,H8 + Amihud,1,0.69546,0.92634,0.97957,1.0,False,False,False,False
-H8,H8 + bazis CME,1,0.12142,0.80941,0.94355,1.0,False,False,False,False
-H8,H8 + płynność netto Fed,1,0.28171,0.79469,0.94355,1.0,False,False,False,False
+H8,H8 + bazis CME,1,0.12142,0.80941,0.9305,1.0,False,False,False,False
+H8,H8 + płynność netto Fed,1,0.28171,0.79469,0.9305,1.0,False,False,False,False
 H8,H8 + premia ETF-ów,1,2.7471,0.91844,0.97957,1.0,False,False,False,False
-H8,Ton Reddita ważony zaangażowaniem,1,0.18753,0.84742,0.94355,1.0,False,False,False,False
+H8,Ton Reddita ważony zaangażowaniem,1,0.18753,0.84742,0.93232,1.0,False,False,False,False
 H8,Napływ nowicjuszy na Reddicie,1,-0.31956,0.2511,0.5022,1.0,False,False,False,False
 H8,H8 + obrót na Solanie (memecoiny),1,0.35356,0.95009,0.98211,1.0,False,False,False,False
-H8,H8 + dźwignia (otwarte pozycje do rezerw giełd),1,0.76676,0.85125,0.94355,1.0,False,False,False,False
+H8,H8 + dźwignia (otwarte pozycje do rezerw giełd),1,0.76676,0.85125,0.93232,1.0,False,False,False,False
 H8,H8 + otwarte pozycje do obrotu,1,-0.03024,0.4487,0.73827,1.0,False,False,False,False
 H8,H8 + koszt dźwigni (funding ponad SOFR),1,0.46899,0.97833,0.99246,1.0,False,False,False,False
-H5,Dźwignia steruje przejściami reżimów,2,0.36095,0.83487,0.94355,1.0,False,False,False,False
+H5,Dźwignia steruje przejściami reżimów,2,0.36095,0.83487,0.93232,1.0,False,False,False,False
 H8,Ceny opcji poprawione o CDD i premię Coinbase,1,-1.44246,0.05674,0.21752,1.0,False,False,False,False
 H8,Alarm H8 dla zakupu opcji put,1,1.19324,0.1702,0.41137,1.0,False,False,False,False
 H8,Nastroje z Bitcoina a ryzyko Solany,1,-1.15052,0.14639,0.39611,1.0,False,False,False,False
 H8,H8 na Solanie z własnymi nastrojami,1,-1.2797,0.02071,0.12561,0.64118,True,False,False,False
-Kierunek,Model godzinowy zarabia po usunięciu błędów oceny,1,-0.08091,0.7593,0.93615,1.0,False,False,False,False
-H3,Treść wiadomości (LLM) zapowiada zwrot w 15 minut,1,-0.00415,0.87153,0.95453,1.0,False,False,False,False
+Kierunek,Model godzinowy zarabia po usunięciu błędów oceny,1,-0.08091,0.7593,0.9305,1.0,False,False,False,False
+H3,Treść wiadomości (LLM) zapowiada zwrot w 15 minut,1,-0.00293,0.78484,0.9305,1.0,False,False,False,False
 Tekst,Przeciek w LLM: modele o różnych datach wiedzy,1,-0.01261,0.357,0.63162,1.0,False,False,False,False
-H2,Udział $BTC we wzmiankach na X zapowiada zmienność (7 dni),2,0.00377,0.81846,0.94355,1.0,False,False,False,False
-H2,Wikipedia wyprzedza wzmianki na X,2,-0.00601,0.7401,0.93273,1.0,False,False,False,False
+H2,Udział $BTC we wzmiankach na X zapowiada zmienność (7 dni),2,0.00377,0.81846,0.9305,1.0,False,False,False,False
+H2,Wikipedia wyprzedza wzmianki na X,2,-0.00601,0.7401,0.9305,1.0,False,False,False,False
 Tekst,Memecoiny odciągają tłum od Bitcoina,1,0.55208,1.0,1.0,1.0,False,False,False,False
 Tekst,Zmienność odczytana z tekstów sprzed 2021 r. (na wzór NVIX),2,-0.00926,0.31892,0.5868,1.0,False,False,False,False
 H6,Bazis CME zapowiada napływy do ETF-ów,2,88.72938,0.01511,0.09926,0.50667,True,False,False,False
@@ -83,7 +83,7 @@ H2,Ton postów zapowiada punkt zmiany zmienności,2,-0.07043,0.59685,0.85798,1.0
 H2,Ton mediów zapowiada punkt zmiany zmienności,2,0.08735,0.49386,0.7648,1.0,False,False,False,False
 Zmienność,TimesFM 3.0 vs HAR + rynek + warstwy (1 dzień),2,7.69145,0.21273,0.45514,1.0,False,False,False,False
 Tekst,Przeciek przyszłości w modelu językowym (ChronoBERT),1,0.01209,0.1792,0.41137,1.0,False,False,False,False
-Tekst,Tematy narracji przewidują zmienność,1,,0.76974,0.93615,1.0,False,False,False,False
+Tekst,Tematy narracji przewidują zmienność,1,,0.76974,0.9305,1.0,False,False,False,False
 H8,Strach i przekonanie o krachu z LLM zamiast nastrojów,1,1.34423,0.94988,0.98211,1.0,False,False,False,False
 Tekst,Wektory postów przewidują zmienność (7 dni),1,0.00443,0.72496,0.92634,1.0,False,False,False,False
 Tekst,Udział postów pisanych przez AI od 2024 r. ponad 1%,1,1.15741,0.1222,0.34068,1.0,False,False,False,False
