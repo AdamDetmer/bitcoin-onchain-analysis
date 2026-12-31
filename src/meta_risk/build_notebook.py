@@ -331,7 +331,7 @@ print(f"Komunikat a konferencja: korelacja kierunków {o['korelacja']:+.2f} (p =
 pd.DataFrame(FP["kontynuacja_15_240"]).rename(columns={"korelacja": "korelacja 0-15 min z 15-240 min", "p_permutacyjne": "p", "ten_sam_kierunek_pct": "ten sam kierunek (%)", "p_holm": "p po korekcie"}).style.format(precision=2).hide(axis="index")"""),
     MD("""## 8. W ile sekund Bitcoin reaguje na CPI, NFP i Fed?
 
-Świece jednosekundowe z Binance wokół 287 publikacji (2018–2026), z kontrolą o tej samej porze tydzień wcześniej. Pierwsze trzy wykresy pokazują, **jaka część ruchu z 15 minut jest już za nami po danej liczbie sekund** (100% = cały ruch). Czwarty pokazuje, jak często pierwszy skok ceny przychodzi w ciągu 5 sekund.
+Świece jednosekundowe z Binance wokół 285 publikacji (2018–2026), z kontrolą o tej samej porze tydzień wcześniej. Pierwsze trzy wykresy pokazują, **jaka część ruchu z 15 minut jest już za nami po danej liczbie sekund** (100% = cały ruch). Czwarty pokazuje, jak często pierwszy skok ceny przychodzi w ciągu 5 sekund.
 
 To opis poza listą testów głównych. Reguły zapisano przed uruchomieniem, a rozbicie na lata dodano po obejrzeniu wyników. Różnic poniżej 1–2 sekund nie interpretujemy, bo zegary giełdy i serwisów danych nie są zsynchronizowane. Kod: `src/market/btc_1s_events.py`, `src/meta_risk/reaction_speed.py`."""),
     CODE("""RS = json.load(open("data/processed/events/reaction_speed.json", encoding="utf-8")); RP = pd.read_parquet("data/processed/events/reaction_speed_path.parquet")
@@ -353,7 +353,7 @@ display(pd.DataFrame({"publikacja": RT["publikacja"], "okres": RT["okres"], "n":
 for r in RS["roznice_po_ETF"]: print(f"{r['publikacja']}: ruch po 10 s, po ETF-ach minus 2020–przed ETF-ami: {100 * r['roznica_udzialu_10s']:+.0f} pp (przedział 90%: {100 * r['ci'][0]:+.0f} do {100 * r['ci'][1]:+.0f})")"""),
     MD("""**Jak czytać:** do 2020 r. Bitcoin prawie nie reagował w pierwszych sekundach. Dziś pierwszy skok po CPI i NFP przychodzi w ciągu 5 sekund w ponad 90% przypadków, a po 10 sekundach za nami jest ok. 30–45% ruchu z kwadransa. Szara linia dla Fed jest bardzo niepewna (16 posiedzeń, ruchy ok. 0,1%) i miejscami wychodzi poza wykres.
 
-**Przełom nastąpił w 2022 r., a nie po wejściu ETF-ów.** Odsetek szybkich skoków po CPI i NFP wzrósł z 25% w 2021 r. do 79% w 2022 r., gdy inflacja i stopy stały się najważniejszym tematem na rynkach. Po ETF-ach doszło tylko do 92–96%. Reguła zapisana przed uruchomieniem pozwala mówić o szybszej reakcji po ETF-ach tylko dla Fed, ale tu posiedzeń jest mało (32 i 25), a wyniki z roku na rok mocno skaczą."""),
+**Przełom nastąpił w 2022 r., a nie po wejściu ETF-ów.** Odsetek szybkich skoków po CPI i NFP wzrósł z 25% w 2021 r. do 79% w 2022 r., gdy inflacja i stopy stały się najważniejszym tematem na rynkach. Po ETF-ach doszło tylko do 92–96%. Reguła zapisana przed uruchomieniem pozwala mówić o szybszej reakcji po ETF-ach tylko dla Fed, ale tu posiedzeń jest mało (31 i 24), a wyniki z roku na rok mocno skaczą."""),
     MD("""## 9. Czy coś dzieje się przed zapowiedzianymi wydarzeniami?
 
 Sprawdzamy trzy popularne tezy: że Bitcoin rośnie w dobie przed decyzją Fed (tak zachowywały się akcje w USA, Lucca i Moench, 2015), że cena „przecieka” w ostatnim kwadransie przed danymi oraz że wygasanie opcji na Deribit porusza rynkiem. Porównujemy zawsze z tym samym czasem tydzień wcześniej.
@@ -362,7 +362,7 @@ To opis poza listą testów głównych; reguły zapisano przed uruchomieniem. Ko
     CODE("""SE = json.load(open("data/processed/events/scheduled_events.json", encoding="utf-8")); SP = pd.read_parquet("data/processed/events/scheduled_events_path.parquet")
 fig, axs = plt.subplots(1, 2, figsize=(12, 4.6), gridspec_kw={"wspace": 0.5}); ax = axs[0]; p = SP[SP["publikacja"] == "FOMC"]
 ax.plot(p["h"], p["zdarzenie"], color=BLUE, lw=2, label="przed decyzją Fed"); ax.plot(p["h"], p["kontrola"], color=MUTED, lw=2, label="tydzień wcześniej"); ax.axvline(0, color=INK, lw=1, ls="--"); ax.axhline(0, color=MUTED, lw=0.8)
-ax.set_xticks([-24, -18, -12, -6, 0], ["-24 h", "-18 h", "-12 h", "-6 h", "decyzja"]); ax.set_title("Średnia zmiana ceny BTC wokół 73 decyzji Fed (%)"); ax.legend(loc="upper left")
+ax.set_xticks([-24, -18, -12, -6, 0], ["-24 h", "-18 h", "-12 h", "-6 h", "decyzja"]); ax.set_title("Średnia zmiana ceny BTC wokół planowych decyzji Fed (%)"); ax.legend(loc="upper left")
 ax = axs[1]; w = pd.DataFrame(SE["wygasanie"]).query("okno_h == '0 do 24'").iloc[::-1].reset_index(drop=True)
 for y, r in w.iterrows():
     ax.plot(r["ci"], [y, y], color=BLUE if r["wygasanie"] == "kwartalne" else ORANGE, lw=2); ax.plot(r["ile_razy"], y, "o" if r["wygasanie"] == "kwartalne" else "s", color=BLUE if r["wygasanie"] == "kwartalne" else ORANGE, ms=7)
@@ -371,8 +371,43 @@ plt.show()
 r2 = lambda c: f"{c[0]:+.2f} do {c[1]:+.2f}"
 A = pd.DataFrame(SE["dryf"]); display(pd.DataFrame({"publikacja": A["publikacja"], "okres": A["okres"], "n": A["n"], "zwrot w dobie przed (%)": A["sredni_zwrot_pct"], "tydzień wcześniej (%)": A["tydzien_wczesniej_pct"], "różnica (pp)": A["roznica_pp"], "przedział 90%": A["roznica_ci"].map(r2)}).style.format(precision=2).hide(axis="index"))
 B = pd.DataFrame(SE["przeciek_15min"]); print("Ostatni kwadrans przed publikacją a ruch po niej (korelacja; przeciek = przedział powyżej zera):"); display(pd.DataFrame({"publikacja": B["publikacja"], "okres": B["okres"], "n": B["n"], "korelacja": B["korelacja"], "przedział 90%": B["ci"].map(r2)}).style.format(precision=2).hide(axis="index"))"""),
-    MD("""**Jak czytać:** przed decyzjami Fed Bitcoin rósł średnio o 0,7% w ciągu doby, ale tydzień wcześniej o tej samej porze też rósł, o 0,4%. Różnica mieści się w granicach przypadku, więc **nie możemy napisać, że Bitcoin rośnie przed Fed**. W żadnej grupie ostatni kwadrans nie zapowiada kierunku ruchu po danych. Zmienność po wygaśnięciu opcji jest zwykła: kreski na prawym wykresie prawie wszędzie przecinają 1. Wyjątek (kwartalne, 2018–2019) opiera się na ośmiu datach."""),
-    MD("""## 10. Wnioski
+    MD("""**Jak czytać:** przed decyzjami Fed Bitcoin rósł średnio o 0,7% w ciągu doby, ale tydzień wcześniej o tej samej porze też rósł, o 0,3%. Różnica mieści się w granicach przypadku, więc **nie możemy napisać, że Bitcoin rośnie przed Fed**. W żadnej grupie ostatni kwadrans nie zapowiada kierunku ruchu po danych. Zmienność po wygaśnięciu opcji jest zwykła: kreski na prawym wykresie prawie wszędzie przecinają 1. Wyjątek (kwartalne, 2018–2019) opiera się na ośmiu datach."""),
+    MD("""## 10. Czy słowa w komunikacie Fed mówią coś ponad samą decyzję?
+
+Porównujemy każdy komunikat z poprzednim. **Nowość** to odsetek zmienionego słownictwa (odległość kosinusowa TF-IDF), a **zmiana tonu** to różnica między liczbą słów „jastrzębich” (podwyżki, zacieśnianie) i „gołębich” (cięcia, wsparcie). Pytamy, czy większa zmiana tekstu daje większy ruch Bitcoina i czy ton mówi, w którą stronę. Zmiana rentowności obligacji 2-letnich jest kontrolą. To opis poza listą testów głównych. Kod: `src/meta_risk/fomc_diff_and_reversion.py`."""),
+    CODE("""FD = json.load(open("data/processed/events/fomc_diff_and_reversion.json", encoding="utf-8")); t = pd.DataFrame(FD["regressions"]).iloc[[0, 1, 3, 4, 6, 7, 8, 9]]
+t["pytanie"] = ["nowość a zmienność po komunikacie", "nowość a wielkość ruchu po komunikacie", "nowość a zmienność w czasie konferencji", "ton a kierunek, 30 minut", "ton a kierunek, godzina", "ton a kierunek, 4 godziny", "kontrola: zmiana rentowności 2-letnich a kierunek, 30 minut", "placebo: ton a ruch PRZED komunikatem"]
+print(f"{FD['n_fomc_regular_btc']} planowych decyzji, {t['p'].min():.2f} to najmniejsze p w tabeli")
+t[["pytanie", "n", "t", "p"]].style.format({"t": "{:+.2f}", "p": "{:.2f}"}).hide(axis="index")"""),
+    MD("""**Jak czytać:** żaden związek nie jest istotny. Zmiana słów w komunikacie nie mówi, jak ruszy się Bitcoin. Zmiana rentowności obligacji tego dnia też nie tłumaczy kierunku (p = 0,62). Słownik jest prosty, a posiedzeń niewiele, więc słaby związek mógłby umknąć."""),
+    MD("""## 11. Które dane z USA ruszają Bitcoina poza CPI, NFP i Fed?
+
+Dokładamy ceny producentów (PPI), inflację PCE, sprzedaż detaliczną, wolne miejsca pracy (JOLTS), cotygodniowe wnioski o zasiłek oraz aukcje obligacji 10- i 30-letnich. Zmienność w pierwszych 15 minutach dzielimy przez zwykłą o tej samej godzinie (20 poprzednich dni roboczych bez publikacji): **1 = nic się nie dzieje**. Pomijamy publikacje, które wypadły razem z inną.
+
+To opis poza listą testów głównych; reguły zapisano przed uruchomieniem, a rozbicie na lata (wykres po prawej) dodano po obejrzeniu wyników. Kreski to przedziały 99%, bo porównujemy 11 rodzajów zdarzeń. Kod: `src/meta_risk/other_releases.py`."""),
+    CODE("""OR = json.load(open("data/processed/events/other_releases.json", encoding="utf-8")); W = OR["wyniki"][::-1]
+fig, axs = plt.subplots(1, 2, figsize=(12, 5), sharey=True, gridspec_kw={"wspace": 0.06}); ax = axs[0]
+for y, o in enumerate(W):
+    c = BLUE if o["rusza"] else MUTED; ax.plot(o["zmiennosc_ci"], [y, y], color=c, lw=2); ax.plot(o["zmiennosc_x"], y, "o", color=c, ms=7)
+ax.axvline(1, color=INK, lw=1, ls="--"); ax.set_yticks(range(len(W)), [f"{o['rodzaj']} ({o['n']})" for o in W]); ax.set_title("Cały okres (niebieskie = na pewno powyżej 1)"); ax.set_xlabel("ile razy większa zmienność niż zwykle"); ax.grid(axis="y", visible=False)
+ax = axs[1]
+for (k, c, m) in (("2018–2021", "#b9b8b0", "o"), ("2022 – przed ETF-ami", ORANGE, "s"), ("po ETF-ach", "#0d3a73", "D")):
+    ax.plot([o["lata_po_fakcie"][k]["zmiennosc_x"] for o in W], range(len(W)), m, color=c, ms=7, label=k)
+ax.axvline(1, color=INK, lw=1, ls="--"); ax.set_title("W trzech okresach"); ax.set_xlabel("ile razy większa zmienność niż zwykle"); ax.legend(loc="lower right"); ax.grid(axis="y", visible=False)
+plt.show()
+f = lambda v: f"{v['zmiennosc_x']:.2f} ({v['ci'][0]:.2f}–{v['ci'][1]:.2f})"
+display(pd.DataFrame([{"publikacja": o["rodzaj"], "n": o["n"], "zmienność (razy)": o["zmiennosc_x"], "od": o["zmiennosc_ci"][0], "do": o["zmiennosc_ci"][1], "typowy ruch 15 min (%)": o["ruch_pct"]} | {k: f(v) for k, v in o["lata_po_fakcie"].items()} for o in W[::-1]]).style.format(precision=2).hide(axis="index"))
+a = OR["aukcje_popyt"]; print(f"Aukcje: popyt a zwrot BTC w godzinę, korelacja {a['korelacja']:+.2f} (przedział 90%: {a['ci'][0]:+.2f} do {a['ci'][1]:+.2f}), {a['n']} aukcji")"""),
+    MD("""**Jak czytać:** w latach 2018–2021 Bitcoin reagował tylko na decyzje Fed (1,6 raza), a na dane gospodarcze wcale, nawet na CPI. Od 2022 r. wyraźnie reaguje na CPI i NFP, a po ETF-ach także na PPI. PCE i sprzedaż detaliczna działają słabiej i mniej pewnie. Aukcje obligacji i JOLTS go nie ruszają, a słaby popyt na aukcji nie zapowiada kierunku ceny."""),
+    MD("""## 12. Czy Bitcoina ruszają ogłoszenia Binance?
+
+Największa giełda ogłasza na Telegramie, jakie monety doda, a jakie usunie. Dla Bitcoina to może być sygnał nastroju, a dla samej usuwanej monety zła wiadomość, więc służy ona jako sprawdzian, czy metoda działa. Kod: `src/meta_risk/binance_announcements.py`; opis poza listą testów głównych."""),
+    CODE("""BA = json.load(open("data/processed/events/binance_announcements.json", encoding="utf-8")); DP = pd.read_parquet("data/processed/events/binance_delisting_path.parquet"); u = BA["usuwane_monety_minus_btc"]
+fig, ax = plt.subplots(figsize=(9, 3.8)); ax.fill_between(DP["minuta"], DP["q25"], DP["q75"], color=BLUE, alpha=0.15, lw=0, label="połowa ogłoszeń"); ax.plot(DP["minuta"], DP["mediana"], color=BLUE, lw=2, label="mediana")
+ax.axvline(0, color=INK, lw=1, ls="--"); ax.axhline(0, color=MUTED, lw=0.8); ax.set_title(f"Cena usuwanej monety względem BTC (%), {u['ogloszen']} ogłoszenia"); ax.set_xlabel("minuty od wpisu na Telegramie"); ax.legend(loc="upper right"); plt.show()
+pd.DataFrame([{"ogłoszenie": {"nowa": "nowa moneta", "usuwana": "usunięcie monety"}[o["rodzaj"]], "n": o["n"], "zmienność BTC (razy)": o["zmiennosc_x"], "od": o["zmiennosc_ci"][0], "do": o["zmiennosc_ci"][1], "zwrot BTC 15 min (%)": o["zwrot_15m"], "zwrot BTC 1 h (%)": o["zwrot_1h"]} for o in BA["btc"]]).style.format(precision=2).hide(axis="index")"""),
+    MD("""**Jak czytać:** usuwana moneta traci dużo, ale spadek zaczyna się kilka minut **przed** wpisem, bo tekst pojawia się wcześniej na stronie giełdy. Bitcoin nie reaguje wyraźnie na żadne z tych ogłoszeń (przedziały obejmują 1). Pierwsza wersja porównania pokazywała wpływ usuwania monet na BTC, ale był to błąd tła: w weekendy, gdy Binance nic nie ogłasza, rynek jest spokojniejszy."""),
+    MD("""## 13. Wnioski
 
 _WNIOSKI_"""),
 ]

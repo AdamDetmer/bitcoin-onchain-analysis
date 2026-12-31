@@ -12,7 +12,7 @@ USTALONE PRZED URUCHOMIENIEM (24.12.2026):
   - pomocniczo: zwrot PRZED wiadomością (czy ruch wyprzedza wpis), od 15 minut do godziny i od godziny do 4 godzin po niej, rodziny osobno,
     |wynik| > 0,5, okres przed 05.2024 (możliwy przeciek), placebo: ta sama pora 7 dni wcześniej.
 
-    python -m src.meta_risk.llm_direction --score     # GPU, ok. 10 min
+    python -m src.meta_risk.llm_direction --score     # GPU, 10-30 min
     python -m src.meta_risk.llm_direction
 Wynik: data/processed/events/llm_direction.parquet, llm_direction.json
 """

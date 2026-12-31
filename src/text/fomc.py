@@ -27,6 +27,12 @@ HEADERS = {"User-Agent": "bitcoin-onchain-analysis/0.1 (master thesis research; 
 OUT_PATH = os.path.join("data", "raw", "text", "fomc_statements.parquet")
 LINK = re.compile(r'href="(/newsevents/pressreleases/monetary(\d{8})a\.htm)"')
 START_YEAR = 2012
+# komunikaty Fed, które nie są planową decyzją o 14:00 ET
+OTHER_STATEMENTS = {
+    "2019-10-11",                                              # komunikat techniczny o rezerwach
+    "2020-03-03", "2020-03-15", "2020-03-23", "2020-03-31",    # decyzje nadzwyczajne z początku pandemii
+    "2020-08-27", "2025-08-22",                                # zmiany strategii długookresowej
+}
 PAUSE_S = 1.0
 
 
@@ -88,9 +94,19 @@ def fetch_fomc() -> pd.DataFrame:
         if BASE + path not in known:
             print(f"FOMC {day}: {rows[-1]['words']} słów")
     df = pd.DataFrame(rows)
-    # komunikaty z 1 dnia przerwy od poprzedniego to zwykle korekty; nadzwyczajne = poza rytmem ~6 tygodni
-    gap = df["date"].diff().dt.days
-    df["unscheduled"] = (gap < 21).fillna(False)
+    return mark_unscheduled(df)
+
+
+def mark_unscheduled(df: pd.DataFrame) -> pd.DataFrame:
+    """unscheduled = True dla komunikatów, które nie są planową decyzją o 14:00 ET. Planowych decyzji jest 8 w roku (w 2020 r. 7: marcową zastąpiło cięcie z 15.03).
+
+    Do 31.12.2026 stała tu reguła "mniej niż 21 dni od poprzedniego komunikatu". Myliła się w obie strony: przepuszczała cztery komunikaty spoza posiedzeń
+    (m.in. nadzwyczajne cięcie z 3.03.2020), a odrzucała planowe decyzje z 30.10.2019 i 16.09.2020, bo wypadły niedługo po nich."""
+    df["unscheduled"] = pd.to_datetime(df["date"]).dt.strftime("%Y-%m-%d").isin(OTHER_STATEMENTS)
+    per_year = df[~df["unscheduled"]].groupby(pd.to_datetime(df["date"]).dt.year).size()
+    for year, n in per_year.items():
+        if year < date.today().year and n != (7 if year == 2020 else 8):
+            raise ValueError(f"{year}: {n} planowych decyzji zamiast 8; sprawdź kalendarz Fed i listę OTHER_STATEMENTS")
     return df
 
 

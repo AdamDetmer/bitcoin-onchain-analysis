@@ -188,7 +188,7 @@ Jak w H5 (notebook 03): dzienny MS(2)-GARCH-t, w którym szansa pozostania w re�
 
 Średnia zmienność zrealizowana BTC i bezwzględny zwrot w dni publikacji CPI, NFP, PKB, PCE i decyzji FOMC wobec pozostałych dni roboczych (regresja z kontrolą dnia tygodnia, błędy HAC). Reakcje w minutach po publikacji — notebook o zdarzeniach (H3)."""),
     CODE("""p = panel.set_index("date")
-fomc = pd.read_parquet("data/raw/text/fomc_statements.parquet")["date"]
+fomc = pd.read_parquet("data/raw/text/fomc_statements.parquet").loc[lambda d: ~d["unscheduled"], "date"]          # planowe decyzje
 cal = pd.DataFrame({"CPI": p["release_cpi"], "NFP": p["release_nfp"], "PKB": p["release_gdp"], "PCE": p["release_pce"]}).fillna(0)
 cal["FOMC"] = p.index.isin(pd.to_datetime(fomc).dt.normalize()).astype(float)
 y = pd.DataFrame({"log RV": np.log(p["rv"]), "|zwrot| (%)": 100 * p["log_return"].abs()})

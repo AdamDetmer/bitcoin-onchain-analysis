@@ -14,7 +14,7 @@ TEXT = """**Wynik dla H7: w obecnej postaci niepotwierdzona.** Powiązania BTC z
 
 5. **Przejścia między reżimami.** Po korekcie na pięć porównań żadna miara niepewności nie zmienia prawdopodobieństw przejść (VIX p ≈ 0,41, EPU 0,55, spread Baa 0,20, GPR 0,12; MOVE sam p ≈ 0,046, po korekcie 0,23). Niezgoda grup zmienia je także po kontroli VIX (LR ≈ 13,5, p ≈ 0,001 z rozkładu teoretycznego; kalibracja H5 w notebooku 03 sugeruje raczej ok. 0,004) — wynik H5 jest odporny na globalny strach.
 
-6. **Dni publikacji makro w ujęciu dziennym.** Tylko w dni publikacji CPI zmienność BTC jest istotnie wyższa (ok. +9%, t ≈ 2,0); FOMC (+6%), NFP (+5%), PCE i PKB są nieistotne. Reakcja trwa minuty i rozmywa się w dobie — szczegóły w analizie śróddziennej (H3).
+6. **Dni publikacji makro w ujęciu dziennym.** Tylko w dni publikacji CPI zmienność BTC jest istotnie wyższa (ok. +9%, t ≈ 2,0); FOMC (+4%), NFP (+5%), PCE i PKB są nieistotne. Reakcja trwa minuty i rozmywa się w dobie — szczegóły w analizie śróddziennej (H3).
 
 7. **Makro w prognozach ryzyka (H8).** Cała grupa zmiennych makro pogarsza prognozę zmienności na 7 i 30 dni (o 10–32%, istotnie), bo poziomy części zmiennych (MOVE, EPU, krzywa rentowności) w okresie testowym odbiegają od okresu nauki. Jedynie **spread kredytowy Baa** poprawia prognozę wszędzie, choć niewiele: we wszystkich 6 kombinacjach horyzontu i scenariusza błąd jest niższy o 0,1–2,0% (test Clarka-Westa p ≈ 0,00–0,05). W modelach VaR/ES nie daje jednak nic (notebook 05).
 
