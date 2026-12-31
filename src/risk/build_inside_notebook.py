@@ -45,18 +45,22 @@ print(f"Puste warstwy: {XP['puste']:+.2f}%, komplet miar: {XP['komplet']:+.2f}%"
 t.groupby("warstwa")["wklad_pkt"].sum().sort_values().round(2).rename("suma wkładów warstwy (pkt %)").to_frame()"""),
     MD("""## 2. Czy te dane mierzą to, co mówi ich nazwa?
 
-Bez wieku przenoszonych monet (CDD) albo bez premii Coinbase pełny model traci najwięcej. Podmieniamy każdą na wersję „oczyszczoną” i pytamy, jaka część jej wkładu zostaje (100% = tyle co oryginał, 0% = tyle co po usunięciu miary). **Próg ustalony z góry: co najmniej 50%.** Linia przerywana to placebo: 95% losowo przesuniętych w czasie szeregów CDD zostawia mniej niż ta wartość."""),
-    CODE("""SP = J("swap_placebo_cdd"); ks = {"premia": J("premium_parts")["zachowana_czesc"], "czyste": J("cdd_clean")["zachowana_czesc"], "wiek": J("cdd_bands")["zachowana_czesc"]}
-A = [("Premia bez kursu USDT", ks["premia"]["bez USDT"]), ("Sam kurs USDT", ks["premia"]["sam USDT"]), ("Premia w sesji USA", ks["premia"]["sesja USA"]), ("Premia poza sesją USA", ks["premia"]["poza sesją"])]
+Bez wieku przenoszonych monet (CDD) albo bez premii Coinbase pełny model traci najwięcej. Podmieniamy każdą na wersję „oczyszczoną” i pytamy, jaka część jej wkładu zostaje (100% = tyle co oryginał, 0% = tyle co po usunięciu miary). **Próg ustalony z góry: co najmniej 50%.** Linia przerywana to placebo: 95% losowo przesuniętych w czasie szeregów (premii po lewej, CDD po prawej) zostawia mniej niż ta wartość.
+
+Kursy stablecoinów w miejscu premii sprawdzają, czy chodzi o samego Tethera (USDT), czy ogólnie o dolary w krypto. USDC i DAI dodano 31.12.2026 (`src/risk/stablecoin_parts.py`)."""),
+    CODE("""SP, SPp, SPu, SC = J("swap_placebo_cdd"), J("swap_placebo_coinbase_premium_pct"), J("swap_placebo_coinbase_premium_pct_usdc"), J("stablecoin_parts")["zachowana_czesc"]; ks = {"premia": J("premium_parts")["zachowana_czesc"], "czyste": J("cdd_clean")["zachowana_czesc"], "wiek": J("cdd_bands")["zachowana_czesc"]}
+A = [("Premia bez kursu USDT", ks["premia"]["bez USDT"]), ("Sam kurs USDT", ks["premia"]["sam USDT"]), ("Premia w sesji USA", ks["premia"]["sesja USA"]), ("Premia poza sesją USA", ks["premia"]["poza sesją"]),
+     ("Sam kurs USDC", SC["sam USDC"]), ("USDT wobec USDC", SC["USDT wobec USDC"]), ("Sam kurs DAI (78% dni)", SC["sam DAI"])]
 Bb = [("CDD bez znanych przetasowań giełd", ks["czyste"]["bez znanych"]), ("CDD bez wszystkich skoków", ks["czyste"]["bez skoków"]), ("CDD bez zwykłych przeniesień", ks["wiek"]["bez przeniesień"]), ("Monety do 155 dni", ks["wiek"]["do 155 dni"]),
      ("Monety 155–365 dni", ks["wiek"]["155-365 dni"]), ("Monety 1–2 lata", ks["wiek"]["1-2 lata"]), ("Monety 2–5 lat", ks["wiek"]["2-5 lat"]), ("Monety ponad 5 lat", ks["wiek"]["5+ lat"])]
-fig, axs = plt.subplots(1, 2, figsize=(12, 3.9), gridspec_kw={"wspace": 0.75})
+fig, axs = plt.subplots(1, 2, figsize=(12.6, 3.9), gridspec_kw={"wspace": 0.95})
 for ax, D, ttl, c in ((axs[0], A, "Premia Coinbase", ORANGE), (axs[1], Bb, "Wiek przenoszonych monet (CDD)", BLUE)):
     y = np.arange(len(D))[::-1]; v = [100 * x for _, x in D]; ax.barh(y, v, color=c, height=0.6); ax.set_yticks(y, [n for n, _ in D]); ax.set_xlim(0, 112); ax.grid(axis="y", visible=False)
     for i, x in zip(y, v): ax.text(x + 1.5, i, f"{x:.0f}%", va="center", color=INK, fontsize=9)
     ax.set_title(ttl); ax.set_xlabel("zachowana część wkładu miary (%)")
-axs[1].axvline(100 * SP["p95"], color=INK, lw=1, ls="--"); axs[1].text(100 * SP["p95"] + 1, len(Bb) - 0.42, "placebo 95%", fontsize=8, color=INK2)
+for ax, D, q in ((axs[0], A, SPp), (axs[1], Bb, SP)): ax.axvline(100 * q["p95"], color=INK, lw=1, ls="--"); ax.text(100 * q["p95"] + 1, len(D) - 0.42, "placebo 95%", fontsize=8, color=INK2)
 plt.show()
+print(f"Kurs USDC przesunięty w czasie ({SPu['n']} losowań): zostaje zwykle {100 * SPu['mediana']:.0f}%, najwyżej {100 * SPu['max']:.0f}%")
 b = pd.concat([etf("premium_parts"), etf("cdd_clean").drop(index="pełny model"), etf("cdd_bands").drop(index=["pełny model", "bez CDD"])]); b["zmiana vs HAR + rynek"] = fmt(b); b[["zmiana vs HAR + rynek"]]"""),
     MD("""### Pozycje największych traderów: czy druga giełda mówi to samo?
 
@@ -79,7 +83,7 @@ ax.set_xticks(x, z["opoznienie_dni"]); ax.set_xlim(-0.6, len(z) + 0.45); ax.set_
 t = pd.DataFrame(o["miary"]).set_index("miara")[["mediana_ilorazu", "rozrzut_log", "autokorelacja_30d", "zmiana_a_zwrot_tego_dnia", "poziom_a_zwrot_7_dni_wczesniej"]]
 t.columns = ["typowa proporcja", "rozrzut (log)", "podobieństwo po 30 dniach", "zmiana a zwrot tego dnia", "poziom a zwrot z 7 dni"]; display(t.round(2))
 print("Korelacja Binance–OKX w kolejnych półroczach:", ", ".join(f"{x['polrocze']}: {pl_num(x['korelacja'], 2)}" for x in o["polrocza"]))"""),
-    MD("""**Dziura w danych z 2022 r.** Binance nie podaje tej miary prawie przez cały 2022 r.: pola w plikach źródłowych są puste. Sprawdzamy, czy to dlatego H8 nie działa przed ETF-ami (`src/risk/positioning_gap.py`; opis, podział dodany po znalezieniu luki)."""),
+    MD("""**Dziura w danych z 2022 r.** W panelu brakuje tej miary prawie przez cały 2022 r., bo pola w plikach źródłowych Binance były puste. Sprawdzamy, czy to dlatego H8 nie działa przed ETF-ami (`src/risk/positioning_gap.py`; opis, podział dodany po znalezieniu luki)."""),
     CODE("""PG = J("positioning_gap"); t = pd.DataFrame(PG["wyniki"]); print(f"Brak miary: {PG['luka_dni']} dni między {PG['luka_okres'][0]} a {PG['luka_okres'][1]}")
 pd.DataFrame({"dni": t["dni"], "liczba dni": t["n"], "w tym z miarą": t["dni_z_miara"], "zmiana straty H8 (%)": t["zmiana_straty_pct"].map(lambda v: pl_num(v, 2)), "przedział 90%": t["ci90"].map(lambda c: f"{pl_num(c[0], 2)} do {pl_num(c[1], 2)}")})"""),
     MD("""**Luka nie tłumaczy słabego wyniku.** Przed ETF-ami H8 przegrywa także w dniach, w których miara była dostępna (+0,96%), a najwyraźniej w 2021 r., przy pełnych danych (+2,34%). Lepszy był dopiero 2023 r. (−1,48%), ale przedział obejmuje zero."""),
@@ -209,7 +213,17 @@ for k, n in (("przed -> po", "uczone przed ETF-ami, sprawdzone po"), ("po -> prz
 for k, n in (("12 godzin", "średnia z 12 godzin końca doby"), ("tylko północ", "tylko północ UTC")):
     d = BY[k]; rows[(n, "dziś, po danych historycznych")] = d["po_historii"]; rows |= {(n, x): v for x, v in d["przyklady"].items() if isinstance(v, dict)}
 Q = pd.DataFrame(rows).T; pd.DataFrame({"P(H8 poprawia)": [f"{100 * v:.0f}%" for v in Q["p_poprawa"]], "P(poprawia o ponad 1%)": [f"{100 * v:.0f}%" for v in Q["p_poprawa_ponad_1pct"]], "95% przedział efektu": [f"{a:+.1f}% do {b:+.1f}%" for a, b in Q["przedzial_95"]]}, index=pd.MultiIndex.from_tuples(Q.index, names=["dane", "moment"]))"""),
-    MD("## 8. Wnioski\n\n_WNIOSKI_"),
+    MD("""## 8. Czy to ma znaczenie dla zwykłego portfela?
+
+Większość inwestorów trzyma w Bitcoinie tylko małą część pieniędzy. Bierzemy portfel akcji S&P 500 i obligacji USA (60:35) z różnym udziałem Bitcoina i liczymy jego ryzyko dwa razy: raz z prognozą ryzyka BTC tylko z rynku, raz z H8. Reszta jest identyczna. To opis, nie test; reguły zapisano przed uruchomieniem. Obligacje są przybliżone z rentowności 10-letniej, a weekendy pominięte. Kod: `src/risk/portfolio_weight.py`."""),
+    CODE("""PW = pd.DataFrame(J("portfolio_weight")["wyniki"]); e = PW[PW["okres"] == "po ETF"]; u = [f"{100 * w:.0f}%" for w in e["udzial_btc"]]
+fig, axs = plt.subplots(1, 2, figsize=(11.5, 3.6), gridspec_kw={"wspace": 0.3}); x = np.arange(len(e))
+axs[0].bar(x, e["roznica_VaR_mediana_proc"], color=BLUE, width=0.6); axs[0].set_title("O ile H8 zmienia VaR portfela (mediana, %)")
+axs[1].bar(x, e["zmiana_fz0"], color=ORANGE, width=0.6); axs[1].axhline(0, color=INK2, lw=0.8); axs[1].set_title("Zmiana straty prognozy (w dół = H8 lepsza)")
+for ax in axs: ax.set_xticks(x, u); ax.set_xlabel("udział Bitcoina w portfelu"); ax.grid(axis="x", visible=False)
+plt.show()
+pd.DataFrame({"okres": PW["okres"], "udział BTC": [f"{100 * w:.0f}%" for w in PW["udzial_btc"]], "sesje": PW["sesje"], "typowy VaR 2,5% portfela (%)": PW["VaR_baza_mediana"], "H8 zmienia VaR o (mediana, %)": PW["roznica_VaR_mediana_proc"], "zmiana straty FZ0 (%)": PW["zmiana_fz0_proc"], "przekroczenia: rynek (%)": PW["przekroczenia_baza_proc"], "przekroczenia: H8 (%)": PW["przekroczenia_h8_proc"]}).style.format(precision=2).hide(axis="index")"""),
+    MD("## 9. Wnioski\n\n_WNIOSKI_"),
 ]
 
 if __name__ == "__main__":
