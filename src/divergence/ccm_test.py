@@ -9,7 +9,7 @@ Konwencja CCM (kluczowa — łatwa do pomylenia!):
 Statystyki i kontrola autokorelacji:
   - Dla każdej pary (warstwa, zmienność) liczymy oba kierunki na trzech epokach:
     2018–2026, przed ETF (< 2024-01-11) oraz po ETF (>= 2024-01-11).
-  - Test istotności: porównanie ρ(L_max) z rozkładem 199 surogatów z losową fazą Fouriera
+  - Test istotności: porównanie ρ(L_max) z rozkładem 1999 surogatów z losową fazą Fouriera
     (zachowują pełne widmo mocy i autokorelację, niszczą zsynchronizowaną zależność między szeregami).
   - Kryterium „prawdziwe CCM”: ρ(L_max) istotne względem surogatów (p_holm < 0,05) ORAZ
     zbieżność dodatnia Δρ = ρ(L_max) − ρ(L_min) > 0,05.
@@ -18,6 +18,9 @@ Poprawki z 31.12.2026 (po przeglądzie pierwszej wersji):
   - 1999 surogatów zamiast 199. Przy 199 najmniejsze możliwe p to 1/200, a po korekcie Holma na 10 testów dokładnie 0,05,
     więc warunek p_holm < 0,05 nigdy nie mógł być spełniony i wynik ujemny był przesądzony z góry;
   - sąsiedzi nie mogą pochodzić z najbliższych dni (okno Theilera, domyślnie 7 dni). Bez tego „podobny stan rynku" to często po prostu wczoraj.
+
+  - korekta Holma obejmuje wszystkie 30 testów naraz. Wcześniej była liczona osobno w każdym z trzech okresów i jeden związek
+    (zmienność -> instytucje po ETF-ach) wychodził przez to istotny: p Holma 0,04 w obrębie okresu, 0,12 na całości.
 
 CCM zakłada układ deterministyczny z małą liczbą zmiennych. Rynek nim nie jest, więc to najwyżej sygnał pomocniczy, a nie dowód przyczynowości.
 
@@ -259,12 +262,10 @@ def main() -> None:
     for (p_name, lay, direction, _, _, _), r in zip(tasks, res_list):
         rows.append({"okres": p_name, "warstwa": lay, "kierunek": direction, **r})
 
-    # Korekta Holma osobno w obrębie okresu (10 testów na okres)
-    for p_name in periods:
-        idxs = [i for i, r in enumerate(rows) if r["okres"] == p_name]
-        for i, ph in zip(idxs, _holm([rows[i]["p_surr"] for i in idxs])):
-            rows[i]["p_holm"] = ph
-            rows[i]["ccm_istotne"] = bool(ph < 0.05 and rows[i]["delta_rho"] > 0.05)
+    # Korekta Holma na wszystkie testy naraz (5 wskaźników x 2 kierunki x 3 okresy = 30)
+    for r, ph in zip(rows, _holm([r["p_surr"] for r in rows])):
+        r["p_holm"] = ph
+        r["ccm_istotne"] = bool(ph < 0.05 and r["delta_rho"] > 0.05)
 
     os.makedirs(os.path.dirname(OUT_JSON), exist_ok=True)
     payload = {
