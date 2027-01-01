@@ -1,7 +1,7 @@
 """Block-length and quarter-deletion sensitivity for the post-ETF H8 forecast comparison.
 
 This is an exploratory diagnostic on the already generated one-day VaR/ES forecasts. It does
-not refit models, change the preregistered primary test, or replace the global 92-test registry.
+not refit models, change the preregistered primary test, or replace the global test registry.
 
 Run from the repository root:
     python -m src.risk.h8_block_sensitivity --bootstrap 5000

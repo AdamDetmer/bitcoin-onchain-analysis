@@ -32,7 +32,7 @@ Dokument uzupełniający [pomysly_i_notatki.md](pomysly_i_notatki.md) (stan proj
 | 50 | Pytania recenzenta | ✅ | 17 pytań z odpowiedziami na naszych liczbach | `thesis/raport/pytania_recenzenta.md` |
 | 45 | Liczby do LaTeXa z wyników | ✅ | 28 makr generowanych jednym poleceniem | `src/summary/export_latex.py` |
 | 46 | Studia kryzysów | ✅ | 12 najgorszych dni od 2021 r.: VaR 1% przebity 6 razy (HAR + rynek), 8 (H8), 10 (GARCH-t), 11 (historia); niezgoda podwyższona dzień wcześniej w 11 z 12 | `src/risk/crises.py`, notebook 16 |
-| 47 | Poprawka przy zależnych testach | ✅ | po Benjaminim-Yekutielim zostają 3 z 92 testów | `src/summary/test_registry.py` |
+| 47 | Poprawka przy zależnych testach | ✅ | po Benjaminim-Yekutielim zostają 3 z 97 testów | `src/summary/test_registry.py` |
 | 8, 9, 11, 13, 15, 22, 23, 25, 27, 31, 32, 33, 40, 42 | Pokrywają się z częścią IV | — | stan i wyniki w `pomysly_i_notatki.md` | — |
 | 12, 19, 20, 24, 26 | Pokrywają się z częścią IV | — | 12 czeka na `SEC_USER_AGENT`, reszta zrobiona | — |
 | 18, 48 | Etykiety dwóch osób, przebudowa tez | ⏳ | po stronie autora i promotora | — |

@@ -1,6 +1,6 @@
 # Wyniki negatywne
 
-Pytania z testem ustalonym przed policzeniem, w których wynik nie jest istotny: **71 z 92** testów głównych. Po poprawce na liczbę testów (Benjamini–Hochberg, 5%) istotnych zostaje 4, a po ostrzejszej, ważnej przy dowolnej zależności testów (Benjamini–Yekutieli), 3. Tabelę tworzy `src/summary/negative_results.py` z rejestru testów.
+Pytania z testem ustalonym przed policzeniem, w których wynik nie jest istotny: **76 z 97** testów głównych. Po poprawce na liczbę testów (Benjamini–Hochberg, 5%) istotnych zostaje 4, a po ostrzejszej, ważnej przy dowolnej zależności testów (Benjamini–Yekutieli), 3. Tabelę tworzy `src/summary/negative_results.py` z rejestru testów.
 
 Przy H8 efekt to zmiana straty prognozy VaR/ES; minus oznacza poprawę. „Nieistotny” nie znaczy „zerowy”: testy mają ograniczoną moc, szczególnie po ETF-ach (1076 dni).
 
@@ -35,6 +35,7 @@ Przy H8 efekt to zmiana straty prognozy VaR/ES; minus oznacza poprawę. „Nieis
 |---|---|---|---|
 | Związek grup z ryzykiem zmienił się po ETF-ach (30 dni) | – | 0,53 | Brak dowodu na trwałą zmianę w horyzoncie miesiąca. |
 | Przepływ informacji instytucje -> tłum wzrósł po ETF-ach | +2,68 mbit | 0,32 | Kierunek zgodny z hipotezą, ale dowód za słaby. |
+| Nastroje lub niezgoda wpływają na zmienność (CCM) | +0,09 | 0,35 | Metoda nieliniowa nie znajduje wpływu żadnej z grup ani niezgody na zmienność. |
 
 ## H7
 
@@ -90,6 +91,9 @@ Przy H8 efekt to zmiana straty prognozy VaR/ES; minus oznacza poprawę. „Nieis
 | Alarm H8 dla zakupu opcji put | +1,19 pkt % rocznie | 0,17 | Lepsza prognoza ryzyka nie przekłada się na opłacalne zabezpieczenie: opcje kosztują więcej, niż dają. |
 | Nastroje z Bitcoina a ryzyko Solany | −1,15% | 0,15 | Znak właściwy i wynik lepszy niż dla nastrojów przesuniętych w czasie, ale za słaby wobec samego rynku. |
 | Strach i przekonanie o krachu z LLM zamiast nastrojów | +1,34% | 0,95 | Emocje odczytane z postów nie mówią nic o ryzyku; także bardziej szczegółowe pytania do LLM nie ratują tekstów. |
+| H8 z karą L1 w ogonie vs zwykła H8 | +0,41% | 0,99 | Ograniczenie wag osłabia H8 po ETF-ach; pomaga tylko w dniach stresu. |
+| H8 na mocniejszej bazie, z karą L1 (wybrana z 8 wariantów), 2021-2026 | −1,09% | 0,07 (na granicy) | Najlepszy wariant dostrojonej H8, ale wybrany po obejrzeniu wyników; po poprawce na 8 wariantów jest tuż za granicą. Kandydat do sprawdzenia na nowych danych. |
+| H8 + cztery sygnały naraz (rozjazd fundingu, górnicy, opłaty, cisza) | +4,41% | 0,92 | Dodatkowe sygnały tylko dokładają szumu; żaden osobno też nie pomaga. |
 
 ## H4
 
@@ -129,6 +133,7 @@ Przy H8 efekt to zmiana straty prognozy VaR/ES; minus oznacza poprawę. „Nieis
 | Pytanie | Efekt | p | Co z tego wynika |
 |---|---|---|---|
 | TimesFM 3,0 vs HAR + rynek + warstwy (1 dzień) | +7,69% | 0,21 | Duży model nie jest lepszy od prostej regresji. |
+| Cechy przepływu zleceń poprawiają prognozę zmienności | −0,52% | 0,63 | Średnia wielkość i liczba transakcji nie mówią nic ponad to, co jest już w cenach i obrocie. |
 
 ## Oceniane progiem, a nie wartością p
 

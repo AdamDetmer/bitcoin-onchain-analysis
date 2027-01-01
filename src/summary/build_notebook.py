@@ -253,7 +253,7 @@ g = lambda m: {"testy": int(m.sum()), "p < 0,05": int((R.loc[m, "p"] < 0.05).sum
 pd.DataFrame({"wszystkie": g(R["p"] >= 0), "H8": g(h8), "pozostałe hipotezy": g(~h8)}).T"""),
     MD("""**Wniosek:** to nie jest sam szum. Wyników z p < 0,05 jest 21, a przypadek dałby ok. 5; poza H8 jest ich 6 zamiast ok. 2. Wśród istotnych 17 z 21 ma p < 0,025, a przy samym przypadku byłaby to połowa. Jednocześnie wyników z p > 0,5 jest tyle, że z grubsza **dwie trzecie sprawdzonych pytań prawdopodobnie nie ma żadnego efektu**.
 
-**Czego ten wykres nie dowodzi:** testy są zależne. 58 z 92 dotyczy H8 i korzysta z tych samych dni, więc 15 udanych testów H8 to jeden wynik sprawdzony na wiele sposobów, a nie 15 dowodów. Dlatego o tym, co zostaje, decyduje poprawka na liczbę testów (4 z 92), a nie ten obrazek. Klasycznego wykresu lejkowego nie robimy, bo efekty są w różnych jednostkach.
+**Czego ten wykres nie dowodzi:** testy są zależne. 61 z 97 dotyczy H8 i korzysta z tych samych dni, więc 15 udanych testów H8 to jeden wynik sprawdzony na wiele sposobów, a nie 15 dowodów. Dlatego o tym, co zostaje, decyduje poprawka na liczbę testów (4 z 97), a nie ten obrazek. Klasycznego wykresu lejkowego nie robimy, bo efekty są w różnych jednostkach.
 
 ## 7. Ile kosztuje model, a ile daje
 
@@ -323,7 +323,7 @@ pd.DataFrame({"czas": t["sekundy"].map(czas).to_numpy(), "sprzęt": t["sprzet"].
 
 **H8 w wersji 2 (na żywo od 25.12.2026):** średnia H8 i cen opcji, bez nastrojów w stresie, z osobną prerejestracją i jedną oceną po 31.12.2028. Na historii po ETF-ach −1,7% wobec tej samej średniej bez nastrojów (p = 0,009). To nie jest dowód, bo składniki wybrano po obejrzeniu ich wyników, a wobec wersji 1 poprawa jest nieistotna (−0,4%, p = 0,21).
 
-**Rejestr wszystkich testów:** 92 testy główne, 21 z p < 0,05. Po poprawce na ich liczbę (Benjamini–Hochberg) zostają 4: CPI podnosi zmienność, jastrzębie dane obniżają cenę, H8 lepsza od EVT-GARCH oraz placebo dla H8. H5 (p = 0,004 po kalibracji, q ≈ 0,058) i główny test H8 (q ≈ 0,062) są tuż za granicą. Trzy główne wyniki (H8, H5, H3) powtórzono osobnym kodem z tym samym rezultatem. Wyniki negatywne: `thesis/raport/wyniki_negatywne.md`.
+**Rejestr wszystkich testów:** 97 testów głównych, 21 z p < 0,05. Po poprawce na ich liczbę (Benjamini–Hochberg) zostają 4: CPI podnosi zmienność, jastrzębie dane obniżają cenę, H8 lepsza od EVT-GARCH oraz placebo dla H8. H5 (p = 0,004 po kalibracji, q ≈ 0,061) i główny test H8 (q ≈ 0,065) są tuż za granicą. Trzy główne wyniki (H8, H5, H3) powtórzono osobnym kodem z tym samym rezultatem. Wyniki negatywne: `thesis/raport/wyniki_negatywne.md`.
 
 **Słabości, nad którymi pracujemy**
 - sentyment postów pochodzi z gotowego modelu; własny nie okazał się lepszy, a ręcznych etykiet naszych postów jeszcze nie ma,

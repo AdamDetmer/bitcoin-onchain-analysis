@@ -15,6 +15,11 @@ PCT = "%"
 # pytanie: (jednostka efektu, co z tego wynika)
 WHY = {
     "Ton postów przewiduje zwrot w 7 dni": ("", "Nastroje nie dają przewidywać kierunku ceny; ewentualny związek jest odwrotny i słaby."),
+    "Cechy przepływu zleceń poprawiają prognozę zmienności": (PCT, "Średnia wielkość i liczba transakcji nie mówią nic ponad to, co jest już w cenach i obrocie."),
+    "H8 z karą L1 w ogonie vs zwykła H8": (PCT, "Ograniczenie wag osłabia H8 po ETF-ach; pomaga tylko w dniach stresu."),
+    "H8 na mocniejszej bazie, z karą L1 (wybrana z 8 wariantów), 2021-2026": (PCT, "Najlepszy wariant dostrojonej H8, ale wybrany po obejrzeniu wyników; po poprawce na 8 wariantów jest tuż za granicą. Kandydat do sprawdzenia na nowych danych."),
+    "H8 + cztery sygnały naraz (rozjazd fundingu, górnicy, opłaty, cisza)": (PCT, "Dodatkowe sygnały tylko dokładają szumu; żaden osobno też nie pomaga."),
+    "Nastroje lub niezgoda wpływają na zmienność (CCM)": ("", "Metoda nieliniowa nie znajduje wpływu żadnej z grup ani niezgody na zmienność."),
     "Nastrój tłumu zmienia prawdopodobieństwo przejścia reżimu": ("", "Sam nastrój nie zapowiada zmiany reżimu; robi to dopiero niezgoda między grupami (H5)."),
     "Związek grup z ryzykiem zmienił się po ETF-ach (30 dni)": ("", "Brak dowodu na trwałą zmianę w horyzoncie miesiąca."),
     "Przepływ informacji instytucje -> tłum wzrósł po ETF-ach": ("mbit", "Kierunek zgodny z hipotezą, ale dowód za słaby."),

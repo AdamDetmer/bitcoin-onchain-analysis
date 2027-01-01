@@ -2,14 +2,14 @@
 
 Plik tworzy `python -m src.summary.number_check`. Zasady są opisane na początku skryptu, a źródło każdej liczby w `mapa_kontroli_liczb.csv`.
 
-Sprawdzono **1030** liczb: zgodne **1030**, niezgodne **0**. Bez źródła: **97**.
+Sprawdzono **1032** liczb: zgodne **1032**, niezgodne **0**. Bez źródła: **100**.
 
 | Plik | Zgodne | Niezgodne | Bez źródła | Opisowe (niesprawdzane) |
 |---|---:|---:|---:|---:|
 | src/risk/conclusions.py | 61 | 0 | 15 | 77 |
 | src/regimes/conclusions.py | 49 | 0 | 3 | 65 |
 | src/divergence/conclusions.py | 36 | 0 | 4 | 56 |
-| src/etf/conclusions.py | 43 | 0 | 3 | 52 |
+| src/etf/conclusions.py | 43 | 0 | 6 | 52 |
 | src/forecast/conclusions.py | 56 | 0 | 14 | 90 |
 | src/macro/conclusions.py | 57 | 0 | 5 | 56 |
 | src/textinfo/conclusions.py | 48 | 0 | 6 | 53 |
@@ -19,7 +19,7 @@ Sprawdzono **1030** liczb: zgodne **1030**, niezgodne **0**. Bez źródła: **97
 | src/risk/robust_conclusions.py | 62 | 0 | 8 | 54 |
 | src/risk/extra_conclusions.py | 12 | 0 | 0 | 18 |
 | src/risk/inside_conclusions.py | 112 | 0 | 4 | 81 |
-| src/risk/second_list_conclusions.py | 21 | 0 | 1 | 21 |
+| src/risk/second_list_conclusions.py | 23 | 0 | 1 | 24 |
 | src/meta_risk/event_conclusions.py | 168 | 0 | 11 | 132 |
 | thesis/raport/pytania_recenzenta.md | 100 | 0 | 8 | 98 |
 | thesis/raport/karta_modelu.md | 28 | 0 | 0 | 24 |
@@ -59,6 +59,9 @@ Liczby wyglądające na wynik, dla których nie wskazano źródła. Nie są prze
 - src/divergence/conclusions.py:19, **80%**: „… z lat 2018–2021; teraz średnie liczone są przy co najmniej 80% dni okna. Ta poprawka osłabiła wynik d…”
 - src/divergence/conclusions.py:19, **2,4**: „… wynik dla rozrzutu ponad poziomami indeksów (wcześniej t ≈ 2,4) i wzmocniła różnice kierunkowe. **Ogr…”
 - src/etf/conclusions.py:9, **0,001**: „…ucje wyprzedzają tłum w sensie Grangera w obu okresach (p < 0,001), a po ETF-ach także wieloryby wyprzedz…”
+- src/etf/conclusions.py:9, **0,04**: „…silniejsze przepływy idą od ceny: zwrot BTC → tłum (p Holma 0,04 przed ETF-ami i 0,07 po nich), a po ETF…”
+- src/etf/conclusions.py:9, **0,07**: „…idą od ceny: zwrot BTC → tłum (p Holma 0,04 przed ETF-ami i 0,07 po nich), a po ETF-ach także zwrot → in…”
+- src/etf/conclusions.py:9, **0,04**: „…07 po nich), a po ETF-ach także zwrot → instytucje (p Holma 0,04). Nastroje raczej podążają więc za ceną…”
 - src/etf/conclusions.py:11, **0,07**: „…lu istotnie (LR ≈ 2,5, p ≈ 0,28; przed poprawieniem cen p ≈ 0,07). Przed ETF-ami wyższy rozrzut zwiększa…”
 - src/etf/conclusions.py:13, **0,26**: „…ają (t ≈ 0,4; korelacja z pozycjami top traderów Binance ≈ −0,26) — sygnał jest specyficzny dla dużych t…”
 - src/forecast/conclusions.py:3, **0,04**: „…ględem samego rynku jest istotna w teście Clarka-Westa (p ≈ 0,04), choć nie w ostrożniejszym teście Dieb…”
@@ -163,11 +166,11 @@ Wypisane do ręcznego przejrzenia: te zdania nie mogą obiecywać więcej, niż 
 - src/risk/robust_conclusions.py:15: Bez tych dwóch tygodni nastroje przed ETF-ami nadal lekko szkodzą (+0,6%; sprawdzone po obejrzeniu wykresu).
 - thesis/raport/dziennik_i_plan.md:13: | **H8 (główna)** — modele ryzyka z sentymentem i reżimem lepsze poza próbą | 🟡 słabe potwierdzenie, tylko po ETF-ach | Dane 5-min i rynek opcji: −4–17% straty VaR–ES względem standardu.
 - thesis/raport/dziennik_i_plan.md:13: W turnieju zmienności warstwy przy 30 dniach pomagają tylko po ETF-ach (−10%), przed ETF-ami szkodzą (+24%).
-- thesis/raport/dziennik_i_plan.md:18: | H5 — rozbieżność steruje przejściami reżimów | 🟡 w próbie tak, poza próbą tylko po ETF-ach | p = 0,004 po kalibracji (teoretyczne 0,001); q ≈ 0,058; bez top_pos_ls p = 0,02 (od 2021: 0,28).
+- thesis/raport/dziennik_i_plan.md:18: | H5 — rozbieżność steruje przejściami reżimów | 🟡 w próbie tak, poza próbą tylko po ETF-ach | p = 0,004 po kalibracji (teoretyczne 0,001); q ≈ 0,061; bez top_pos_ls p = 0,02 (od 2021: 0,28).
 - thesis/raport/porownanie_z_literatura.md:9: Niezgoda przed sesją wiąże się z zakresem dziennym BTC (0,0033; istotne na 1%), ale nie pozwala przewidzieć skrajnie ujemnych zwrotów. | Zgodne z nami: ich próba kończy się przed ETF-ami, a u nas w tym okresie warstwy też nie poprawiają VaR/ES.
 - thesis/raport/porownanie_z_literatura.md:52: Zastrzeżenia: przed ETF-ami te same nastroje pogarszają wynik (+1,7%), na całym okresie zmiana wynosi 0, a model H8 po ETF-ach nie różni się istotnie od lasu bez nastrojów (−0,7%, p 0,22).
 - thesis/raport/preregistracja_h8v2.md:7: Wersja 1 pomaga tylko po wejściu ETF-ów, a w okresach stresu nastroje szkodzą.
 - thesis/raport/preregistracja_prognoz_na_zywo.md:7: Na danych historycznych efekt widać tylko po wejściu ETF-ów.
 - thesis/raport/pytania_recenzenta.md:40: Jednak w dniach, w których ta miara była dostępna, H8 przed ETF-ami też przegrywa z samym rynkiem (+0,96%), a w 2021 r. przy pełnych danych o 2,34%.
 - thesis/raport/pytania_recenzenta.md:54: Przed ETF-ami takiej trafności nie było (43% wobec 49%).
-- thesis/raport/pytania_recenzenta.md:71: Jest słabszy: p = 0,004 po kalibracji symulacją, q ≈ 0,058, czyli tuż za granicą poprawki, a poza próbą widać go tylko po wejściu ETF-ów.
+- thesis/raport/pytania_recenzenta.md:71: Jest słabszy: p = 0,004 po kalibracji symulacją, q ≈ 0,061, czyli tuż za granicą poprawki, a poza próbą widać go tylko po wejściu ETF-ów.

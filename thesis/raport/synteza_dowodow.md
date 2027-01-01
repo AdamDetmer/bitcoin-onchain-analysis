@@ -4,7 +4,7 @@
 
 ## Cały rejestr
 
-- Testów: **92**.
+- Testów: **97**.
 - Surowe `p < 0,05`: **21**.
 - Po korekcie Benjamini–Hochberga (`q_BH < 0,05`): **4**.
 - Po korekcie Benjamini–Yekutieli (`q_BY < 0,05`): **3**.
@@ -21,12 +21,12 @@ Wartości Romano–Wolfa z analiz szczegółowych dotyczą osobnych rodzin poró
 | H3 | 5 | 3 | 2 | 2 |
 | H4 | 2 | 1 | 0 | 0 |
 | H5 | 3 | 1 | 0 | 0 |
-| H6 | 3 | 1 | 0 | 0 |
+| H6 | 4 | 1 | 0 | 0 |
 | H7 | 2 | 0 | 0 | 0 |
-| H8 | 58 | 15 | 2 | 1 |
+| H8 | 61 | 15 | 2 | 1 |
 | Kierunek | 3 | 0 | 0 | 0 |
 | Tekst | 7 | 0 | 0 | 0 |
-| Zmienność | 1 | 0 | 0 | 0 |
+| Zmienność | 2 | 0 | 0 | 0 |
 
 Globalne BH przechodzą w grupie H8 testy: `Placebo: przesunięte nastroje dają tyle samo`, `H8 vs EVT-GARCH`. Nie ma wśród nich testu głównego H8 pokazanego niżej.
 
@@ -34,7 +34,7 @@ Globalne BH przechodzą w grupie H8 testy: `Placebo: przesunięte nastroje dają
 
 | Porównanie | Efekt z rejestru | Surowe p | Globalne q BH | Globalne q BY |
 |---|---:|---:|---:|---:|
-| Nastroje i niezgoda poprawiają VaR/ES po ETF-ach (test główny) | −2,021 | 0,006 | 0,062 | 0,317 |
+| Nastroje i niezgoda poprawiają VaR/ES po ETF-ach (test główny) | −2,021 | 0,006 | 0,065 | 0,337 |
 
 Wniosek dla H8: wynik jest istotny bez korekty, ale nie przechodzi korekty obejmującej wszystkie testy główne w rejestrze.
 Wartość efektu jest podana dokładnie w jednostce zapisanej w rejestrze; dla głównego H8 oznacza zmianę łącznej straty FZ0 w procentach.

@@ -66,6 +66,19 @@ def placebo():
     return (1 + int((P.loc[P["shift"] != 0, "ogon_po"] <= r).sum())) / len(P), r
 
 
+def harplus():
+    """Wariant wybrany po obejrzeniu wyników, więc p po poprawce Šidáka na 8 porównanych modeli z nastrojami: H8, H8 (L1), trzy H8 + mikro,
+    HAR+_H8, HAR+_H8_L1 i HAR+_H8_L1_FZ0 (orderflow_risk, orderflow_robustness, harplus_l1_validation). Surowe p jest w poziomie 2."""
+    p, eff = rec("risk/harplus_l1_validation.json", test="HAR+_H8_L1_FZ0 vs REF", okres="2021–2026")()
+    return 1 - (1 - p) ** 8, eff
+
+
+def ccm():
+    """Najsilniejszy z 15 związków od nastrojów do zmienności, p po korekcie Holma na wszystkie 30 testów CCM."""
+    r = min((x for x in J("divergence/ccm_test.json")["results"] if x["kierunek"] == "warstwa -> vol"), key=lambda x: (x["p_holm"], x["p_surr"]))
+    return r["p_holm"], r["rho_Lmax"]
+
+
 ETF, G = {"okres": "po ETF"}, {"okres": "po ETF", "test": "główny"}
 # (hipoteza, pytanie, strony testu, funkcja)
 PRIMARY = [
@@ -161,6 +174,11 @@ PRIMARY = [
     ("H2", "Liczba wpisów na Farcasterze zapowiada zmienność (7 dni)", 2, rec("textinfo/farcaster.json", p="p", test="główny H2")),
     ("Kierunek", "Polymarket vs model (Brier)", 2, rec("risk/polymarket.json", p="p", test="główny")),
     ("Kierunek", "Drugi model oceniający sygnał trendu", 1, rec("risk/meta_label.json", test="główny")),
+    ("Zmienność", "Cechy przepływu zleceń poprawiają prognozę zmienności", 2, rec("risk/orderflow_risk.json", p="p_dwustronne", test="A główny: mikro vs REF", miara="QLIKE", **ETF)),
+    ("H8", "H8 z karą L1 w ogonie vs zwykła H8", 1, rec("risk/orderflow_risk.json", test="B główny: H8 (ogon L1) vs H8", **ETF)),
+    ("H8", "H8 na mocniejszej bazie, z karą L1 (wybrana z 8 wariantów), 2021-2026", 1, harplus),
+    ("H6", "Nastroje lub niezgoda wpływają na zmienność (CCM)", 1, ccm),
+    ("H8", "H8 + cztery sygnały naraz (rozjazd fundingu, górnicy, opłaty, cisza)", 1, rec("risk/small_signals.json", test="główny")),
 ]
 
 

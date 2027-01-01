@@ -871,7 +871,7 @@ def render_report(result: dict[str, object]) -> str:
         "`etf_flow_total_musd` nie ma obserwacji przed ETF-ami; wybrany T dla `top_pos_ls` leży w luce z 2022 r.; `gbtc_premium_pct` po ETF-ach jest celowo wyłączone z indeksu; przy `rv_bv` podstawiona wartość nadal daje skok równy zero po obcięciu `max(rv²−rv_bv², 0)`.",
         "", "## Daty dostępności", "",
         "Wariant prawdziwych dat publikacji jest policzony w `data/processed/risk/publication_lags.json`; po ETF-ach daje −2,52%. To osobna kontrola czasu dostępności, nie otwarta kwestia obecnej reprodukcji panelu.",
-        "", "Wynik jest kontrolą jakości, nie nowym dowodem na H8. Rejestr pozostaje przy 92 testach.", ""])
+        "", "Wynik jest kontrolą jakości, nie nowym dowodem na H8. Nie dodaje wiersza do rejestru testów.", ""])
     return "\n".join(lines)
 
 

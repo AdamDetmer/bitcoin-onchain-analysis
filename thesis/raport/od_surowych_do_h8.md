@@ -160,4 +160,4 @@ Końce miesięcy T od 2021-01-31 do 2026-11-30: 71 dat; własny kod identyczny d
 
 Wariant prawdziwych dat publikacji jest policzony w `data/processed/risk/publication_lags.json`; po ETF-ach daje −2,52%. To osobna kontrola czasu dostępności, nie otwarta kwestia obecnej reprodukcji panelu.
 
-Wynik jest kontrolą jakości, nie nowym dowodem na H8. Rejestr pozostaje przy 92 testach.
+Wynik jest kontrolą jakości, nie nowym dowodem na H8. Nie dodaje wiersza do rejestru testów.
