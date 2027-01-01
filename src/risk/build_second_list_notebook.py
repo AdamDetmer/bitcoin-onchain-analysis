@@ -15,7 +15,7 @@ NB_PATH = os.path.join("notebooks", "praca_17_druga_lista.ipynb")
 CELLS = [
     MD("""# Druga lista pomysłów
 
-Sześć prób z pliku `pomysly_i_notatki_2.md`, policzonych 24–25.12.2026:
+Sześć prób z pliku `pomysly_i_notatki_2.md`, policzonych 24–25.12.2026 (oraz jedna z trzeciej listy, sekcja 8):
 
 1. Czy wiek monet i premia Coinbase poprawiają prognozę ryzyka, którą daje rynek opcji?
 2. Czy alarm H8 pomaga zdecydować, kiedy kupić opcję put?
@@ -89,7 +89,14 @@ print("Średnie zwroty (%) według oceny:"); display(pd.DataFrame(N["srednie_pct
     CODE("""F = L("events/who_first"); T = pd.DataFrame(F["zrodla"]).query("grup >= 50").sort_values("pierwszy_pct"); y = np.arange(len(T))
 fig, ax = plt.subplots(figsize=(9.5, 3.8)); ax.errorbar(T["pierwszy_pct"], y, xerr=[T["pierwszy_pct"] - T["ci_lo"], T["ci_hi"] - T["pierwszy_pct"]], fmt="o", ms=8, color=BLUE, elinewidth=2); ax.axvline(50, color=INK2, lw=0.8, ls=":")
 ax.set_yticks(y, [f"{s} ({n})" for s, n in zip(T["zrodlo"], T["grup"])]); ax.grid(axis="y", visible=False); ax.set_xlabel("odsetek wspólnych wiadomości, w których źródło było pierwsze (%)"); ax.set_title(f"{F['wiadomosci']} wiadomości podanych przez co najmniej dwa źródła, od 05.2024"); fig.tight_layout(); plt.show()"""),
-    MD("## 8. Wnioski\n\n_WNIOSKI_"),
+    MD("""## 8. Cztery tanie sygnały ostrzegawcze (z trzeciej listy pomysłów)
+
+Do H8 dokładamy cztery sygnały: **rozjazd fundingu** (różnica kosztu dźwigni między Binance a Deribit), **kłopoty górników** (przychody z 30 dni na tle 60 dni), **opłaty w sieci** i **ciszę na Reddicie** (mało piszących osób). **Test główny jest jeden:** wszystkie cztery naraz. Cztery osobne testy zaostrzyłyby poprawkę na liczbę testów w całej pracy. Wiersze z pojedynczymi sygnałami są pomocnicze. Kod: `src/risk/small_signals.py`."""),
+    CODE("""Z = L("risk/small_signals"); g = pd.DataFrame(Z["tests"]); g["t"] = __import__("scipy.stats").stats.norm.ppf(g["p_jednostronne"])
+fig, ax = plt.subplots(figsize=(9.5, 3.2)); forest(ax, g, [w + (" (test główny)" if t else "") for w, t in zip(g["wariant"], g["test"])], "Po wejściu ETF-ów, 1076 dni (95% przedział)"); ax.set_xlabel("zmiana straty vs H8 (%), w lewo = lepiej"); fig.tight_layout(); plt.show()
+print("Czy sygnał zapowiada zmienność w kolejnych 7 dniach, ponad zmienność z przeszłości i opcje:")
+pd.DataFrame(Z["zmiennosc_7d"]).set_index("sygnal")[["beta", "t", "p"]].round(3)"""),
+    MD("## 9. Wnioski\n\n_WNIOSKI_"),
 ]
 
 if __name__ == "__main__":
