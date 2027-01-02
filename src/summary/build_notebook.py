@@ -255,6 +255,34 @@ pd.DataFrame({"wszystkie": g(R["p"] >= 0), "H8": g(h8), "pozostałe hipotezy": g
 
 **Czego ten wykres nie dowodzi:** testy są zależne. 61 z 97 dotyczy H8 i korzysta z tych samych dni, więc 15 udanych testów H8 to jeden wynik sprawdzony na wiele sposobów, a nie 15 dowodów. Dlatego o tym, co zostaje, decyduje poprawka na liczbę testów (4 z 97), a nie ten obrazek. Klasycznego wykresu lejkowego nie robimy, bo efekty są w różnych jednostkach.
 
+### Brak efektu czy za mało danych?
+
+Nieistotny wynik może znaczyć „efektu nie ma” albo „danych jest za mało”. Wykres rozdziela te przypadki dla testów, w których mierzymy zmianę straty prognozy. Kropka to zmierzona zmiana, kreska to zakres zgodny z danymi (90%). Im dalej w lewo sięga kreska, tym większa poprawa jest jeszcze możliwa."""),
+    CODE("""from src.summary.null_strength import VERDICTS
+NS = json.load(open("data/processed/summary/null_strength.json", encoding="utf-8"))
+T = pd.DataFrame(NS["testy"]).sort_values("najwieksza_poprawa_pct", ascending=False).reset_index(drop=True)
+cols = dict(zip(VERDICTS, (BLUE, AQUA, ORANGE)))
+names = {"wyklucza 1%": "poprawa o 1% wykluczona", "wyklucza 2%": "poprawa o 2% wykluczona", "nie rozstrzyga": "nie rozstrzyga"}
+fig, ax = plt.subplots(figsize=(11, 9.6))
+for v in VERDICTS:
+    t = T[T["wniosek"] == v]
+    lo, hi = t["zmiana_pct"] - 1.645 * t["blad_pct"], t["zmiana_pct"] + 1.645 * t["blad_pct"]
+    ax.hlines(t.index, lo, hi.clip(upper=4), color=cols[v], lw=2)
+    ax.scatter(t["zmiana_pct"].clip(upper=4), t.index, s=36, color=cols[v], edgecolor="#fcfcfb", linewidth=1, zorder=3, label=f"{names[v]} ({len(t)})")
+for i, r in T[T["zmiana_pct"] > 4].iterrows(): ax.annotate(f"{r['zmiana_pct']:+.1f}% →".replace(".", ","), (4, i), (-2, 5), textcoords="offset points", ha="right", va="bottom", fontsize=8, color=INK2)
+for x in (0, -1, -2): ax.axvline(x, color=INK2, lw=1, ls="-" if x == 0 else "--", zorder=0)
+ax.set_yticks(T.index); ax.set_yticklabels(T["pytanie"].str.replace(" (wybrana z 8 wariantów)", "", regex=False), fontsize=8); ax.set_ylim(-0.8, len(T) - 0.2); ax.set_xlim(-3.6, 4.15); ax.grid(axis="y", visible=False)
+ax.xaxis.set_major_formatter(plt.FuncFormatter(lambda v, _: f"{v:+.0f}%".replace("-", "−") if v else "0"))
+ax.set_xlabel("zmiana straty prognozy (w lewo: poprawa)"); ax.set_title(f"Negatywne testy prognoz ({len(T)}): jaka poprawa jest jeszcze możliwa")
+ax.legend(loc="lower right", fontsize=9); fig.tight_layout(); plt.show()
+pd.DataFrame([{"gdyby prawdziwy efekt H8 wynosił": f"{z['prawdziwy_efekt_pct']:.1f}%".replace(".", ","), "szansa na istotny wynik": f"{z['szansa_istotnosci']:.0%}",
+               "istotny wynik zawyża średnio": f"{z['zawyzenie']:.1f} raza".replace(".", ","), "dni do 80% szans": z["dni_na_80pct"], "czyli lat": f"{z['dni_na_80pct'] / 365.25:.1f}".replace(".", ",")} for z in NS["test_glowny"]["zawyzenie"]]).set_index("gdyby prawdziwy efekt H8 wynosił")"""),
+    MD("""**Wniosek: większość wyników negatywnych to prawdziwa informacja, a nie brak danych.** Z 45 takich testów 27 wyklucza poprawę nawet o 1%, a 12 kolejnych poprawę o 2%, czyli taką, jaką daje H8. Dotyczy to m.in. Ethereum, modeli z literatury, modeli foundation i wszystkich miar dokładanych do H8, także płynności, dźwigni i memecoinów. Tylko 6 testów niczego nie rozstrzyga, w tym ceny opcji poprawione o nastroje i ryzyko Solany; o nich nie wolno pisać, że efektu nie ma.
+
+**Druga strona: wynik główny H8 jest raczej zawyżony.** Jeśli prawdziwa poprawa to ok. 1,2% (mediana 2592 wariantów), test wykrywa ją w 44% przypadków, a gdy już wykryje, pokazuje średnio 1,6 raza za dużo. Zmierzone 2,0% nie kłóci się więc z ostrożnym szacunkiem 1,2%. Żeby taki efekt wykryć z szansą 80%, trzeba ok. 8 lat danych po ETF-ach, a są niecałe 3. **H8 nie da się więc dziś ani potwierdzić, ani obalić samym dokładaniem modeli; potrzeba czasu.**
+
+*Zastrzeżenia: to opis policzony po obejrzeniu wyników, a granica jest osobna dla każdego testu. Przy H8 na mocniejszej bazie kreska nie uwzględnia tego, że wybrano ją z 8 wariantów, więc wygląda lepiej, niż powinna. „Wykluczona poprawa” dotyczy sprawdzonego modelu, a nie każdego możliwego użycia danej miary.*
+
 ## 7. Ile kosztuje model, a ile daje
 
 Koszt to czas uczenia co miesiąc i prognoz na cały okres testu. Oś pozioma jest logarytmiczna: każda podziałka to dziesięć razy więcej obliczeń."""),
@@ -297,7 +325,101 @@ pd.DataFrame({"czas": t["sekundy"].map(czas).to_numpy(), "sprzęt": t["sprzet"].
 
 *Zastrzeżenia: test ma dwa lata, więc przy 7 i 30 dniach większość różnic między modelami nie jest istotna statystycznie (notebook 04). Procesor i karta to różny sprzęt, więc porównujemy rzędy wielkości. Czas na procesorze zmierzono dla trzech miesięcy i przeliczono na cały okres; czas na karcie pochodzi z prawdziwych przebiegów. Strojenie ustawień (np. siatka dostrajania Chronos-2) nie jest wliczone, więc modele złożone kosztują w praktyce więcej. Prognozy ryzyka z modeli foundation obejmują też lata 2019–2020 potrzebne do kalibracji.*
 
-## 8. Wniosek na dziś
+## 8. Stan rynku: spokój czy burza?
+
+Karta pokazuje, **jak jest dziś na tle ostatniego roku**. Kropka to miejsce dzisiejszej wartości wśród poprzednich 365 dni: po lewej najniższe, po prawej najwyższe. Szary pas to zwykły zakres. To opis, a nie prognoza ceny."""),
+    CODE("""from IPython.display import Markdown
+MS = json.load(open("data/processed/summary/market_state.json", encoding="utf-8"))
+pl = lambda v, n=1, s=False: f"{v:{'+' if s else ''},.{n}f}".replace(",", " ").replace(".", ",").replace("-", "−")
+dm = lambda s: f"{pd.Timestamp(s):%d.%m.%Y}"
+S = pd.DataFrame(MS["stan"]["miary"])
+fig, ax = plt.subplots(figsize=(11, 4.4))
+y = np.arange(len(S))[::-1]
+ax.barh(y, 100, height=0.34, color="#efeee8"); ax.barh(y, 60, left=20, height=0.34, color="#dcdbd3")
+hot = ~S["percentyl_rok"].between(20, 80)
+ax.scatter(S["percentyl_rok"], y, s=95, color=[ORANGE if h else BLUE for h in hot], edgecolor="#fcfcfb", linewidth=1.5, zorder=3, clip_on=False)
+for i, r in zip(y, S.itertuples()):
+    n = 2 if r.jednostka == "odch. std." else 1
+    ax.text(103, i, f"{pl(r.wartosc, n)}{'' if r.jednostka[0] == '%' else ' '}{r.jednostka}  (zwykle {pl(r.mediana_roku, n)})", va="center", fontsize=9, color=INK2)
+ax.set_yticks(y); ax.set_yticklabels(S["miara"]); ax.set_xlim(-2, 100); ax.grid(False); ax.spines["left"].set_visible(False); ax.tick_params(length=0)
+ax.set_xticks([0, 20, 80, 100]); ax.set_xticklabels(["najniżej\\nw roku", "20%", "80%", "najwyżej\\nw roku"])
+for c, l in ((ORANGE, "poza zwykłym zakresem"), (BLUE, "w zwykłym zakresie")): ax.scatter([], [], s=60, color=c, label=l)
+ax.legend(loc="lower left", bbox_to_anchor=(0, 1.0), ncol=2, fontsize=9); fig.suptitle(f"Stan rynku na {dm(S['dzien'].max())}", x=0.01, ha="left", fontsize=11, fontweight="bold")
+fig.tight_layout(); plt.show()
+g, v, c = MS["stan"]["rezim"], MS["stan"]["var5"], MS["stan"]["cena"]
+hi, lo = (", ".join(S.loc[S["poziom"] == w, "miara"].str.lower().str.replace("dvol", "DVOL").str.replace("btc", "BTC").str.replace("cdd", "CDD")) or "nic" for w in ("wysoko", "nisko"))
+Markdown(f'''**{'Burza' if g['burza'] else 'Spokój'}.** Model reżimów, który widzi tylko wcześniejsze tygodnie, dawał burzy {100 * g['p_burzy']:.0f}% szans w tygodniu do {dm(g['tydzien_do'])}. BTC kosztuje {pl(c['usd'], 0)} USD ({dm(c['dzien'])}).
+
+- **Niezwykle wysoko:** {hi}.
+- **Niezwykle nisko:** {lo}.
+- **Ryzyko według H8 na {dm(v['dzien'])}:** w jednym dniu na dwadzieścia strata powinna przekroczyć {pl(-v['wartosc'])}% (zwykle w ostatnim roku: {pl(-v['mediana_roku'])}%).''')"""),
+    MD("""Część miar przychodzi z opóźnieniem, więc ich ostatni dzień może być o 2–3 dni wcześniejszy. Ruch starych monet to wydane monety pomnożone przez ich wiek; duże wartości mogą też oznaczać porządkowanie portfeli przez giełdy, a nie sprzedaż.
+
+### Które informacje pomagają w spokoju, a które w burzy?
+
+Dla każdego dnia pytamy, o ile dana informacja zmienia stratę prognozy VaR i ES (minus = lepiej). Dzień zaliczamy do burzy tylko na podstawie danych znanych dzień lub tydzień wcześniej, na dwa sposoby: według modelu reżimów i według rynku opcji (DVOL wyższy niż przez 80% wcześniejszej historii)."""),
+    CODE("""W, N = pd.DataFrame(MS["spokoj_burza"]["wyniki"]), pd.DataFrame(MS["spokoj_burza"]["liczebnosc"]).set_index(["stan", "okres"])
+lab = {"DVOL": "DVOL (ponad HAR)", "HAR + rynek": "cały rynek z DVOL (ponad HAR)", "on-chain": "on-chain (ponad HAR + rynek)", "niezgoda grup": "niezgoda grup (ponad HAR + rynek)", "H8": "H8: wszystko razem (ponad HAR + rynek)"}
+how = {"reżim": "Burza według modelu reżimów", "opcje": "Burza według rynku opcji"}
+fig, axes = plt.subplots(1, 2, figsize=(11, 3.9), sharey=True, sharex=True)
+for ax, (h, title) in zip(axes, how.items()):
+    w = W[(W["stan"] == h) & (W["okres"] == "2021–2026")].set_index("informacja").loc[list(lab)[::-1]]
+    for col, color, dy, name in (("spokoj", BLUE, 0.14, "spokój"), ("burza", ORANGE, -0.14, "burza")):
+        yy = np.arange(len(w)) + dy
+        ax.hlines(yy, [z[0] for z in w[col + "_zakres"]], [z[1] for z in w[col + "_zakres"]], color=color, lw=2)
+        ax.scatter(w[col], yy, s=55, color=color, edgecolor="#fcfcfb", linewidth=1.2, zorder=3, label=name)
+    ax.axvline(0, color=INK2, lw=1, zorder=0); ax.set_yticks(range(len(w))); ax.set_yticklabels([lab[k] for k in w.index]); ax.grid(axis="y", visible=False)
+    n = N.loc[(h, "2021–2026")]; ax.set_title(f"{title}\\n{n['dni_burzy']} dni burzy w {n['epizody']} epizodach, {n['dni_spokoju']} dni spokoju", fontsize=10)
+    ax.xaxis.set_major_formatter(plt.FuncFormatter(lambda v, _: f"{v:+.0f}%".replace("-", "−") if v else "0")); ax.set_xlabel("zmiana straty (w lewo: lepiej)")
+axes[0].legend(loc="center right", fontsize=9); fig.tight_layout(); plt.show()
+a = W[(W["okres"] == "2021–2026")].pivot(index="informacja", columns="stan", values=["spokoj", "burza"]); e = W[(W["stan"] == "reżim") & (W["okres"] == "po ETF-ach")].set_index("informacja")
+T = pd.DataFrame({("model reżimów, 2021–2026", "spokój"): a[("spokoj", "reżim")], ("model reżimów, 2021–2026", "burza"): a[("burza", "reżim")], ("rynek opcji, 2021–2026", "spokój"): a[("spokoj", "opcje")], ("rynek opcji, 2021–2026", "burza"): a[("burza", "opcje")],
+                  ("model reżimów, po ETF-ach", "spokój"): e["spokoj"], ("model reżimów, po ETF-ach", "burza"): e["burza"]}).loc[list(lab)].rename(index=lab)
+T.index.name = None
+T.map(lambda v: pl(v, 1, True) + "%")"""),
+    MD("""*Kreska to zakres po usunięciu dowolnego jednego epizodu, a nie przedział ufności. Według opcji po ETF-ach były tylko 3 dni burzy, więc tej kolumny nie pokazujemy.*
+
+**Wniosek: średnia rzeczywiście ukrywa różnice, ale burz jest za mało, by coś udowodnić.**
+
+- **H8 na całym okresie pomaga w spokoju, a nie w burzy.** Tak wychodzi przy obu definicjach, ale wynik w burzy jest chwiejny: po usunięciu jednego epizodu potrafi zmienić znak. Po ETF-ach różnica znika, a model pomaga w obu stanach.
+- **DVOL nie jest przydatniejszy w spokoju.** Według modelu reżimów daje więcej w burzy, według opcji nie daje w niej nic.
+- **Samo on-chain ani sama niezgoda nie poprawiają prognozy w spokoju.** Zysk daje dopiero cały zestaw H8.
+- **Ważne, kiedy rozpoznajemy burzę.** Gdy dzień stresu wyznacza DVOL z tego samego dnia (tak liczyliśmy wcześniej, notebook 13), szkoda H8 w stresie to 7,6 pkt. Gdy liczy się tylko to, co było wiadomo dzień wcześniej, zostaje 4,1 pkt. Resztę tworzy 17 dni, które trafiły do stresu dopiero przez tąpnięcie.
+
+To opis bez testów istotności. Nie wchodzi do rejestru i nie zmienia modeli.
+
+**Czy jest „kruchy spokój”, który zapowiada burzę?** Sprawdziliśmy trzy ostrzeżenia: premię opcyjną, ruch starych monet i dźwignię. Reguła „wystarczy jedno” nie działa: kruche są wtedy trzy czwarte spokojnych dni, a burza nie przychodzi po nich wyraźnie częściej. Coś zapowiada tylko **premia opcyjna** (DVOL wyraźnie wyższy od niedawnej zmienności), także na Ethereum. Ten trop wybraliśmy po obejrzeniu wyników, więc wymaga testu na nowych danych. Szczegóły: notebook 03, sekcja 6.
+
+### Dalsza droga
+
+Na Bitcoinie pytania „kiedy sygnał działa” nie da się szybko rozstrzygnąć, bo burz jest za mało. Na wielu monetach jest ich o dwa rzędy wielkości więcej."""),
+    CODE("""m = MS["wiele_monet"]
+Markdown(f'''| Od {dm(m['od'])} | Bitcoin | {m['monet']} innych monet |
+|---|---|---|
+| epizody wysokiej zmienności | {m['bitcoin']} | {pl(m['epizody'], 0)} |
+| w tym takie, które zaczęły się przy spokojnym Bitcoinie | – | {m['wlasne']} (w {m['tygodni_ze_startem_wlasnego']} różnych tygodniach) |
+
+*Epizod: zmienność z 7 dni wyższa niż przez 80% poprzedniego roku tej monety. Epizody różnych monet często wypadają razem, więc nie są niezależne; dlatego podajemy też liczbę tygodni.*''')"""),
+    MD("""### Czy sygnał dużych traderów działa na innych monetach?
+
+W H8 dużą część zysku dają pozycje największych traderów. Sprawdziliśmy to na 132 monetach, jednym testem z zasadami i kodem zamrożonymi przed obliczeniem (`thesis/raport/plan_testu_wielu_monet.md`). Pytanie: czy im bardziej duzi traderzy odbiegają od reszty kont, tym głębsze spadki grożą monecie następnego dnia?"""),
+    CODE("""CP = json.load(open("data/processed/risk/coin_panel.json", encoding="utf-8")); G = CP["glowny"]
+need = {x["c"]: x["zmiana_pct"] for x in json.load(open("data/processed/risk/coin_panel_power.json", encoding="utf-8"))["wyniki"]}
+Markdown(f'''| 2024–2026, średnio {G['monet_dziennie']:.0f} monet dziennie | Wynik | Gdyby sygnał działał (spadki głębsze o ok. 8%) |
+|---|---|---|
+| zmiana straty prognoz VaR i ES | {pl(G['zmiana_pct'], 3, True)}% | {pl(need[0.1], 3, True)}% |
+| o ile głębszy jest VaR 5% przy największej niezgodzie niż przy najmniejszej | {pl(CP['roznica_VaR5_pct'], 1, True)}% | ok. +8% |
+| wartość p | {pl(G['p'], 2)} | poniżej 0,05 |
+| lepszy od placebo | w {100 * CP['lepszy_od_placebo']:.0f}% z 200 losowań | w co najmniej 95% |
+
+**Werdykt według zamrożonej reguły: hipoteza {CP['werdykt']}.**''')"""),
+    MD("""Na innych monetach sygnał nie pomaga, a prognozę minimalnie pogarsza. Brak poprawy widać w każdym roku, zarówno wśród 40 monet o największym obrocie, jak i wśród pozostałych. Test miał 84% szans wykryć efekt tej wielkości, więc to nie jest kwestia za małej liczby danych.
+
+**Co to znaczy dla H8:** wynik z Bitcoina nie jest ogólną prawidłowością rynku kryptowalut. Zgadza się to z Ethereum, gdzie H8 też się nie powtórzyło. Test dotyczył jednak tylko pozycji największych traderów i porównywał monety między sobą. Nie sprawdzał całej H8 z trzema grupami i nie podważa samych liczb dla Bitcoina.
+
+Kolejnych testów tego sygnału na innych monetach nie planujemy. H8 czeka na nowe dane Bitcoina z testu na żywo.
+
+## 9. Wniosek na dziś
 
 > **Modele ryzyka z bogatszą informacją (dane 5-minutowe, rynek opcji) są wyraźnie lepsze od standardu, a nastroje trzech grup uczestników rynku dokładają małą poprawę prognoz ogona — po wejściu spotowych ETF-ów (H8, notebook 05).** Niezgoda między grupami jest miarą ryzyka, nie kierunku ceny (H4, H5). Przed ETF-ami ryzyko zapowiadała euforia tłumu; po nich dochodzi niezgoda, a instytucje silniej prowadzą tłum — ale formalny test tej zmiany jest nieistotny (H6, notebook 09).
 

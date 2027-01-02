@@ -334,7 +334,98 @@ for m in [m for m in ORDER if m in ls]:
     row.update({"AUC reżimu burzliwego": roc_auc_score(pt["truth"], pt[m]), "Brier": ((pt[m] - pt["truth"]) ** 2).mean()})
     rows.append(row)
 pd.DataFrame(rows).set_index("model")"""),
-    MD("""## 6. Wnioski
+    MD("""## 6. Prawdziwy i kruchy spokój
+
+Spokój może być różny. Sprawdzamy, czy spokojne dni z sygnałami ostrzegawczymi częściej kończą się burzą. Trzy ostrzeżenia, każde liczone tylko z danych znanych tego dnia:
+
+- **premia opcyjna:** DVOL wyższy od zmienności z 30 dni o ponad 8 pkt (ostrzej: 12),
+- **stare monety:** ich ruch większy niż przez 75% ostatniego roku (ostrzej: 80%),
+- **dźwignia:** otwarte pozycje w stosunku do BTC na giełdach wyższe niż przez 70% ostatniego roku (ostrzej: 75%).
+
+Burzę określamy na dwa sposoby: modelem tygodniowym z sekcji 2, szacowanym krocząco, albo zmiennością z 7 dni wyższą niż przez 80% ostatniego roku. Zasady zapisano przed obliczeniem (`src/summary/fragile_calm.py`). **To opis bez testów istotności, poza rejestrem 97 testów.**"""),
+    CODE("""FC = json.load(open("data/processed/summary/fragile_calm.json", encoding="utf-8"))
+FD = pd.read_parquet("data/processed/summary/fragile_calm_days.parquet").set_index("date").loc["2021":]
+pl = lambda v, n=1, s=False: f"{v:{'+' if s else ''},.{n}f}".replace(",", " ").replace(".", ",").replace("-", "−")
+STATE = [("spokój bez ostrzeżeń", "#dcdbd3"), ("spokój, 1 ostrzeżenie", "#f3c3aa"), ("spokój, 2 lub 3 ostrzeżenia", ORANGE), ("burza", "#8f1f2e")]
+fig, ax = plt.subplots(3, 1, figsize=(11, 6.4), sharex=True, height_ratios=[1.5, 1.5, 0.7])
+ax[0].plot(FD.index, FD["cena"] / 1000, color=INK); ax[0].set_yscale("log"); ax[0].set_yticks([20, 40, 80, 120]); ax[0].set_yticklabels(["20", "40", "80", "120"]); ax[0].minorticks_off(); ax[0].set_title("Cena BTC, tys. USD (skala log)")
+ax[1].plot(FD.index, FD["rv7"], color=BLUE, lw=0.9, label="zmienność z 7 dni"); ax[1].plot(FD.index, FD["dvol"], color=INK, lw=1.2, label="DVOL"); ax[1].set_ylim(0, 200); ax[1].set_title("Zmienność, % rocznie"); ax[1].legend(loc="upper right", ncol=2)
+for i, storm in enumerate(("reżim", "zmienność")):
+    w = FD["ostrzeżenia_łagodne"]; st = pd.Series(np.select([FD[f"burza_{storm}"] == 1, w >= 2, w == 1, w == 0], [3, 2, 1, 0], -1), FD.index)
+    for k, (_, c) in enumerate(STATE):
+        ax[2].bar(FD.index[st == k], 0.84, width=1.05, bottom=1 - i + 0.08, color=c, align="edge", lw=0)
+ax[2].set_yticks([1.5, 0.5]); ax[2].set_yticklabels(["burza według\\nmodelu", "burza według\\nzmienności"]); ax[2].grid(False); ax[2].set_ylim(0, 2)
+ax[2].legend(handles=[plt.Rectangle((0, 0), 1, 1, color=c, label=n) for n, c in STATE], loc="upper center", bbox_to_anchor=(0.5, -0.3), ncol=4)
+for a in ax: a.axvline(pd.Timestamp("2024-01-11"), color=INK2, lw=0.9, ls=":")
+ax[0].text(pd.Timestamp("2024-01-20"), 17, "start ETF-ów", fontsize=8.5, color=INK2); years(ax[2]); fig.tight_layout(); plt.show()"""),
+    MD("""**Jak czytać.** Dolne paski pokazują stan każdego dnia według obu definicji burzy. Jasny pomarańczowy zajmuje większość spokojnych dni: przy regule „wystarczy jedno ostrzeżenie” kruche są trzy czwarte spokojnych dni."""),
+    CODE("""T = pd.DataFrame(FC["przejscia"]); how = {"reżim": "według modelu", "zmienność": "według zmienności"}
+q = T[(T["okres"] == "2021–2026") & (T["progi"] == "łagodne") & T["ostrzezen"].isin([1, 2])]
+rows = [{"burza": how[r.burza], "kruchy spokój": "co najmniej 1 ostrzeżenie" if r.ostrzezen == 1 else "co najmniej 2 (dodane po fakcie)", "burza w ciągu": f"{r.dni} dni", "bez ostrzeżeń": pl(r.proc_prawdziwy) + "%", "kruchy": pl(r.proc_kruchy) + "%",
+         "różnica przy tym samym ryzyku": pl(r.roznica_po_kontroli, 1, True) + " pkt", "zakres bez 1 kwartału": f"{pl(r.zakres[0], 1, True)} do {pl(r.zakres[1], 1, True)}", "dni kruchych": r.n_kruchy} for r in q.sort_values(["ostrzezen", "burza", "dni"]).itertuples()]
+pd.DataFrame(rows).set_index(["kruchy spokój", "burza", "burza w ciągu"])"""),
+    MD("""**Jedno ostrzeżenie nie wystarcza.** Według reguły zapisanej z góry wynik to **„brak wzorca”** (2 z 8 porównań). W ciągu 7 i 14 dni burza przychodzi po kruchym spokoju tylko trochę częściej niż po prawdziwym albo tak samo często.
+
+Dwa ostrzeżenia naraz wyglądają lepiej, ale ten wariant wybraliśmy po obejrzeniu wyników. Poniżej sprawdzamy, które ostrzeżenie za to odpowiada."""),
+    CODE("""S1 = pd.DataFrame(FC["osobno"]); lab = {"premia": "premia opcyjna", "monety": "stare monety", "dźwignia": "dźwignia"}
+fig, axes = plt.subplots(1, 2, figsize=(11, 3), sharey=True, sharex=True)
+for a, (storm, name) in zip(axes, how.items()):
+    for per, c, dy in (("przed ETF-ami", BLUE, 0.13), ("po ETF-ach", ORANGE, -0.13)):
+        v = S1[(S1["burza"] == storm) & (S1["okres"] == per)].set_index("ostrzezenie").loc[list(lab)[::-1], "roznica_po_kontroli"]
+        a.hlines(np.arange(3) + dy, 0, v, color=c, lw=2); a.scatter(v, np.arange(3) + dy, color=c, s=55, edgecolor="#fcfcfb", linewidth=1.2, zorder=3, label=per)
+    a.axvline(0, color=INK2, lw=1); a.set_yticks(range(3)); a.set_yticklabels(list(lab.values())[::-1]); a.grid(axis="y", visible=False); a.set_ylim(-0.5, 2.5)
+    a.set_title(f"Burza {name}"); a.set_xlabel("o ile pkt proc. częściej burza w ciągu 14 dni"); a.xaxis.set_major_formatter(plt.FuncFormatter(lambda v, _: f"{v:+.0f}".replace("-", "−") if v else "0"))
+axes[1].legend(loc="lower right"); fig.tight_layout(); plt.show()"""),
+    MD("""**Sygnał daje premia opcyjna.** Jako jedyna jest dodatnia przed ETF-ami i po nich, przy obu definicjach burzy. Dźwignia po ETF-ach nic nie wnosi. (Otwarte pozycje od 4.03.2024 mają w danych błąd opisany w karcie danych; na poprawionych wnioski są te same.)
+
+DVOL reaguje na wstrząs od razu, a nasze miary burzy z opóźnieniem. Premia mogłaby więc tylko wcześniej zauważać burzę, która już trwa. Dlatego liczymy też burze, które zaczęły się **dopiero po 8–21 dniach**, po co najmniej tygodniu dalszego spokoju. To samo sprawdzamy na Ethereum z jego własnym DVOL, według reguły zapisanej przed obejrzeniem danych."""),
+    CODE("""L = pd.DataFrame(FC["burza_po_8_21_dniach"]); L = L[L["ostrzezenie"] == "premia"]; E = FC["ethereum"]
+row = lambda n, per, r: {"rynek i definicja burzy": n, "okres": per, "bez premii": pl(r["proc_bez"]) + "%", "z premią": pl(r["proc_z"]) + "%", "różnica przy tym samym ryzyku": pl(r["roznica_po_kontroli"], 1, True) + " pkt", "zakres bez 1 kwartału": f"{pl(r['zakres'][0], 1, True)} do {pl(r['zakres'][1], 1, True)}"}
+PER = ("2021–2026", "przed ETF-ami", "po ETF-ach")
+rows = [row(f"Bitcoin, {how[r['burza']]}", r["okres"], r) for r in L.to_dict("records")]
+rows += [row(n, per, E[f"{k}, {per}"]) for k, n in (("burza", "Ethereum, według zmienności"), ("burza przy spokojnym BTC", "Ethereum, gdy Bitcoin był spokojny")) for per in PER]
+pd.DataFrame(rows).set_index(["rynek i definicja burzy", "okres"])"""),
+    MD("""**Premia zapowiada burzę także z wyprzedzeniem, a na Ethereum wynik się powtarza.** To jednak słabsze potwierdzenie, niż wygląda: premie obu monet idą prawie równo (korelacja 0,91). Dla burz, które zaczęły się na Ethereum przy spokojnym Bitcoinie, różnica jest mała.
+
+### Czy modele ryzyka tracą w kruchym spokoju?"""),
+    CODE("""rows = []
+for r in FC["straty"]:
+    if r["progi"] == "łagodne":
+        for s in ("prawdziwy spokój", "kruchy spokój", "burza"):
+            rows.append({"burza": how[r["burza_def"]], "okres": r["okres"], "stan": s, "dni": r[s]["dni"], "H8": pl(r[s]["H8"], 1, True) + "%", "DVOL": pl(r[s]["DVOL"], 1, True) + "%", "przekroczenia VaR 5%": pl(r[s]["przekroczenia_VaR5_pct"]) + "%"})
+pd.DataFrame(rows).set_index(["burza", "okres", "stan"])"""),
+    MD("""*H8 i DVOL: zmiana straty prognozy VaR i ES, minus oznacza poprawę. Kruchy spokój: co najmniej 1 ostrzeżenie. Przekroczenia VaR 5% powinny wynosić ok. 5%.*
+
+**H8 pomaga w prawdziwym spokoju bardziej niż w kruchym, ale tylko na całym okresie.** Po ETF-ach różnica zmienia znak zależnie od progów i pojedynczych kwartałów. Według reguły zapisanej z góry **nie da się tego rozstrzygnąć**. DVOL pomaga w obu rodzajach spokoju. Uwaga na prawdziwy spokój: VaR 5% jest tam przekraczany najczęściej, więc brak ostrzeżeń nie oznacza braku ryzyka.
+
+### Premia opcyjna z bliska
+
+Dwa pytania opisowe: czy po ETF-ach premia się zmieniła i czy H8 traci, gdy opcje są drogie (premia powyżej 8 pkt)."""),
+    CODE("""PB = FC["premia_z_bliska"]; R = pd.DataFrame(PB["rozklad"]).set_index("okres"); B = pd.DataFrame(PB["burza_wg_premii"])
+fig, axes = plt.subplots(1, 2, figsize=(11, 3.4)); a = axes[0]; yr = [k for k in R.index if k.isdigit()]
+a.bar(yr, R.loc[yr, "proc_powyzej_8"], width=0.55, color=BLUE)
+for j, k in enumerate(yr): a.text(j, R.loc[k, "proc_powyzej_8"] + 1, pl(R.loc[k, "proc_powyzej_8"], 0) + "%", ha="center", fontsize=9, color=INK2)
+a.set_title("Dni z premią powyżej 8 pkt, % dni w roku"); a.grid(axis="x", visible=False); a.set_ylim(0, 62)
+a, lv = axes[1], ["poniżej 0", "0–8", "powyżej 8"]
+for per, c, dx in (("przed ETF-ami", BLUE, -0.19), ("po ETF-ach", ORANGE, 0.19)):
+    v = B[B["okres"] == per].set_index("premia_pkt").loc[lv, "proc_burza"]
+    a.bar(np.arange(3) + dx, v, width=0.35, color=c, label=per)
+    for x, z in enumerate(v): a.text(x + dx, z + 1, pl(z, 0) + "%", ha="center", fontsize=9, color=INK2)
+a.set_xticks(range(3)); a.set_xticklabels(lv); a.set_xlabel("premia, pkt"); a.set_title("Spokojne dni, po których przyszła burza (8–21 dni)"); a.grid(axis="x", visible=False); a.set_ylim(0, 62); a.legend(loc="upper left")
+fig.tight_layout(); plt.show()"""),
+    MD("""**Po ETF-ach wysoka premia zdarza się rzadziej, ale częściej poprzedza burzę.** Działa dopiero powyżej 8 pkt: przy mniejszej premii burze są tak samo częste jak przy ujemnej. Wysokich premii po ETF-ach było jednak niewiele, więc ta częstość opiera się na kilku burzach."""),
+    CODE("""rows = [{"dni": r["dni"], "okres": r["okres"], "H8: drogie opcje": pl(r["H8_premia"], 1, True) + "%", "H8: pozostałe dni": pl(r["H8_bez"], 1, True) + "%", "różnica H8": pl(r["H8_roznica"], 1, True) + " pkt", "zakres bez 1 kwartału": f"{pl(r['H8_zakres'][0], 1, True)} do {pl(r['H8_zakres'][1], 1, True)}", "różnica DVOL": pl(r["DVOL_roznica"], 1, True) + " pkt", "dni z premią": r["n_premia"]} for r in PB["H8"]["wyniki"]]
+pd.DataFrame(rows).set_index(["dni", "okres"])"""),
+    CODE("""C = PB["H8"]["chwiejnosc"]; PP = ("2021–2026", "po ETF-ach"); z = lambda v: "za mało dni" if v is None or pd.isna(v) else pl(v, 1, True) + " pkt"
+rows = [{"sprawdzenie": w["wariant"]} | {p: z(w[f"różnica, {p}"]) for p in PP} for w in C["warianty"]]
+rows += [{"sprawdzenie": n} | {p: z(C[f"{k}, {p}"]) for p in PP} for k, n in (("przy podobnym ryzyku", "próg 8 pkt, dni o podobnym ryzyku burzy"), ("bez 10 dni", "próg 8 pkt, bez 10 dni o największym wpływie"))]
+pd.DataFrame(rows).set_index("sprawdzenie").rename_axis("różnica H8: drogie opcje minus pozostałe dni")"""),
+    MD("""*Plus: H8 wypada gorzej, gdy opcje są drogie. Druga tabela powstała po obejrzeniu pierwszej.*
+
+**H8 traci przewagę, gdy opcje są drogie, ale to słaby trop.** Odczyt zapisany z góry jest spełniony: różnica jest dodatnia przed ETF-ami i po nich, także bez dowolnego kwartału. Po ETF-ach prawie cały zysk H8 pochodzi z dni bez wysokiej premii. Druga tabela osłabia ten wynik: znika on po usunięciu 10 dni o największym wpływie, a po ETF-ach odwraca się przy progu 12 pkt.
+
+**Nowych danych szybko nie wystarczy.** W symulacji z kawałków historii Bitcoina test „premia a burza” wykrywa efekt tej wielkości w 51% przypadków dopiero po 6 latach. Dla straty H8 po 5 latach jest to 42%."""),
+    MD("""## 7. Wnioski
 
 _WNIOSKI_"""),
 ]
@@ -346,7 +437,7 @@ def build(conclusions: str | None = None) -> None:
     nb = nbf.v4.new_notebook()
     cells = [c.copy() for c in CELLS]
     if conclusions:
-        cells[-1] = MD("## 6. Wnioski\n\n" + conclusions)
+        cells[-1] = MD("## 7. Wnioski\n\n" + conclusions)
     nb["cells"] = cells
     nb["metadata"]["kernelspec"] = {"display_name": "Python 3", "language": "python", "name": "python3"}
     NotebookClient(nb, timeout=600, kernel_name="python3", resources={"metadata": {"path": "."}}).execute()

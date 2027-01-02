@@ -158,6 +158,17 @@ for a, b, label in PAIRS:
                          "zmiana QLIKE (%)": 100 * (d[a].mean() / d[b].mean() - 1), "p DM": r["p"], "p Clark-West": c["p"]})
 pairs = pd.DataFrame(rows)
 pairs.pivot_table(index=["porównanie", "scenariusz"], columns="h", values=["zmiana QLIKE (%)", "p DM", "p Clark-West"]).round(3)"""),
+    MD("""### Czy Chronos-2 naprawdę korzysta z treści dodatkowych zmiennych?
+
+Chronos-2 bez uczenia poprawia się po dodaniu zmiennych rynku i warstw. Mogłoby to być złudzenie, więc podstawiliśmy w ich miejsce szeregi bez właściwej informacji: 20 zestawów losowych i 20 zestawów prawdziwych zmiennych przesuniętych w czasie. Reguła i zdania na każdy wynik powstały przed uruchomieniem (`src/forecast/chronos_placebo.py`, `thesis/raport/interpretacja_chronos.md`)."""),
+    CODE("""import json
+CH = json.load(open(f"{OUT}/chronos_placebo.json", encoding="utf-8"))["horyzonty"]
+f = lambda v: f"{v:+.1f}%".replace(".", ",").replace("-", "−")
+pd.DataFrame([{"horyzont": f"{h} d", "prawdziwe zmienne": f(r["prawdziwe"]), "losowe: mediana (najlepszy zestaw)": f"{f(r['losowe']['mediana'])} ({f(r['losowe']['min'])})",
+               "przesunięte: mediana (najlepszy zestaw)": f"{f(r['przesunięte']['mediana'])} ({f(r['przesunięte']['min'])})", "prawdziwe, gdy model zna dzień tygodnia": f(r["z_dniem_tygodnia"]), "odczyt": r["odczyt"]} for h, r in CH.items()]).set_index("horyzont")"""),
+    MD("""*Zmiana błędu QLIKE względem Chronos-2 na samej zmienności; minus oznacza poprawę.*
+
+**Przy 1 i 7 dniach poprawa wynika z treści zmiennych.** Prawdziwe dane są lepsze od wszystkich 40 zestawów placebo. Przy 7 dniach przewaga jest jednak mała, a gdy model zna dzień tygodnia, prawie znika. Przy 30 dniach dodatkowe zmienne nie zmniejszają błędu."""),
     MD("""## 3a. Dostrojenie modelu typu foundation (Chronos-2)
 
 Chronos-2 bez uczenia (zero-shot) przegrywał z modelem liniowym. Tu dostrajamy jego wagi na historii log wariancji BTC (strata kwantylowa, prognoza na 30 dni). Dzień tygodnia (sobota, niedziela) wchodzi jako kowariant znany z góry; w wariancie z rynkiem i warstwami model dostaje też ich przeszłe wartości.
