@@ -10,7 +10,7 @@ Skala: **S** = do 1 dnia · **M** = 2–4 dni · **L** = ok. tydzień · **XL** 
 
 ## Stan realizacji (30.12.2026)
 
-✅ zrobione · 🟡 zrobione, wynik słaby lub mieszany · ❌ wynik negatywny · 🔄 zrobione wcześniej w innej postaci · ⏳ czeka
+✅ zrobione · 🟡 zrobione, wynik słaby lub mieszany · ❌ wynik negatywny · 🔄 zrobione wcześniej w innej postaci · ⏳ czeka · ⛔ świadomie pominięte
 
 | Nr | Stan | Wynik w skrócie | Gdzie |
 |---|---|---|---|
@@ -46,7 +46,7 @@ Skala: **S** = do 1 dnia · **M** = 2–4 dni · **L** = ok. tydzień · **XL** 
 | 39, 40 | ⏳ | decyzja autora (SLR, artykuł) | — |
 | 41 | ✅ | interaktywna mapa wszystkich testów z filtrem i opisem każdego wyniku; jeden plik lokalny. Publikacja w internecie to decyzja autora | `src/summary/test_map.py`, `thesis/raport/mapa_testow.html` |
 | 42 | ✅ | regresja z rynkiem i nastrojami: ok. 1 s procesora i zysk 14–29% nad HAR; dostrojony Chronos-2: ok. 27 min karty i 5–11%. H8: ok. 1 min i najlepszy wynik w ryzyku. Bez GAS, ES-CAViaR i DAPT (brak zapisanych czasów) | `src/summary/compute_cost.py`, notebook 00, sekcja 7 |
-| reszta | ⏳ | większość to nowe testy na tych samych danych; każdy podnosi poprzeczkę w poprawce na liczbę testów, więc najpierw warto wybrać te, które trafią do pracy | — |
+| 3, 16, 17, 22, 38 | ⛔ | rejestr testów zamknięty 1.01.2027 na 97 pytaniach; pomysły opisane w [dalsze badania](thesis/raport/dalsze_badania.md) | — |
 
 ---
 

@@ -21,7 +21,7 @@ Zbiór uwag metodologicznych (pod kątem rzetelności i unikania złudnych wynik
 | 5 | Premia w sesji USA i poza nią | 🟡 | obie wersje tak samo dobre (63% i 62% wkładu), nic nie rozstrzyga | jak wyżej |
 | 1 | CDD bez przetasowań | ✅ | sygnał nie jest artefaktem: bez znanych przetasowań 97% wkładu, bez wszystkich skoków 94%, bez zwykłych przeniesień 64% | `src/risk/cdd_clean.py`, `src/risk/cdd_bands.py` |
 | 2 | CDD w pasmach wieku | ✅ | **„sprzedaż długoterminowych posiadaczy” niepotwierdzona**: młode monety (do 155 dni) dają 66% wkładu, stare (ponad 2 lata) 77% | `src/market/bigquery_age.py`, `src/risk/cdd_bands.py` |
-| 3 | Stare monety na giełdy | ⏳ | styczeń: grudniowy darmowy limit BigQuery jest wykorzystany | — |
+| 3 | Stare monety na giełdy | ⛔ | rejestr testów zamknięty 1.01.2027; pomysł opisany w [dalsze badania](thesis/raport/dalsze_badania.md) | — |
 | 10 | Wartości Shapleya (XPER) | ✅ | najwięcej dają premia Coinbase (−1,2 pkt) i pozycje wszystkich kont na Binance (−0,9); wieloryby razem nic, posty lekko szkodzą; CDD działa tylko w komplecie | `src/risk/xper.py` |
 | 7 | Więcej miar z opcji | ❌ | premia za zmienność, struktura terminowa i butterfly nic nie dodają (+0,2%, p = 0,62); **ogon z samego CDD i opcji: +0,1%, czyli brak zysku** | `src/risk/option_parts.py` |
 | 44 | Drugi oceniający etykiety | ⏳ | po pierwszych etykietach | — |
@@ -44,7 +44,7 @@ Zbiór uwag metodologicznych (pod kątem rzetelności i unikania złudnych wynik
 | 19 | Prior bayesowski | ✅ | szansa, że nastroje poprawiają prognozę: 73%; że o ponad 1%: 18% | `src/live/bayes.py` |
 | 6, 29, 31, 35 | Premia ETF-ów, bazis CME, płynność, Fed | ❌ | nic nie poprawia H8 (+0,1 do +2,0%); bazis CME zapowiada za to tygodniowe napływy do ETF-ów (p = 0,015) | `src/risk/new_measures.py` |
 | 8 | Gamma opcji | ❌ | ujemna gamma nie wskazuje dni, w których H8 przegrywa (p = 0,16) | `src/risk/gamma_exposure.py` |
-| 30 | Premia spółek skarbcowych (MSTR) | ⏳ | SEC wymaga adresu kontaktowego: `SEC_USER_AGENT` w `.env`, po stronie autora | — |
+| 30 | Premia spółek skarbcowych (MSTR) | ⛔ | rejestr testów zamknięty 1.01.2027; pomysł opisany w [dalsze badania](thesis/raport/dalsze_badania.md) | — |
 | 36 | Udział tekstów pisanych przez AI | ✅ | prawie nie widać: od 2024 r. 1,16% podejrzanych postów przy 1% fałszywych alarmów (p = 0,12); najwięcej w 04–12.2023 (2,3%) | `src/text/ai_share.py` |
 | 37 | Zaangażowanie i nowicjusze | ❌ | ton ważony głosami +0,3%, udział nowicjuszy −0,3% (nieistotnie) | `src/risk/engagement.py` |
 | 40 | Zmienność z tekstów (NVIX) | ❌ | działa tylko w okresie nauki, wstecz korelacja 0,22 | `src/text/text_iv.py` |

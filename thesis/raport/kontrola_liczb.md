@@ -2,29 +2,32 @@
 
 Plik tworzy `python -m src.summary.number_check`. Zasady są opisane na początku skryptu, a źródło każdej liczby w `mapa_kontroli_liczb.csv`.
 
-Sprawdzono **1032** liczb: zgodne **1032**, niezgodne **0**. Bez źródła: **100**.
+Sprawdzono **1129** liczb: zgodne **1129**, niezgodne **0**. Bez źródła: **118**.
 
 | Plik | Zgodne | Niezgodne | Bez źródła | Opisowe (niesprawdzane) |
 |---|---:|---:|---:|---:|
 | src/risk/conclusions.py | 61 | 0 | 15 | 77 |
-| src/regimes/conclusions.py | 49 | 0 | 3 | 65 |
+| src/regimes/conclusions.py | 58 | 0 | 3 | 75 |
 | src/divergence/conclusions.py | 36 | 0 | 4 | 56 |
 | src/etf/conclusions.py | 43 | 0 | 6 | 52 |
-| src/forecast/conclusions.py | 56 | 0 | 14 | 90 |
+| src/forecast/conclusions.py | 62 | 0 | 14 | 94 |
 | src/macro/conclusions.py | 57 | 0 | 5 | 56 |
 | src/textinfo/conclusions.py | 48 | 0 | 6 | 53 |
 | src/llm/conclusions.py | 59 | 0 | 6 | 58 |
 | src/text/bots_conclusions.py | 26 | 0 | 3 | 26 |
 | src/risk/council_conclusions.py | 41 | 0 | 1 | 25 |
-| src/risk/robust_conclusions.py | 62 | 0 | 8 | 54 |
+| src/risk/robust_conclusions.py | 64 | 0 | 8 | 56 |
 | src/risk/extra_conclusions.py | 12 | 0 | 0 | 18 |
 | src/risk/inside_conclusions.py | 112 | 0 | 4 | 81 |
 | src/risk/second_list_conclusions.py | 23 | 0 | 1 | 24 |
 | src/meta_risk/event_conclusions.py | 168 | 0 | 11 | 132 |
-| thesis/raport/pytania_recenzenta.md | 100 | 0 | 8 | 98 |
+| thesis/raport/pytania_recenzenta.md | 114 | 0 | 16 | 118 |
 | thesis/raport/karta_modelu.md | 28 | 0 | 0 | 24 |
-| thesis/raport/karta_danych.md | 13 | 0 | 3 | 89 |
-| thesis/raport/dziennik_i_plan.md | 38 | 0 | 2 | 24 |
+| thesis/raport/karta_danych.md | 14 | 0 | 4 | 101 |
+| thesis/raport/dziennik_i_plan.md | 49 | 0 | 2 | 24 |
+| thesis/raport/dalsze_badania.md | 33 | 0 | 6 | 83 |
+| thesis/raport/akapit_do_dyskusji.md | 8 | 0 | 0 | 16 |
+| thesis/raport/wynik_testu_wielu_monet.md | 13 | 0 | 3 | 23 |
 
 Raport składany automatycznie `thesis/raport/od_surowych_do_h8.md`: zgodny z zapisanym wynikiem.
 
@@ -66,14 +69,14 @@ Liczby wyglądające na wynik, dla których nie wskazano źródła. Nie są prze
 - src/etf/conclusions.py:13, **0,26**: „…ają (t ≈ 0,4; korelacja z pozycjami top traderów Binance ≈ −0,26) — sygnał jest specyficzny dla dużych t…”
 - src/forecast/conclusions.py:3, **0,04**: „…ględem samego rynku jest istotna w teście Clarka-Westa (p ≈ 0,04), choć nie w ostrożniejszym teście Dieb…”
 - src/forecast/conclusions.py:3, **0,2**: „…04), choć nie w ostrożniejszym teście Diebolda-Mariano (p ≈ 0,2). Przy 1 dniu wygrywa XGBoost. Kierunku…”
-- src/forecast/conclusions.py:5, **20%**: „…iż w dni robocze. Chronos-2 początkowo wyprzedzał HAR o ok. 20% przy 1 dniu — sprawdziliśmy, że to nie…”
+- src/forecast/conclusions.py:5, **20%**: „…sza ok. 1,4 raza. Chronos-2 początkowo wyprzedzał HAR o ok. 20% przy 1 dniu — sprawdziliśmy, że to nie…”
 - src/forecast/conclusions.py:9, **0,05**: „…ch — poprawa jest istotna (p ≈ 0,04; przed poprawieniem cen 0,05–0,06, więc wynik jest kruchy), a w zbyt…”
 - src/forecast/conclusions.py:9, **0,06**: „…poprawa jest istotna (p ≈ 0,04; przed poprawieniem cen 0,05–0,06, więc wynik jest kruchy), a w zbyt ostr…”
 - src/forecast/conclusions.py:11, **0,2**: „… XGBoost ma błąd o 17–24% niższy niż HAR (R² poza próbą ok. 0,2) — nieliniowo łączy dzień tygodnia z po…”
 - src/forecast/conclusions.py:13, **10%**: „…wersji bez kowariantów przy 1 i 7 dniach (błąd niższy o ok. 10% i 3%), ale przy 30 dniach wypada od ni…”
 - src/forecast/conclusions.py:13, **3%**: „… bez kowariantów przy 1 i 7 dniach (błąd niższy o ok. 10% i 3%), ale przy 30 dniach wypada od niej go…”
-- src/forecast/conclusions.py:13, **25%**: „…da od niej gorzej, a model liniowy ma tam błąd niższy o ok. 25%. Przy ok. 2,5 tys. dni nauki prostsze …”
-- src/forecast/conclusions.py:13, **2,5**: „…zej, a model liniowy ma tam błąd niższy o ok. 25%. Przy ok. 2,5 tys. dni nauki prostsze modele są trudn…”
+- src/forecast/conclusions.py:13, **25%**: „…da od niej gorzej, a model liniowy ma tam błąd niższy o ok. 25%. Kontrola placebo (2.01.2027, reguła z…”
+- src/forecast/conclusions.py:13, **2,5**: „… model zna dzień tygodnia, poprawa maleje do 1,0%. Przy ok. 2,5 tys. dni nauki prostsze modele są trudn…”
 - src/forecast/conclusions.py:18, **2,5**: „…p ≈ 0,06–0,10). Prawdopodobna przyczyna: jeden szereg z ok. 2,5 tys. dni to za mało danych, by douczyć …”
 - src/forecast/conclusions.py:22, **0,01**: „…. Test Clarka-Westa jest istotny w pięciu porównaniach (p ≤ 0,01), a przy 30 dniach w scenariuszu kroczą…”
 - src/forecast/conclusions.py:22, **32%**: „…r, rentowności i inne) pogarsza prognozy na 7 i 30 dni o 10–32% (notebook 08) — pomaga tylko sygnał st…”
@@ -123,19 +126,37 @@ Liczby wyglądające na wynik, dla których nie wskazano źródła. Nie są prze
 - src/meta_risk/event_conclusions.py:30, **0,001**: „… komunikacie o 14:00 jest to **0,40%** wobec **0,22%** (p < 0,001). Okna mają różną długość, więc porównu…”
 - src/meta_risk/event_conclusions.py:40, **14%**: „…99%: 0,95–1,64). Same usuwane monety tracą względem BTC ok. 14% w cztery godziny, ale spadek zaczyna s…”
 - src/meta_risk/event_conclusions.py:40, **9%**: „… ale spadek zaczyna się już przed wpisem na Telegramie (ok. 9% w poprzedzające pół godziny). To ważne…”
-- thesis/raport/pytania_recenzenta.md:14, **1,1%**: „…t na cenach z samej Binance przed poprawkami nie przeszedł (1,1%, p = 0,07), a po nich przeszedł (1,6%,…”
-- thesis/raport/pytania_recenzenta.md:14, **0,07**: „…h z samej Binance przed poprawkami nie przeszedł (1,1%, p = 0,07), a po nich przeszedł (1,6%, p = 0,02).…”
-- thesis/raport/pytania_recenzenta.md:37, **20%**: „…tej samej nazwy to nie jest ta sama wielkość. Binance liczy 20% największych kont i proporcja waha się…”
-- thesis/raport/pytania_recenzenta.md:37, **0,7**: „…nce liczy 20% największych kont i proporcja waha się tam od 0,7 do 2,7. OKX liczy 5% i proporcja stoi b…”
-- thesis/raport/pytania_recenzenta.md:37, **2,7**: „…zy 20% największych kont i proporcja waha się tam od 0,7 do 2,7. OKX liczy 5% i proporcja stoi blisko 0…”
-- thesis/raport/pytania_recenzenta.md:37, **0,9**: „…się tam od 0,7 do 2,7. OKX liczy 5% i proporcja stoi blisko 0,9. Na OKX podąża za ceną z ostatniego tyg…”
-- thesis/raport/pytania_recenzenta.md:43, **0,058**: „…i kruchy: −1,4% (p = 0,024), ale przed poprawieniem cen p = 0,058. ## O ogólność **11. Dlaczego efekt z…”
-- thesis/raport/pytania_recenzenta.md:68, **2,0%**: „….05.2027, czyli 160 dni, a jego moc to tylko 31% dla efektu 2,0% i 9% dla o połowę mniejszego. Jego war…”
-- thesis/raport/karta_danych.md:47, **0.3%**: „…early all before 2023 (for example, 14 December 2021 shows −0.3% where Binance and Coinbase both show +…”
-- thesis/raport/karta_danych.md:47, **3.45%**: „…mber 2021 shows −0.3% where Binance and Coinbase both show +3.45%). Since 24 December 2026 the panel use…”
-- thesis/raport/karta_danych.md:51, **85%**: „…e, while the tone model was trained on English. On Bluesky, 85% of posts with a language tag are Engli…”
+- thesis/raport/pytania_recenzenta.md:14, **1,2%**: „…sama analiza osłabia wynik główny: jeśli prawdziwy efekt to 1,2%, istotny wynik zawyża go średnio 1,6 r…”
+- thesis/raport/pytania_recenzenta.md:17, **1,1%**: „…t na cenach z samej Binance przed poprawkami nie przeszedł (1,1%, p = 0,07), a po nich przeszedł (1,6%,…”
+- thesis/raport/pytania_recenzenta.md:17, **0,07**: „…h z samej Binance przed poprawkami nie przeszedł (1,1%, p = 0,07), a po nich przeszedł (1,6%, p = 0,02).…”
+- thesis/raport/pytania_recenzenta.md:40, **20%**: „…tej samej nazwy to nie jest ta sama wielkość. Binance liczy 20% największych kont i proporcja waha się…”
+- thesis/raport/pytania_recenzenta.md:40, **0,7**: „…nce liczy 20% największych kont i proporcja waha się tam od 0,7 do 2,7. OKX liczy 5% i proporcja stoi b…”
+- thesis/raport/pytania_recenzenta.md:40, **2,7**: „…zy 20% największych kont i proporcja waha się tam od 0,7 do 2,7. OKX liczy 5% i proporcja stoi blisko 0…”
+- thesis/raport/pytania_recenzenta.md:40, **0,9**: „…się tam od 0,7 do 2,7. OKX liczy 5% i proporcja stoi blisko 0,9. Na OKX podąża za ceną z ostatniego tyg…”
+- thesis/raport/pytania_recenzenta.md:46, **0,058**: „…i kruchy: −1,4% (p = 0,024), ale przed poprawieniem cen p = 0,058. ## O ogólność **11. Dlaczego efekt z…”
+- thesis/raport/pytania_recenzenta.md:54, **8%**: „…,99). Gdyby spadki przy dużej niezgodzie były głębsze o ok. 8%, test wykryłby to z prawdopodobieństwe…”
+- thesis/raport/pytania_recenzenta.md:54, **84%**: „…ły głębsze o ok. 8%, test wykryłby to z prawdopodobieństwem 84%. H8 opisujemy więc jako wynik dla Bitc…”
+- thesis/raport/pytania_recenzenta.md:57, **0,86**: „… ze średnią zmiennością, i nie widzi zmiany po ETF-ach (p = 0,86; przy krótszym, 5-dniowym oknie zmiana …”
+- thesis/raport/pytania_recenzenta.md:57, **0,045**: „… (p = 0,86; przy krótszym, 5-dniowym oknie zmiana jest: p = 0,045). U nas ton postów też nie poprawia pro…”
+- thesis/raport/pytania_recenzenta.md:60, **0,0772**: „…y nasz model odniesienia ma 0,0757, a ich najlepszy wariant 0,0772, więc nie porównujemy się ze słabym prz…”
+- thesis/raport/pytania_recenzenta.md:80, **2,0%**: „….05.2027, czyli 160 dni, a jego moc to tylko 31% dla efektu 2,0% i 9% dla o połowę mniejszego. Jego war…”
+- thesis/raport/pytania_recenzenta.md:80, **1,2%**: „…dzie pojedynczym potwierdzeniem. Jeśli prawdziwa poprawa to 1,2%, na wykrycie jej z szansą 80% trzeba o…”
+- thesis/raport/pytania_recenzenta.md:80, **80%**: „…. Jeśli prawdziwa poprawa to 1,2%, na wykrycie jej z szansą 80% trzeba ok. 8 lat danych po ETF-ach, a …”
+- thesis/raport/karta_danych.md:45, **19%**: „…ay. The error exceeds 1% on 401 of 1,096 days in 2024–2026 (19% at most). Daily means of the long/shor…”
+- thesis/raport/karta_danych.md:49, **0.3%**: „…early all before 2023 (for example, 14 December 2021 shows −0.3% where Binance and Coinbase both show +…”
+- thesis/raport/karta_danych.md:49, **3.45%**: „…mber 2021 shows −0.3% where Binance and Coinbase both show +3.45%). Since 24 December 2026 the panel use…”
+- thesis/raport/karta_danych.md:53, **85%**: „…e, while the tone model was trained on English. On Bluesky, 85% of posts with a language tag are Engli…”
 - thesis/raport/dziennik_i_plan.md:14, **1,7**: „… wstępnie nie | Posty nie mają mocy prognostycznej (\|t\| < 1,7); ton GDELT działa przekornie dla zwrot…”
 - thesis/raport/dziennik_i_plan.md:16, **0,001**: „…→ +0,19% i 1,6× (równość nachyleń zmienności odrzucona, p < 0,001); w bessie BTC reakcja ~3× silniejsza (…”
+- thesis/raport/dalsze_badania.md:9, **80%**: „…: | Prawdziwa poprawa prognoz | Dni, by wykryć ją z szansą 80% | Lata | |---|---|---| | 2,0% (wynik g…”
+- thesis/raport/dalsze_badania.md:11, **2,0%**: „…z | Dni, by wykryć ją z szansą 80% | Lata | |---|---|---| | 2,0% (wynik główny) | 1070 | 2,9 | | 1,2% (…”
+- thesis/raport/dalsze_badania.md:12, **1,2%**: „…Lata | |---|---|---| | 2,0% (wynik główny) | 1070 | 2,9 | | 1,2% (typowy wariant, ostrożny szacunek) | …”
+- thesis/raport/dalsze_badania.md:13, **1,0%**: „…| 1,2% (typowy wariant, ostrożny szacunek) | 2972 | 8,1 | | 1,0% | 4279 | 11,7 | Po ETF-ach mamy 1076 …”
+- thesis/raport/dalsze_badania.md:31, **80%**: „…nność z 30 dni; burza to zmienność z 7 dni wyższa niż przez 80% ostatniego roku; przez pierwsze 7 dni …”
+- thesis/raport/dalsze_badania.md:52, **20%**: „…wyprzedza** (`src/summary/stress_breadth.py`). - Gdy ponad 20% altcoinów jest w stresie, a Bitcoin je…”
+- thesis/raport/wynik_testu_wielu_monet.md:27, **8%**: „… monetach. - To nie wynika z małej liczby danych: efekt ok. 8% test wykryłby z prawdopodobieństwem 84…”
+- thesis/raport/wynik_testu_wielu_monet.md:27, **84%**: „…by danych: efekt ok. 8% test wykryłby z prawdopodobieństwem 84%, a średnia zmiana straty wynosiłaby wt…”
+- thesis/raport/wynik_testu_wielu_monet.md:27, **0,047%**: „…odobieństwem 84%, a średnia zmiana straty wynosiłaby wtedy −0,047%. - H8 należy opisywać jako wynik dla B…”
 
 ## Zgodne
 
@@ -167,10 +188,10 @@ Wypisane do ręcznego przejrzenia: te zdania nie mogą obiecywać więcej, niż 
 - thesis/raport/dziennik_i_plan.md:13: | **H8 (główna)** — modele ryzyka z sentymentem i reżimem lepsze poza próbą | 🟡 słabe potwierdzenie, tylko po ETF-ach | Dane 5-min i rynek opcji: −4–17% straty VaR–ES względem standardu.
 - thesis/raport/dziennik_i_plan.md:13: W turnieju zmienności warstwy przy 30 dniach pomagają tylko po ETF-ach (−10%), przed ETF-ami szkodzą (+24%).
 - thesis/raport/dziennik_i_plan.md:18: | H5 — rozbieżność steruje przejściami reżimów | 🟡 w próbie tak, poza próbą tylko po ETF-ach | p = 0,004 po kalibracji (teoretyczne 0,001); q ≈ 0,061; bez top_pos_ls p = 0,02 (od 2021: 0,28).
-- thesis/raport/porownanie_z_literatura.md:9: Niezgoda przed sesją wiąże się z zakresem dziennym BTC (0,0033; istotne na 1%), ale nie pozwala przewidzieć skrajnie ujemnych zwrotów. | Zgodne z nami: ich próba kończy się przed ETF-ami, a u nas w tym okresie warstwy też nie poprawiają VaR/ES.
-- thesis/raport/porownanie_z_literatura.md:52: Zastrzeżenia: przed ETF-ami te same nastroje pogarszają wynik (+1,7%), na całym okresie zmiana wynosi 0, a model H8 po ETF-ach nie różni się istotnie od lasu bez nastrojów (−0,7%, p 0,22).
+- thesis/raport/porownanie_z_literatura.md:10: Niezgoda przed sesją wiąże się z zakresem dziennym BTC (0,0033; istotne na 1%), ale nie pozwala przewidzieć skrajnie ujemnych zwrotów. | Zgodne z nami: ich próba kończy się przed ETF-ami, a u nas w tym okresie warstwy też nie poprawiają VaR/ES.
+- thesis/raport/porownanie_z_literatura.md:118: Zastrzeżenia: przed ETF-ami te same nastroje pogarszają wynik (+1,7%), na całym okresie zmiana wynosi 0, a model H8 po ETF-ach nie różni się istotnie od lasu bez nastrojów (−0,7%, p 0,22).
 - thesis/raport/preregistracja_h8v2.md:7: Wersja 1 pomaga tylko po wejściu ETF-ów, a w okresach stresu nastroje szkodzą.
 - thesis/raport/preregistracja_prognoz_na_zywo.md:7: Na danych historycznych efekt widać tylko po wejściu ETF-ów.
-- thesis/raport/pytania_recenzenta.md:40: Jednak w dniach, w których ta miara była dostępna, H8 przed ETF-ami też przegrywa z samym rynkiem (+0,96%), a w 2021 r. przy pełnych danych o 2,34%.
-- thesis/raport/pytania_recenzenta.md:54: Przed ETF-ami takiej trafności nie było (43% wobec 49%).
-- thesis/raport/pytania_recenzenta.md:71: Jest słabszy: p = 0,004 po kalibracji symulacją, q ≈ 0,061, czyli tuż za granicą poprawki, a poza próbą widać go tylko po wejściu ETF-ów.
+- thesis/raport/pytania_recenzenta.md:43: Jednak w dniach, w których ta miara była dostępna, H8 przed ETF-ami też przegrywa z samym rynkiem (+0,96%), a w 2021 r. przy pełnych danych o 2,34%.
+- thesis/raport/pytania_recenzenta.md:66: Przed ETF-ami takiej trafności nie było (43% wobec 49%).
+- thesis/raport/pytania_recenzenta.md:83: Jest słabszy: p = 0,004 po kalibracji symulacją, q ≈ 0,061, czyli tuż za granicą poprawki, a poza próbą widać go tylko po wejściu ETF-ów.
