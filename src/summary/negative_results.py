@@ -3,9 +3,10 @@
 Bierze z thesis/raport/rejestr_testow.csv każdy test główny z p >= 0,05 i dokłada jedno zdanie: co z tego wynika. Nowy negatywny wynik bez
 takiego zdania jest wypisywany na ekranie jako brak, więc żaden nie zginie po cichu.
 
-    python -m src.summary.test_registry && python -m src.summary.negative_results
+    python -m src.summary.test_registry && python -m src.summary.null_strength && python -m src.summary.negative_results
 Wynik: thesis/raport/wyniki_negatywne.md
 """
+import json
 import os
 
 import pandas as pd
@@ -108,18 +109,26 @@ def num(x: float, unit: str) -> str:
     return "–" if pd.isna(x) else f"{x:+.2f}".replace(".", ",").replace("-", "−") + (f"{'' if unit == '%' else ' '}{unit}" if unit else "")
 
 
+def top(x: float | None) -> str:
+    return "–" if x is None else ("żadna" if x == 0 else "poniżej 0,1%" if x < 0.1 else f"{x:.1f}%".replace(".", ","))
+
+
 def main() -> None:
     R = pd.read_csv(os.path.join(OUT, "rejestr_testow.csv"))
     N = R[~R["istotne_5pct"]]
+    S = json.load(open(os.path.join("data", "processed", "summary", "null_strength.json"), encoding="utf-8"))
+    best, k = {t["pytanie"]: t["najwieksza_poprawa_pct"] for t in S["testy"]}, S["liczby"]
     L = ["# Wyniki negatywne", "",
          f"Pytania z testem ustalonym przed policzeniem, w których wynik nie jest istotny: **{len(N)} z {len(R)}** testów głównych. Po poprawce na liczbę testów "
          f"(Benjamini–Hochberg, 5%) istotnych zostaje {int(R['po_BH'].sum())}, a po ostrzejszej, ważnej przy dowolnej zależności testów (Benjamini–Yekutieli), {int(R['po_BY'].sum())}. Tabelę tworzy `src/summary/negative_results.py` z rejestru testów.", "",
-         "Przy H8 efekt to zmiana straty prognozy VaR/ES; minus oznacza poprawę. „Nieistotny” nie znaczy „zerowy”: testy mają ograniczoną moc, szczególnie po ETF-ach (1076 dni).", ""]
+         "Przy H8 efekt to zmiana straty prognozy VaR/ES; minus oznacza poprawę. „Nieistotny” nie znaczy „zerowy”, dlatego ostatnia kolumna liczbowa podaje największą poprawę, jakiej dane jeszcze nie wykluczają (jednostronna granica 95%).", "",
+         f"W {S['w_procentach_straty']} testach efekt to zmiana straty prognozy w procentach. **{k['wyklucza 1%']} z nich wyklucza poprawę nawet o 1%**, {k['wyklucza 2%']} wyklucza poprawę o 2% (tyle daje H8), a {k['nie rozstrzyga']} niczego nie rozstrzyga, bo danych jest za mało. "
+         "Granice policzono po obejrzeniu wyników, osobno dla każdego testu (`src/summary/null_strength.py`). Dotyczą sprawdzonego modelu: inna miara albo inny model mogłyby dać więcej.", ""]
     for h, g in N.groupby("hipoteza", sort=False):
-        L += [f"## {h}", "", "| Pytanie | Efekt | p | Co z tego wynika |", "|---|---|---|---|"]
+        L += [f"## {h}", "", "| Pytanie | Efekt | p | Największa możliwa poprawa | Co z tego wynika |", "|---|---|---|---|---|"]
         for r in g.itertuples():
             u, w = WHY.get(r.pytanie, ("", "**DO UZUPEŁNIENIA**"))
-            L.append(f"| {r.pytanie} | {num(r.efekt, u)} | {r.p:.2f}".replace(".", ",") + (" (na granicy)" if r.p < 0.1 else "") + f" | {w} |")
+            L.append(f"| {r.pytanie} | {num(r.efekt, u)} | {r.p:.2f}".replace(".", ",") + (" (na granicy)" if r.p < 0.1 else "") + f" | {top(best.get(r.pytanie))} | {w} |")
             if r.pytanie not in WHY:
                 print("BRAK OPISU:", r.pytanie)
         L.append("")

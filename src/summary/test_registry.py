@@ -1,7 +1,9 @@
 """Rejestr wszystkich testów w pracy i poprawka na całość (pomysł IV-20).
 
 Poziom 1, testy główne: jeden test na każde pytanie badawcze (hipotezy H1-H8 i każdy sprawdzony pomysł), wpisane ręcznie w PRIMARY razem
-z miejscem, z którego skrypt sam czyta wartość p. Nowy pomysł = nowy wiersz tutaj, także gdy wynik jest negatywny.
+z miejscem, z którego skrypt sam czyta wartość p. Wpisane są także wyniki negatywne.
+REJESTR ZAMKNIĘTY 1.01.2027 na 97 testach (decyzja autora). Nowe pomysły trafiają do thesis/raport/dalsze_badania.md, a nie tutaj. Wartości p
+nadal przeliczają się z danymi, ale zmiana listy pytań zatrzymuje skrypt. Testy na żywo mają własne prerejestracje i nie wchodzą do rejestru.
 Poziom 2, wszystkie wartości p zapisane w plikach wyników (JSON i CSV w data/processed), łącznie z pomocniczymi i podokresami.
 Na obu poziomach: korekta Benjaminiego-Hochberga (FDR 5%); na poziomie 1 także Benjaminiego-Yekutielego, ważna przy dowolnej zależności
 testów (wiele testów H8 używa tych samych dni). Informacyjnie próg |t| > 3 (Harvey, Liu i Zhu, 2016) = p dwustronne < 0,0027.
@@ -16,6 +18,7 @@ Wynik: thesis/raport/rejestr_testow.csv (poziom 1), rejestr_testow_wszystkie.csv
 from __future__ import annotations
 
 import glob
+import hashlib
 import json
 import os
 import re
@@ -182,6 +185,17 @@ PRIMARY = [
 ]
 
 
+CLOSED_ON, CLOSED_N, CLOSED_HASH = "2027-01-01", 97, "933eebec961c7dfc"
+
+
+def check_closed(primary=None) -> None:
+    """Zatrzymuje skrypt, gdy po zamknięciu rejestru ktoś dodał, usunął albo przeredagował pytanie."""
+    primary = PRIMARY if primary is None else primary
+    h = hashlib.sha256("\n".join(f"{h}|{q}|{s}" for h, q, s, _ in primary).encode()).hexdigest()[:16]
+    if len(primary) != CLOSED_N or h != CLOSED_HASH:
+        raise ValueError(f"Rejestr testów zamknięto {CLOSED_ON} na {CLOSED_N} pytaniach, a lista się zmieniła ({len(primary)}). Nowe pomysły: thesis/raport/dalsze_badania.md")
+
+
 def positioning_eth():
     r = next(x for x in J("risk/positioning.json")["vs_bez"] if "główny" in x["wariant"])
     return r["p_jednostronne"], r["zmiana_pct_vs_bez"]
@@ -230,6 +244,7 @@ def harvest() -> pd.DataFrame:
 
 def build_primary_registry() -> pd.DataFrame:
     """Recalculate all primary tests from current processed results."""
+    check_closed()
     rows = []
     for h, q, sides, get in PRIMARY:
         p, eff = get()
